@@ -1189,41 +1189,69 @@
       btn.disabled = false;
     }
 
-    function parsePlainTextQuiz(raw) {
-      const blocks = raw.trim().split(/\n\s*\n+|(?=^Câu\s+\d+[\.\:\)]?\s+)/gim).map((b) => b.trim()).filter(Boolean);
-      const questions = [];
-      for (const block of blocks) {
-        const lines = block.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        let qText = "";
-        const opts = [];
-        let correctIndex = 0;
-        let explanation = "";
-        for (const line of lines) {
-          const optMatch = line.match(/^([A-D])[\.\)\:\-]\s*(.+)$/i);
-          const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*([A-D])/i);
-          const expMatch = line.match(/^(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-]\s*(.+)$/i);
-          if (ansMatch) {
-            correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
-          } else if (expMatch) {
-            explanation = expMatch[1].trim();
-          } else if (optMatch) {
-            opts.push(optMatch[2].trim());
-          } else if (opts.length === 0) {
-            const clean = line.replace(/^Câu\s+\d+[\.\:\)]?\s*/i, "");
-            qText = qText ? `${qText} ${clean}` : clean;
-          } else {
-            explanation = explanation ? `${explanation} ${line}` : line;
-          }
-        }
-        if (qText && opts.length >= 2) {
-          if (correctIndex < 0 || correctIndex >= opts.length) correctIndex = 0;
-          questions.push({ question: qText, options: opts, correctIndex, explanation });
-        }
-      }
-      return questions;
-    }
+  function parsePlainTextQuiz(raw) {
+  // Chuẩn hóa xuống dòng trước số câu (1., 2., Câu 1...) và các đáp án A/B/C/D
+  const normalized = raw
+    .replace(/\r\n/g, "\n")
+    .replace(/\s+(?=(?:Câu\s+)?\d+[\.\)\:]\s+\S)/gi, "\n")
+    .replace(/\s+(?=[A-D][\.\)\:\-]\s+)/g, "\n")
+    .replace(/\s+(?=(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*[A-D]\b)/gi, "\n")
+    .replace(/\s+(?=(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-])/gi, "\n");
 
-  async function extractPdfText(blob) {
+  const lines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
+  const questions = [];
+  let cur = null;
+
+  const pushCur = () => {
+    if (cur && cur.question && cur.options.length >= 2) {
+      if (cur.correctIndex < 0 || cur.correctIndex >= cur.options.length) cur.correctIndex = 0;
+      questions.push(cur);
+    }
+    cur = null;
+  };
+
+  for (const line of lines) {
+    const qStart = line.match(/^(?:Câu\s+)?\d+[\.\)\:]\s*(.+)$/i);
+    const optMatch = line.match(/^([A-D])[\.\)\:\-]\s*(.+)$/);
+    const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*([A-D])\b/i);
+    const expMatch = line.match(/^(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-]\s*(.+)$/i);
+
+    if (ansMatch && cur) {
+      cur.correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
+    } else if (expMatch && cur) {
+      cur.explanation = expMatch[1].trim();
+    } else if (optMatch && cur) {
+      const letterIdx = optMatch[1].toUpperCase().charCodeAt(0) - 65;
+      // Nếu gặp lại A. khi đã đủ 4 đáp án -> tách thành câu mới
+      if (letterIdx === 0 && cur.options.length >= 2) {
+        pushCur();
+        continue;
+      }
+      cur.options.push(optMatch[2].trim());
+    } else if (qStart) {
+      // Nếu đang có câu hỏi đã có đáp án thì chốt câu cũ, mở câu mới
+      if (cur && cur.options.length >= 2) pushCur();
+      if (!cur) {
+        cur = { question: qStart[1].trim(), options: [], correctIndex: 0, explanation: "" };
+      } else {
+        cur.question += " " + qStart[1].trim();
+      }
+    } else if (cur) {
+      if (cur.options.length === 0) {
+        cur.question += " " + line;
+      } else if (cur.options.length < 4) {
+        // Nối dòng bị ngắt vào đáp án hiện tại
+        cur.options[cur.options.length - 1] += " " + line;
+      } else {
+        cur.explanation = cur.explanation ? `${cur.explanation} ${line}` : line;
+      }
+    }
+  }
+  pushCur();
+  return questions;
+}
+
+async function extractPdfText(blob) {
   if (!window.pdfjsLib) throw new Error("Thư viện PDF.js chưa tải xong.");
   const buf = await blob.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -1232,39 +1260,49 @@
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
     const content = await page.getTextContent();
-    let lines = [];
+    const lines = [];
     let currentLine = "";
     let lastY = null;
+    let lastEndX = null;
 
     for (const item of content.items) {
+      const str = item.str || "";
+      if (!str) continue;
+      const x = item.transform ? item.transform[4] : 0;
       const y = item.transform ? Math.round(item.transform[5]) : null;
+      const w = item.width || 0;
+
       if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
         if (currentLine.trim()) lines.push(currentLine.trim());
         currentLine = "";
+        lastEndX = null;
       }
-      currentLine += item.str + (item.hasEOL ? "\n" : " ");
+
+      // Chỉ thêm dấu cách khi khoảng cách ngang thực sự lớn (tránh vỡ chữ tiếng Việt)
+      if (currentLine && lastEndX !== null) {
+        const gap = x - lastEndX;
+        if (gap > 2.2 && !currentLine.endsWith(" ") && !str.startsWith(" ")) {
+          currentLine += " ";
+        }
+      }
+      currentLine += str;
+      lastEndX = x + w;
+      if (y !== null) lastY = y;
+
       if (item.hasEOL) {
         if (currentLine.trim()) lines.push(currentLine.trim());
         currentLine = "";
         lastY = null;
-      } else if (y !== null) {
-        lastY = y;
+        lastEndX = null;
       }
     }
     if (currentLine.trim()) lines.push(currentLine.trim());
-
-    let pageText = lines.join("\n").replace(/[ \t]+/g, " ");
-    pageText = pageText
-      .replace(/\s+(?=Câu\s+\d+[\.\:\)]?\s+)/gi, "\n\n")
-      .replace(/\s+(?=[A-D][\.\)\:\-]\s+)/g, "\n")
-      .replace(/\s+(?=(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*[A-D])/gi, "\n")
-      .replace(/\s+(?=(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-])/gi, "\n");
-
-    if (pageText.trim()) pages.push(pageText.trim());
+    if (lines.length) pages.push(lines.join("\n"));
   }
 
   return pages.join("\n\n");
 }
+
 
 
     async function extractQuestionsFromBlob(blob, filename) {
