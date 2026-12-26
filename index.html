@@ -1190,9 +1190,13 @@
     }
 
   function parsePlainTextQuiz(raw) {
-  // Chuẩn hóa xuống dòng trước số câu (1., 2., Câu 1...) và các đáp án A/B/C/D
-  const normalized = raw
+  // 1. Bảo vệ tiêu đề tình huống dùng chung (vd: "1 - 2.", "1–3.", "Câu 1-2:") để không bị cắt nhầm trước số sau
+  const protectedRaw = raw
     .replace(/\r\n/g, "\n")
+    .replace(/(?:Câu\s+)?(\d+)\s*[\-\–\—]\s*(\d+)\s*[\.\)\:]\s*/gi, "\n__GROUP_$1_$2__: ");
+
+  // 2. Chuẩn hóa xuống dòng trước số câu và các đáp án A/B/C/D
+  const normalized = protectedRaw
     .replace(/\s+(?=(?:Câu\s+)?\d+[\.\)\:]\s+\S)/gi, "\n")
     .replace(/\s+(?=[A-D][\.\)\:\-]\s+)/g, "\n")
     .replace(/\s+(?=(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*[A-D]\b)/gi, "\n")
@@ -1201,55 +1205,74 @@
   const lines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
   const questions = [];
   let cur = null;
+  let sharedGroup = null; // { start, end, text }
 
   const pushCur = () => {
     if (cur && cur.question && cur.options.length >= 2) {
       if (cur.correctIndex < 0 || cur.correctIndex >= cur.options.length) cur.correctIndex = 0;
-      questions.push(cur);
+      if (sharedGroup && cur.num >= sharedGroup.start && cur.num <= sharedGroup.end) {
+        cur.question = `[Tình huống câu ${sharedGroup.start}-${sharedGroup.end}] ${sharedGroup.text}\n${cur.question}`;
+      }
+      questions.push({
+        question: cur.question,
+        options: cur.options,
+        correctIndex: cur.correctIndex,
+        explanation: cur.explanation
+      });
     }
     cur = null;
   };
 
   for (const line of lines) {
-    const qStart = line.match(/^(?:Câu\s+)?\d+[\.\)\:]\s*(.+)$/i);
+    const groupMatch = line.match(/^__GROUP_(\d+)_(\d+)__:\s*(.+)$/);
+    const qStart = line.match(/^(?:Câu\s+)?(\d+)[\.\)\:]\s*(.+)$/i);
     const optMatch = line.match(/^([A-D])[\.\)\:\-]\s*(.+)$/);
     const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*([A-D])\b/i);
     const expMatch = line.match(/^(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-]\s*(.+)$/i);
 
-    if (ansMatch && cur) {
+    if (groupMatch) {
+      pushCur();
+      sharedGroup = {
+        start: parseInt(groupMatch[1], 10),
+        end: parseInt(groupMatch[2], 10),
+        text: groupMatch[3].trim()
+      };
+    } else if (ansMatch && cur) {
       cur.correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
     } else if (expMatch && cur) {
       cur.explanation = expMatch[1].trim();
     } else if (optMatch && cur) {
       const letterIdx = optMatch[1].toUpperCase().charCodeAt(0) - 65;
-      // Nếu gặp lại A. khi đã đủ 4 đáp án -> tách thành câu mới
       if (letterIdx === 0 && cur.options.length >= 2) {
         pushCur();
         continue;
       }
       cur.options.push(optMatch[2].trim());
     } else if (qStart) {
-      // Nếu đang có câu hỏi đã có đáp án thì chốt câu cũ, mở câu mới
       if (cur && cur.options.length >= 2) pushCur();
+      const num = parseInt(qStart[1], 10);
       if (!cur) {
-        cur = { question: qStart[1].trim(), options: [], correctIndex: 0, explanation: "" };
+        cur = { num, question: qStart[2].trim(), options: [], correctIndex: 0, explanation: "" };
       } else {
-        cur.question += " " + qStart[1].trim();
+        cur.question += " " + qStart[2].trim();
       }
     } else if (cur) {
       if (cur.options.length === 0) {
         cur.question += " " + line;
       } else if (cur.options.length < 4) {
-        // Nối dòng bị ngắt vào đáp án hiện tại
         cur.options[cur.options.length - 1] += " " + line;
       } else {
         cur.explanation = cur.explanation ? `${cur.explanation} ${line}` : line;
       }
+    } else if (sharedGroup) {
+      // Nối thêm nếu đoạn tình huống dùng chung xuống dòng
+      sharedGroup.text += " " + line;
     }
   }
   pushCur();
   return questions;
 }
+
 
 async function extractPdfText(blob) {
   if (!window.pdfjsLib) throw new Error("Thư viện PDF.js chưa tải xong.");
