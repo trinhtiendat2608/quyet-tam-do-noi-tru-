@@ -540,6 +540,82 @@
       color: #0c4a6e;
     }
 
+    /* COMMENTS / GÓP Ý PER QUESTION */
+    .q-foot-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .comment-toggle-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+    .comment-toggle-btn:hover { background: #e2e8f0; color: var(--text); }
+    .comment-toggle-btn.has-comments { background: var(--blue-bg); border-color: #93c5fd; color: #1e40af; }
+    .comments-panel {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .comment-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+    .comment-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .comment-author { font-weight: 700; color: var(--red-900); font-size: 0.83rem; }
+    .comment-time { font-size: 0.75rem; color: var(--muted); }
+    .comment-del {
+      border: none;
+      background: transparent;
+      color: #b91c1c;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .comment-del:hover { background: var(--red-100); }
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      margin-top: 8px;
+    }
+    .comment-form textarea {
+      min-height: 40px;
+      height: 40px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      flex: 1;
+    }
+
     .result-banner {
       background: linear-gradient(125deg, var(--red-900), var(--red-700));
       color: #fff;
@@ -1126,39 +1202,9 @@
     let quizSecondsElapsed = 0;
     let editingQuestionIndex = null;
 
-    function getOverrideKey(quizId) {
-      return `qtdnt_quiz_overrides_${quizId}`;
-    }
-
-    function applyQuizOverrides(quiz) {
-      if (!quiz || !quiz._id) return;
-      try {
-        const saved = JSON.parse(localStorage.getItem(getOverrideKey(quiz._id)) || "{}");
-        Object.keys(saved).forEach((idxStr) => {
-          const idx = Number(idxStr);
-          const item = saved[idxStr];
-          if (quiz.questions && quiz.questions[idx] && item) {
-            if (typeof item.question === "string") quiz.questions[idx].question = item.question;
-            if (Array.isArray(item.options)) quiz.questions[idx].options = item.options;
-            if (typeof item.correctIndex === "number") quiz.questions[idx].correctIndex = item.correctIndex;
-            if (typeof item.explanation === "string") quiz.questions[idx].explanation = item.explanation;
-          }
-        });
-      } catch {}
-    }
-
-    function persistQuestionOverride(quizId, qi, correctIndex, explanation, questionText, options) {
-      const key = getOverrideKey(quizId);
-      const saved = JSON.parse(localStorage.getItem(key) || "{}");
-      saved[qi] = {
-        ...(saved[qi] || {}),
-        correctIndex,
-        explanation
-      };
-      if (typeof questionText === "string") saved[qi].question = questionText;
-      if (Array.isArray(options)) saved[qi].options = options;
-      localStorage.setItem(key, JSON.stringify(saved));
-    }
+    // Góp ý theo từng câu hỏi
+    let quizCommentsByQ = {};
+    let openCommentPanels = {};
 
     function isQuizOwner(q) {
       if (!currentUser || !q) return false;
@@ -1212,7 +1258,7 @@
       return data;
     }
 
-    // Close 3-dot dropdown when clicking outside
+    // Đóng menu 3 chấm khi bấm ra ngoài
     document.addEventListener("click", (ev) => {
       if (!ev.target.closest(".card-menu-wrap") && openMenuQuizId) {
         openMenuQuizId = null;
@@ -1326,6 +1372,7 @@
         toast(`Xin chào, ${currentUser.displayName}!`, "ok");
         refreshStats();
         renderQuizzes();
+        if (activeQuiz) renderExamQuestions();
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove("hidden");
@@ -1335,9 +1382,11 @@
     function logout() {
       token = "";
       currentUser = null;
+      editingQuestionIndex = null;
       localStorage.removeItem("qtdnt_token");
       renderAuthBar();
       renderQuizzes();
+      if (activeQuiz) renderExamQuestions();
       document.getElementById("statMyAttempts").textContent = "0";
       toast("Đã đăng xuất.", "info");
     }
@@ -1722,7 +1771,6 @@
       if (!confirm("Bạn chắc chắn muốn xóa bài thi này? Thao tác không thể hoàn tác.")) return;
       try {
         await api(`/api/quizzes/${id}`, { method: "DELETE" });
-        localStorage.removeItem(getOverrideKey(id));
         closeQuizEditor();
         toast("Đã xóa bài thi.", "ok");
         loadQuizzes();
@@ -1732,14 +1780,17 @@
       }
     }
 
-    /* ====== QUIZ SETTINGS / EDITOR MODAL ====== */
+    /* ====== QUIZ SETTINGS / EDITOR MODAL (OWNER ONLY) ====== */
     async function openQuizEditor(id) {
       openMenuQuizId = null;
       document.querySelectorAll(".card-dropdown").forEach((el) => el.classList.add("hidden"));
       try {
         const data = await api(`/api/quizzes/${id}`);
+        if (!isQuizOwner(data.quiz)) {
+          toast("Chỉ người đăng đề mới có quyền chỉnh sửa.", "err");
+          return;
+        }
         editorQuiz = JSON.parse(JSON.stringify(data.quiz));
-        applyQuizOverrides(editorQuiz);
 
         document.getElementById("edQuizTitle").value = editorQuiz.title || "";
         document.getElementById("edQuizSubject").value = editorQuiz.subject || "Chung";
@@ -1843,7 +1894,6 @@
           method: "PUT",
           body: { title, subject, durationMinutes, questions }
         });
-        localStorage.removeItem(getOverrideKey(editorQuiz._id));
         toast("Đã lưu toàn bộ chỉnh sửa lên máy chủ!", "ok");
         closeQuizEditor();
         loadQuizzes();
@@ -1859,21 +1909,82 @@
       if (editorQuiz) deleteQuiz(editorQuiz._id);
     }
 
+    /* ====== COMMENTS / GÓP Ý PER QUESTION ====== */
+    async function loadQuizComments(quizId) {
+      quizCommentsByQ = {};
+      try {
+        const data = await api(`/api/quizzes/${quizId}/comments`);
+        (data.comments || []).forEach((c) => {
+          if (!quizCommentsByQ[c.questionIndex]) quizCommentsByQ[c.questionIndex] = [];
+          quizCommentsByQ[c.questionIndex].push(c);
+        });
+      } catch {
+        // Nếu server chưa cập nhật route comments thì vẫn làm bài bình thường
+      }
+    }
+
+    function toggleCommentPanel(qi) {
+      openCommentPanels[qi] = !openCommentPanels[qi];
+      renderExamQuestions();
+    }
+
+    async function submitQuestionComment(qi) {
+      if (!activeQuiz) return;
+      if (!currentUser) {
+        toast("Vui lòng đăng nhập để gửi góp ý.", "err");
+        openAuthModal("login");
+        return;
+      }
+      const input = document.getElementById(`commentInput_${qi}`);
+      const content = (input ? input.value : "").trim();
+      if (!content) {
+        toast("Vui lòng nhập nội dung góp ý.", "err");
+        return;
+      }
+      try {
+        const data = await api(`/api/quizzes/${activeQuiz._id}/comments`, {
+          method: "POST",
+          body: { questionIndex: qi, content }
+        });
+        if (!quizCommentsByQ[qi]) quizCommentsByQ[qi] = [];
+        quizCommentsByQ[qi].push(data.comment);
+        openCommentPanels[qi] = true;
+        renderExamQuestions();
+        toast("Đã gửi góp ý!", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function deleteQuestionComment(commentId, qi) {
+      if (!confirm("Xóa góp ý này?")) return;
+      try {
+        await api(`/api/comments/${commentId}`, { method: "DELETE" });
+        if (quizCommentsByQ[qi]) {
+          quizCommentsByQ[qi] = quizCommentsByQ[qi].filter((c) => String(c._id) !== String(commentId));
+        }
+        renderExamQuestions();
+        toast("Đã xóa góp ý.", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
     /* EXAM ROOM */
     async function startQuiz(id, mode) {
       try {
         const data = await api(`/api/quizzes/${id}`);
         activeQuiz = data.quiz;
-        applyQuizOverrides(activeQuiz);
         activeMode = mode;
         resetQuizState();
+        await loadQuizComments(id);
 
         document.getElementById("quizListView").classList.add("hidden");
         document.getElementById("quizTakeView").classList.remove("hidden");
         document.getElementById("activeQuizTitle").textContent = activeQuiz.title;
         document.getElementById("activeQuizSubject").textContent = activeQuiz.subject || "Chung";
         document.getElementById("activeQuizModeBadge").textContent = mode === "exam" ? "Thi thật" : "Luyện tập";
-        document.getElementById("activeQuizMeta").textContent = `${activeQuiz.questions.length} câu hỏi • ${activeQuiz.durationMinutes || 30} phút`;
+        document.getElementById("activeQuizMeta").textContent = `${activeQuiz.questions.length} câu hỏi • ${activeQuiz.durationMinutes || 30} phút • Người đăng: ${activeQuiz.creatorName || "Thành viên"}`;
 
         renderExamQuestions();
         renderQuestionNav();
@@ -1890,6 +2001,8 @@
       quizSubmitted = false;
       quizSecondsElapsed = 0;
       editingQuestionIndex = null;
+      quizCommentsByQ = {};
+      openCommentPanels = {};
       document.getElementById("quizResultBanner").classList.add("hidden");
       document.getElementById("submitQuizBtn").classList.remove("hidden");
       document.getElementById("retakeQuizBtn").classList.add("hidden");
@@ -1900,11 +2013,16 @@
 
     function renderExamQuestions() {
       const container = document.getElementById("quizQuestionsContainer");
+      const canEditQuiz = isQuizOwner(activeQuiz);
+
       container.innerHTML = activeQuiz.questions.map((q, qi) => {
         const chosen = quizAnswers[qi];
         const showAnswer = quizSubmitted || (activeMode === "practice" && chosen !== undefined);
         const flagged = !!quizFlags[qi];
-        const isEditing = editingQuestionIndex === qi;
+        const isEditing = canEditQuiz && editingQuestionIndex === qi;
+
+        const qComments = quizCommentsByQ[qi] || [];
+        const commentOpen = !!openCommentPanels[qi];
 
         const optsHtml = (q.options || []).map((opt, oi) => {
           const letter = String.fromCharCode(65 + oi);
@@ -1916,13 +2034,14 @@
           return `<div class="${cls}" onclick="selectAnswer(${qi}, ${oi})"><div class="opt-key">${letter}</div><div>${escapeHtml(opt)}</div></div>`;
         }).join("");
 
+        // Chỉ hiện nút "Sửa đáp án / chú thích" cho CHỦ BÀI (hoặc admin)
         const expHtml = showAnswer && !isEditing
           ? `
             <div class="explain-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
               <div style="flex:1; min-width:200px;">
                 ${q.explanation ? `<b>Giải thích:</b> ${escapeHtml(q.explanation).replace(/\n/g, "<br/>")}` : `<span class="muted">Chưa có giải thích cho câu này.</span>`}
               </div>
-              <button class="btn secondary sm" type="button" onclick="openEditQuestion(${qi})">Sửa đáp án / chú thích</button>
+              ${canEditQuiz ? `<button class="btn secondary sm" type="button" onclick="openEditQuestion(${qi})">Sửa đáp án / chú thích</button>` : ""}
             </div>
           `
           : "";
@@ -1930,7 +2049,7 @@
         const editorHtml = isEditing
           ? `
             <div class="explain-box" style="background:#fffbeb; border-left-color:#d97706;">
-              <div style="font-weight:700; color:#92400e; margin-bottom:8px;">Chỉnh sửa Câu ${qi + 1}</div>
+              <div style="font-weight:700; color:#92400e; margin-bottom:8px;">Chỉnh sửa Câu ${qi + 1} (lưu cho cả nhóm)</div>
               <div class="field">
                 <label class="lbl">Đáp án đúng</label>
                 <select id="editCorrect_${qi}">
@@ -1941,12 +2060,43 @@
                 </select>
               </div>
               <div class="field">
-                <label class="lbl">Chú thích / Giải thích theo ý của bạn</label>
+                <label class="lbl">Chú thích / Giải thích</label>
                 <textarea id="editExplain_${qi}" placeholder="Nhập lý do chọn đáp án, mẹo nhớ, trích dẫn guideline...">${escapeHtml(q.explanation || "")}</textarea>
               </div>
               <div class="row">
-                <button class="btn sm" type="button" onclick="saveQuestionEdit(${qi})">Lưu thay đổi</button>
+                <button class="btn sm" type="button" onclick="saveQuestionEdit(${qi})">Lưu lên máy chủ</button>
                 <button class="btn secondary sm" type="button" onclick="cancelEditQuestion()">Hủy</button>
+              </div>
+            </div>
+          `
+          : "";
+
+        const commentsHtml = commentOpen
+          ? `
+            <div class="comments-panel">
+              ${qComments.length ? qComments.map((c) => {
+                const canDelComment = currentUser && (
+                  String(currentUser.id) === String(c.userId) ||
+                  canEditQuiz
+                );
+                const timeStr = c.createdAt ? new Date(c.createdAt).toLocaleString("vi-VN") : "";
+                return `
+                  <div class="comment-item">
+                    <div class="comment-item-head">
+                      <div>
+                        <span class="comment-author">${escapeHtml(c.displayName || "Thành viên")}</span>
+                        <span class="comment-time"> • ${escapeHtml(timeStr)}</span>
+                      </div>
+                      ${canDelComment ? `<button class="comment-del" type="button" onclick="deleteQuestionComment('${c._id}', ${qi})">Xóa</button>` : ""}
+                    </div>
+                    <div>${escapeHtml(c.content).replace(/\n/g, "<br/>")}</div>
+                  </div>
+                `;
+              }).join("") : `<div class="muted" style="font-size:0.83rem; margin-bottom:6px;">Chưa có góp ý nào cho câu này. Hãy là người đầu tiên bình luận!</div>`}
+
+              <div class="comment-form">
+                <textarea id="commentInput_${qi}" placeholder="${currentUser ? "Góp ý đáp án, giải thích hoặc báo lỗi câu hỏi..." : "Đăng nhập để gửi góp ý..."}" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); submitQuestionComment(${qi});}"></textarea>
+                <button class="btn blue sm" type="button" onclick="submitQuestionComment(${qi})">Gửi góp ý</button>
               </div>
             </div>
           `
@@ -1964,12 +2114,23 @@
             ${optsHtml}
             ${expHtml}
             ${editorHtml}
+            <div class="q-foot-bar">
+              <button class="comment-toggle-btn ${qComments.length ? "has-comments" : ""}" type="button" onclick="toggleCommentPanel(${qi})">
+                &#128172; Góp ý (${qComments.length})
+              </button>
+              ${!canEditQuiz && showAnswer ? `<span class="muted" style="font-size:0.78rem;">Chỉ người đăng đề mới được sửa đáp án gốc</span>` : ""}
+            </div>
+            ${commentsHtml}
           </div>
         `;
       }).join("");
     }
 
     function openEditQuestion(qi) {
+      if (!isQuizOwner(activeQuiz)) {
+        toast("Chỉ người đăng đề mới có quyền chỉnh sửa.", "err");
+        return;
+      }
       editingQuestionIndex = qi;
       renderExamQuestions();
     }
@@ -1979,37 +2140,59 @@
       renderExamQuestions();
     }
 
-    function saveQuestionEdit(qi) {
+    async function saveQuestionEdit(qi) {
       if (!activeQuiz || !activeQuiz.questions[qi]) return;
+      if (!isQuizOwner(activeQuiz)) {
+        toast("Chỉ người đăng đề mới có quyền chỉnh sửa.", "err");
+        return;
+      }
       const newCorrect = Number(document.getElementById(`editCorrect_${qi}`).value);
       const newExplain = document.getElementById(`editExplain_${qi}`).value.trim();
 
-      activeQuiz.questions[qi].correctIndex = newCorrect;
-      activeQuiz.questions[qi].explanation = newExplain;
-      persistQuestionOverride(activeQuiz._id, qi, newCorrect, newExplain);
+      const updatedQuestions = activeQuiz.questions.map((q, i) =>
+        i === qi
+          ? { question: q.question, options: q.options, correctIndex: newCorrect, explanation: newExplain }
+          : { question: q.question, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation || "" }
+      );
 
-      editingQuestionIndex = null;
-      renderExamQuestions();
-      renderQuestionNav();
-
-      if (quizSubmitted) {
-        const total = activeQuiz.questions.length;
-        let correct = 0;
-        activeQuiz.questions.forEach((q, i) => {
-          if (quizAnswers[i] === q.correctIndex) correct++;
+      try {
+        await api(`/api/quizzes/${activeQuiz._id}`, {
+          method: "PUT",
+          body: {
+            title: activeQuiz.title,
+            subject: activeQuiz.subject,
+            durationMinutes: activeQuiz.durationMinutes,
+            questions: updatedQuestions
+          }
         });
-        const score = ((correct / (total || 1)) * 10).toFixed(2);
-        const scoreEl = document.querySelector("#quizResultBanner .result-score");
-        if (scoreEl) {
-          scoreEl.innerHTML = `${score} <span style="font-size:1.1rem; font-weight:600;">/ 10 điểm</span>`;
-        }
-        const detailEl = document.querySelector("#quizResultBanner .result-banner div div:nth-child(3)");
-        if (detailEl) {
-          detailEl.innerHTML = `Đúng <b>${correct}/${total}</b> câu • Hoàn thành trong <b>${formatDuration(quizSecondsElapsed)}</b>`;
-        }
-      }
 
-      toast(`Đã lưu đáp án đúng & chú thích cho Câu ${qi + 1}!`, "ok");
+        activeQuiz.questions[qi].correctIndex = newCorrect;
+        activeQuiz.questions[qi].explanation = newExplain;
+        editingQuestionIndex = null;
+        renderExamQuestions();
+        renderQuestionNav();
+
+        if (quizSubmitted) {
+          const total = activeQuiz.questions.length;
+          let correct = 0;
+          activeQuiz.questions.forEach((q, i) => {
+            if (quizAnswers[i] === q.correctIndex) correct++;
+          });
+          const score = ((correct / (total || 1)) * 10).toFixed(2);
+          const scoreEl = document.querySelector("#quizResultBanner .result-score");
+          if (scoreEl) {
+            scoreEl.innerHTML = `${score} <span style="font-size:1.1rem; font-weight:600;">/ 10 điểm</span>`;
+          }
+          const detailEl = document.querySelector("#quizResultBanner .result-banner div div:nth-child(3)");
+          if (detailEl) {
+            detailEl.innerHTML = `Đúng <b>${correct}/${total}</b> câu • Hoàn thành trong <b>${formatDuration(quizSecondsElapsed)}</b>`;
+          }
+        }
+
+        toast(`Đã lưu Câu ${qi + 1} lên máy chủ!`, "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
     }
 
     function renderQuestionNav() {
