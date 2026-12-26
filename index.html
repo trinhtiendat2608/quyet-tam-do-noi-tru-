@@ -62,12 +62,11 @@
       line-height: 1.52;
       letter-spacing: -0.011em;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* TOP HEADER — APPLE FROSTED GLASS */
+    /* TOP HEADER */
     .topbar {
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.82);
       backdrop-filter: saturate(180%) blur(22px);
       -webkit-backdrop-filter: saturate(180%) blur(22px);
       border-bottom: 1px solid var(--border);
@@ -95,7 +94,6 @@
       color: #fff;
       font-weight: 800;
       font-size: 1rem;
-      letter-spacing: -0.4px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -149,13 +147,13 @@
     }
 
     /* ACCOUNT DROPDOWN MENU */
-    .auth-area { display: flex; align-items: center; gap: 8px; position: relative; }
+    .auth-area { display: flex; align-items: center; gap: 8px; position: relative; min-height: 34px; }
     .user-menu-wrap { position: relative; }
     .user-chip {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border);
       padding: 4px 12px 4px 5px;
       border-radius: 999px;
@@ -201,7 +199,7 @@
       top: calc(100% + 10px);
       right: 0;
       min-width: 248px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: saturate(180%) blur(24px);
       -webkit-backdrop-filter: saturate(180%) blur(24px);
       color: var(--text);
@@ -233,7 +231,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      transition: background 0.15s ease;
     }
     .user-dropdown-item:hover { background: rgba(0, 0, 0, 0.05); }
     .user-dropdown-item.danger { color: #d70015; }
@@ -242,7 +239,7 @@
 
     main { max-width: 1180px; margin: 28px auto 70px; padding: 0 22px; }
 
-    /* APPLE PILL BUTTONS */
+    /* BUTTONS */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -268,7 +265,7 @@
     .btn.outline-white { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
     .btn.outline-white:hover { background: rgba(0, 0, 0, 0.04); box-shadow: none; }
     .btn.white { background: var(--text); color: #fff; }
-    .btn.white:hover { background: #333336; box-shadow: 0 6px 16px rgba(0,0,0,0.16); }
+    .btn.white:hover { background: #333336; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16); }
     .btn.blue { background: var(--blue); color: #fff; }
     .btn.blue:hover { background: var(--blue-hover); box-shadow: 0 6px 18px rgba(0, 113, 227, 0.24); }
     .btn.teal { background: #0f766e; color: #fff; }
@@ -308,14 +305,9 @@
       color: var(--text);
       line-height: 1.18;
     }
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.98rem;
-      max-width: 560px;
-    }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.98rem; max-width: 560px; }
 
-    /* BENTO STAT BOXES */
+    /* STATS */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -336,32 +328,11 @@
       border-color: rgba(142, 0, 0, 0.25);
       box-shadow: var(--shadow-hover);
     }
-    .stat-val {
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      color: var(--text);
-      line-height: 1.1;
-      margin-bottom: 6px;
-    }
-    .stat-lbl {
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .stat-box:hover .stat-lbl span:last-child { color: var(--red-800); transform: translateX(2px); }
-    .stat-lbl span:last-child { transition: transform 0.2s var(--ease), color 0.2s ease; }
+    .stat-val { font-size: 2rem; font-weight: 700; letter-spacing: -0.035em; color: var(--text); line-height: 1.1; margin-bottom: 6px; }
+    .stat-lbl { font-size: 0.84rem; color: var(--muted); font-weight: 500; display: flex; align-items: center; justify-content: space-between; }
 
     /* SOURCE PICKER */
-    .source-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
+    .source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .source-option {
       border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
@@ -370,12 +341,7 @@
       background: #fbfbfd;
       transition: all 0.2s var(--ease);
     }
-    .source-option:hover { border-color: var(--border-strong); background: #fff; }
-    .source-option.active {
-      border-color: var(--red-800);
-      background: #fff;
-      box-shadow: 0 0 0 4px rgba(142, 0, 0, 0.08);
-    }
+    .source-option.active { border-color: var(--red-800); background: #fff; box-shadow: 0 0 0 4px rgba(142, 0, 0, 0.08); }
     .source-option-title { font-weight: 700; font-size: 0.96rem; color: var(--text); margin-bottom: 4px; }
     .source-option.active .source-option-title { color: var(--red-800); }
     .source-option-desc { font-size: 0.83rem; color: var(--muted); }
@@ -409,7 +375,7 @@
       flex-wrap: wrap;
       margin-bottom: 16px;
     }
-    .toolbar-left { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 240px; }
+    .toolbar-left { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 240px; align-items: center; }
     .search-input {
       flex: 1;
       min-width: 200px;
@@ -418,31 +384,17 @@
       border: 1px solid var(--border);
       border-radius: 999px !important;
       font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.95);
       box-shadow: var(--shadow-sm);
     }
     .filter-select {
-          .filter-select {
       width: auto;
       padding: 10px 16px;
       border: 1px solid var(--border);
       border-radius: 999px !important;
       font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.9);
-      min-width: 170px;
-      box-shadow: var(--shadow-sm);
-    }
-```[cite: 6]
-
-**Còn lỗi mất nút Đăng nhập & không bấm chuyển tab được:**
-Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT TÂM ĐỖ...`), nhấn **`F12`** → chọn tab **Console**, rồi chụp dòng báo lỗi **màu đỏ** gửi mình nhé. Chỉ cần thấy đúng số dòng báo lỗi là mình chỉ bạn sửa dứt điểm ngay.
-
-      padding: 10px 16px;
-      border: 1px solid var(--border);
-      border-radius: 999px !important;
-      font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.9);
-      min-width: 170px;
+      background: rgba(255, 255, 255, 0.95);
+      min-width: 185px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -466,11 +418,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       box-shadow: var(--shadow-sm);
       transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
     }
-    .item-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-hover);
-      border-color: var(--border-strong);
-    }
+    .item-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--border-strong); }
 
     /* 3-DOT MENU */
     .card-menu-wrap { position: absolute; top: 14px; right: 14px; z-index: 10; }
@@ -487,7 +435,6 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s ease;
     }
     .kebab-btn:hover { background: rgba(0, 0, 0, 0.05); color: var(--text); }
     .card-dropdown {
@@ -495,9 +442,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       top: 38px;
       right: 0;
       min-width: 230px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(255, 255, 255, 0.96);
       border: 1px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.14);
@@ -532,7 +477,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
     .card-dropdown-item.danger:hover { background: rgba(255, 59, 48, 0.09); }
     .card-dropdown-divider { height: 1px; background: var(--border); margin: 4px 2px; }
 
-    /* NOTIFICATIONS LIST */
+    /* NOTIFICATIONS */
     .notif-item {
       padding: 14px 16px;
       border: 1px solid var(--border);
@@ -540,14 +485,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       background: #fff;
       margin-bottom: 10px;
       cursor: pointer;
-      transition: all 0.18s var(--ease);
     }
-    .notif-item:hover { background: #fbfbfd; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-    .notif-item.unread {
-      background: #fff;
-      border-color: rgba(142, 0, 0, 0.25);
-      border-left: 4px solid var(--red-800);
-    }
+    .notif-item.unread { border-color: rgba(142, 0, 0, 0.25); border-left: 4px solid var(--red-800); }
     .notif-meta { font-size: 0.78rem; color: var(--muted); margin-top: 5px; }
 
     /* BADGES */
@@ -559,7 +498,6 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       font-weight: 600;
       background: var(--red-100);
       color: var(--red-800);
-      letter-spacing: 0.01em;
     }
     .badge.blue { background: var(--blue-bg); color: var(--blue); }
     .badge.green { background: var(--ok-bg); color: var(--ok); }
@@ -579,8 +517,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       font-family: inherit;
       background: #fff;
       color: var(--text);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    .toolbar .filter-select { width: auto; }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--blue);
@@ -590,7 +528,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
     .field { margin-bottom: 13px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 
-    /* SEGMENTED SUBTABS */
+    /* SUBTABS */
     .subtabs {
       display: inline-flex;
       gap: 4px;
@@ -609,13 +547,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       font-weight: 600;
       color: var(--text-soft);
       cursor: pointer;
-      transition: all 0.2s var(--ease);
     }
-    .subtab.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
+    .subtab.active { background: #fff; color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
 
     /* EXAM ROOM */
     .exam-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
@@ -626,9 +559,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
     .exam-sidebar {
       position: sticky;
       top: 84px;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
@@ -643,8 +574,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       margin-bottom: 14px;
     }
     .timer-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
-    .timer-val { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
-    .progress-bar { height: 7px; background: rgba(0,0,0,0.07); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+    .timer-val { font-size: 1.75rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .progress-bar { height: 7px; background: rgba(0, 0, 0, 0.07); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
     .progress-fill { height: 100%; background: var(--blue); width: 0%; border-radius: 999px; transition: width 0.25s var(--ease); }
     .q-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 14px 0; max-height: 290px; overflow-y: auto; }
     .q-nav-btn {
@@ -656,13 +587,11 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       font-weight: 600;
       color: var(--text-soft);
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .q-nav-btn:hover { border-color: var(--border-strong); background: #f5f5f7; }
-    .q-nav-btn.answered { background: var(--blue-bg); border-color: rgba(0,113,227,0.3); color: var(--blue); }
-    .q-nav-btn.flagged { background: var(--warn-bg); border-color: rgba(217,119,6,0.35); color: var(--warn); }
-    .q-nav-btn.correct { background: var(--ok-bg); border-color: rgba(27,138,66,0.35); color: var(--ok); }
-    .q-nav-btn.wrong { background: var(--red-100); border-color: rgba(176,0,32,0.35); color: var(--red-800); }
+    .q-nav-btn.answered { background: var(--blue-bg); border-color: rgba(0, 113, 227, 0.3); color: var(--blue); }
+    .q-nav-btn.flagged { background: var(--warn-bg); border-color: rgba(217, 119, 6, 0.35); color: var(--warn); }
+    .q-nav-btn.correct { background: var(--ok-bg); border-color: rgba(27, 138, 66, 0.35); color: var(--ok); }
+    .q-nav-btn.wrong { background: var(--red-100); border-color: rgba(176, 0, 32, 0.35); color: var(--red-800); }
     .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.74rem; color: var(--muted); margin-bottom: 14px; }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend i { width: 10px; height: 10px; border-radius: 4px; display: inline-block; border: 1px solid var(--border-strong); }
@@ -687,7 +616,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       border-radius: 999px;
       margin-bottom: 8px;
     }
-    .q-text { font-size: 1.02rem; font-weight: 600; color: var(--text); letter-spacing: -0.015em; line-height: 1.48; }
+    .q-text { font-size: 1.02rem; font-weight: 600; color: var(--text); line-height: 1.48; }
     .flag-btn {
       border: 1px solid var(--border);
       background: #fff;
@@ -698,10 +627,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s ease;
     }
-    .flag-btn:hover { background: var(--surface-soft); color: var(--text); }
-    .flag-btn.active { background: var(--warn-bg); border-color: rgba(217,119,6,0.4); color: var(--warn); }
+    .flag-btn.active { background: var(--warn-bg); border-color: rgba(217, 119, 6, 0.4); color: var(--warn); }
 
     .opt-item {
       display: flex;
@@ -712,13 +639,12 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       border-radius: 14px;
       margin-bottom: 9px;
       cursor: pointer;
-      transition: all 0.16s var(--ease);
       background: #fbfbfd;
     }
-    .opt-item:hover { background: #fff; border-color: var(--border-strong); transform: translateX(2px); }
+    .opt-item:hover { background: #fff; border-color: var(--border-strong); }
     .opt-item.selected { background: rgba(0, 113, 227, 0.06); border-color: var(--blue); }
-    .opt-item.correct { background: var(--ok-bg); border-color: rgba(27,138,66,0.45); }
-    .opt-item.wrong { background: var(--red-100); border-color: rgba(176,0,32,0.45); }
+    .opt-item.correct { background: var(--ok-bg); border-color: rgba(27, 138, 66, 0.45); }
+    .opt-item.wrong { background: var(--red-100); border-color: rgba(176, 0, 32, 0.45); }
     .opt-key {
       width: 28px;
       height: 28px;
@@ -747,7 +673,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       color: #0b3a6e;
     }
 
-    /* COMMENTS / GÓP Ý */
+    /* COMMENTS */
     .q-foot-bar {
       margin-top: 12px;
       padding-top: 12px;
@@ -767,13 +693,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       font-size: 0.81rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
     }
-    .comment-toggle-btn:hover { background: #e8e8ed; color: var(--text); }
-    .comment-toggle-btn.has-comments { background: var(--blue-bg); border-color: rgba(0,113,227,0.28); color: var(--blue); }
+    .comment-toggle-btn.has-comments { background: var(--blue-bg); border-color: rgba(0, 113, 227, 0.28); color: var(--blue); }
     .comments-panel {
       margin-top: 12px;
       background: var(--surface-soft);
@@ -789,41 +710,12 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       margin-bottom: 8px;
       font-size: 0.87rem;
     }
-    .comment-item-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 3px;
-    }
+    .comment-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
     .comment-author { font-weight: 700; color: var(--text); font-size: 0.83rem; }
     .comment-time { font-size: 0.74rem; color: var(--muted); }
-    .comment-del {
-      border: none;
-      background: transparent;
-      color: #d70015;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .comment-del:hover { background: rgba(255,59,48,0.1); }
-    .comment-form {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-top: 10px;
-    }
-    .comment-form textarea {
-      min-height: 42px;
-      height: 42px;
-      padding: 10px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      flex: 1;
-      resize: none;
-    }
+    .comment-del { border: none; background: transparent; color: #d70015; font-size: 0.76rem; font-weight: 600; cursor: pointer; padding: 3px 8px; border-radius: 999px; }
+    .comment-form { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+    .comment-form textarea { min-height: 42px; height: 42px; padding: 10px 14px; border-radius: 999px; font-size: 0.85rem; flex: 1; resize: none; }
 
     /* RESULT BANNER */
     .result-banner {
@@ -837,13 +729,10 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       align-items: center;
       flex-wrap: wrap;
       gap: 18px;
-      box-shadow: var(--shadow-hover);
     }
     .result-banner .btn.white { background: #fff; color: var(--text); }
-    .result-banner .btn.white:hover { background: #f5f5f7; }
-    .result-banner .btn.outline-white { color: #fff; border-color: rgba(255,255,255,0.4); }
-    .result-banner .btn.outline-white:hover { background: rgba(255,255,255,0.12); }
-    .result-score { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+    .result-banner .btn.outline-white { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+    .result-score { font-size: 2.6rem; font-weight: 700; line-height: 1; }
 
     /* PODIUM */
     .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; align-items: end; }
@@ -856,22 +745,17 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       text-align: center;
       box-shadow: var(--shadow);
     }
-    .podium-card.rank-1 {
-      background: linear-gradient(180deg, #fffdf5 0%, #fff 60%);
-      border-color: rgba(245, 158, 11, 0.35);
-      transform: translateY(-6px);
-    }
+    .podium-card.rank-1 { background: linear-gradient(180deg, #fffdf5 0%, #fff 60%); border-color: rgba(245, 158, 11, 0.35); }
     .medal { font-size: 2rem; margin-bottom: 6px; }
-    .podium-name { font-weight: 700; font-size: 1.08rem; letter-spacing: -0.02em; margin-bottom: 4px; }
-    .podium-score { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.03em; color: var(--red-800); }
+    .podium-name { font-weight: 700; font-size: 1.08rem; margin-bottom: 4px; }
+    .podium-score { font-size: 1.7rem; font-weight: 700; color: var(--red-800); }
 
     /* TABLE */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--border); }
-    th { font-weight: 600; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; background: transparent; }
+    th { font-weight: 600; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
     tbody tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #fbfbfd; }
 
     /* TOAST */
     .toast-area { position: fixed; right: 20px; bottom: 20px; z-index: 95; display: flex; flex-direction: column; gap: 8px; }
@@ -881,14 +765,12 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       font-size: 0.87rem;
       font-weight: 600;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-      background: rgba(29, 29, 31, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(29, 29, 31, 0.94);
       color: #fff;
       max-width: 380px;
     }
-    .toast.ok { background: rgba(27, 138, 66, 0.94); }
-    .toast.err { background: rgba(176, 0, 32, 0.94); }
+    .toast.ok { background: rgba(27, 138, 66, 0.95); }
+    .toast.err { background: rgba(176, 0, 32, 0.95); }
 
     /* MODALS */
     .modal-backdrop {
@@ -912,139 +794,33 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       padding: 28px;
       box-shadow: 0 28px 64px rgba(0, 0, 0, 0.2);
     }
-    .modal.viewer {
-      max-width: 980px;
-      width: 96vw;
-      height: 88vh;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .modal.editor {
-      max-width: 920px;
-      width: 96vw;
-      max-height: 90vh;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .modal.notif-modal {
-      max-width: 560px;
-      width: 95vw;
-      max-height: 82vh;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .editor-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      background: var(--bg);
-    }
-    .editor-q-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
-    }
-    .editor-q-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .editor-opt-row {
-      display: grid;
-      grid-template-columns: 30px 1fr;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 7px;
-    }
+    .modal.viewer { max-width: 980px; width: 96vw; height: 88vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .modal.editor { max-width: 920px; width: 96vw; max-height: 90vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .modal.notif-modal { max-width: 560px; width: 95vw; max-height: 82vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .editor-body { flex: 1; overflow-y: auto; padding: 20px; background: var(--bg); }
+    .editor-q-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; }
+    .editor-q-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .editor-opt-row { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: center; margin-bottom: 7px; }
     .editor-opt-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--surface-soft);
-      font-weight: 700;
-      font-size: 0.82rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-soft);
+      width: 28px; height: 28px; border-radius: 50%; background: var(--surface-soft);
+      font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; justify-content: center;
     }
-    .editor-foot {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .viewer-head {
-      padding: 16px 22px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.92);
-    }
-    .viewer-title { margin: 0; font-size: 1.08rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
-    .viewer-body {
-      flex: 1;
-      background: #1d1d1f;
-      overflow: auto;
-      display: flex;
-      align-items: stretch;
-      justify-content: center;
-    }
+    .editor-foot { padding: 14px 20px; border-top: 1px solid var(--border); background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .viewer-head { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; }
+    .viewer-title { margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--text); }
+    .viewer-body { flex: 1; background: #1d1d1f; overflow: auto; display: flex; align-items: stretch; justify-content: center; }
     .viewer-frame { width: 100%; height: 100%; border: none; background: #fff; }
     .viewer-img { max-width: 100%; max-height: 100%; object-fit: contain; margin: auto; display: block; }
-    .viewer-text {
-      width: 100%;
-      margin: 0;
-      padding: 24px;
-      background: #fff;
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.88rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow: auto;
-    }
-    .viewer-doc {
-      width: 100%;
-      padding: 28px;
-      background: #fff;
-      color: var(--text);
-      overflow: auto;
-      line-height: 1.68;
-    }
-    .viewer-fallback {
-      margin: auto;
-      background: #fff;
-      border-radius: 20px;
-      padding: 32px;
-      text-align: center;
-      max-width: 440px;
-    }
+    .viewer-text { width: 100%; margin: 0; padding: 24px; background: #fff; color: var(--text); font-family: ui-monospace, Menlo, monospace; font-size: 0.88rem; white-space: pre-wrap; overflow: auto; }
+    .viewer-doc { width: 100%; padding: 28px; background: #fff; color: var(--text); overflow: auto; line-height: 1.68; }
+    .viewer-fallback { margin: auto; background: #fff; border-radius: 20px; padding: 32px; text-align: center; max-width: 440px; }
 
-    .modal h3 { margin: 0 0 16px; color: var(--text); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.025em; }
+    .modal h3 { margin: 0 0 16px; color: var(--text); font-size: 1.3rem; font-weight: 700; }
     .err-box { padding: 10px 14px; background: var(--red-100); color: var(--red-800); border-radius: 12px; font-size: 0.86rem; margin-bottom: 12px; font-weight: 500; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.86rem; }
     .empty {
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.8);
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius);
       padding: 42px 24px;
@@ -1069,10 +845,10 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       </div>
 
       <div class="nav-links">
-        <button class="nav-btn active" data-tab="quizzes">Ngân hàng đề</button>
-        <button class="nav-btn" data-tab="docs">Kho tài liệu</button>
-        <button class="nav-btn" data-tab="leaderboard">Bảng xếp hạng</button>
-        <button class="nav-btn" data-tab="history">Lịch sử</button>
+        <button class="nav-btn active" type="button" data-tab="quizzes">Ngân hàng đề</button>
+        <button class="nav-btn" type="button" data-tab="docs">Kho tài liệu</button>
+        <button class="nav-btn" type="button" data-tab="leaderboard">Bảng xếp hạng</button>
+        <button class="nav-btn" type="button" data-tab="history">Lịch sử</button>
       </div>
 
       <div class="auth-area" id="authBar"></div>
@@ -1089,26 +865,25 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
             <p>Tải file từ máy hoặc chọn trực tiếp file trong kho tài liệu để tự động tạo đề thi làm online.</p>
           </div>
           <div class="row">
-            <button class="btn lg" onclick="openCreateQuiz()">+ Đăng đề thi mới</button>
-            <button class="btn secondary lg" onclick="switchTab('docs')">Xem tài liệu</button>
+            <button class="btn lg" type="button" onclick="openCreateQuiz()">+ Đăng đề thi mới</button>
+            <button class="btn secondary lg" type="button" onclick="switchTab('docs')">Xem tài liệu</button>
           </div>
         </div>
 
-        <!-- 4 Ô THỐNG KÊ BẤM ĐƯỢC -->
         <div class="stats-row">
-          <div class="stat-box" role="button" tabindex="0" title="Xem danh sách đề thi" onclick="clickStatQuizzes()">
+          <div class="stat-box" onclick="clickStatQuizzes()">
             <div class="stat-val" id="statQuizzes">0</div>
             <div class="stat-lbl"><span>Đề thi hiện có</span><span>&rarr;</span></div>
           </div>
-          <div class="stat-box" role="button" tabindex="0" title="Mở Kho tài liệu" onclick="switchTab('docs')">
+          <div class="stat-box" onclick="switchTab('docs')">
             <div class="stat-val" id="statDocs">0</div>
             <div class="stat-lbl"><span>Tài liệu chia sẻ</span><span>&rarr;</span></div>
           </div>
-          <div class="stat-box" role="button" tabindex="0" title="Mở Bảng xếp hạng" onclick="switchTab('leaderboard')">
+          <div class="stat-box" onclick="switchTab('leaderboard')">
             <div class="stat-val" id="statMembers">0</div>
             <div class="stat-lbl"><span>Thành viên xếp hạng</span><span>&rarr;</span></div>
           </div>
-          <div class="stat-box" role="button" tabindex="0" title="Mở Lịch sử làm bài" onclick="switchTab('history')">
+          <div class="stat-box" onclick="switchTab('history')">
             <div class="stat-val" id="statMyAttempts">0</div>
             <div class="stat-lbl"><span>Lượt làm của bạn</span><span>&rarr;</span></div>
           </div>
@@ -1117,29 +892,26 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
         <!-- CREATE QUIZ PANEL -->
         <div id="createQuizCard" class="card hidden">
           <div class="row" style="justify-content:space-between; margin-bottom:16px;">
-            <h2 style="margin:0; font-size:1.22rem; font-weight:700; letter-spacing:-0.02em;">Đăng đề thi mới</h2>
-            <button class="btn secondary sm" onclick="toggleEl('createQuizCard')">Đóng</button>
+            <h2 style="margin:0; font-size:1.22rem;">Đăng đề thi mới</h2>
+            <button class="btn secondary sm" type="button" onclick="toggleEl('createQuizCard')">Đóng</button>
           </div>
 
           <div class="source-grid">
             <div class="source-option active" id="srcOptLocal" onclick="setQuizSource('local')">
               <div class="source-option-title">1. Tải file từ máy tính</div>
-              <div class="source-option-desc">Chọn PDF, Word (.docx), .txt, .md hoặc .json từ máy → tự chuyển thành bộ câu hỏi online</div>
+              <div class="source-option-desc">Chọn PDF, Word (.docx), .txt, .md hoặc .json từ máy</div>
             </div>
             <div class="source-option" id="srcOptCloud" onclick="setQuizSource('cloud')">
               <div class="source-option-title">2. Chọn file đã tải lên web</div>
-              <div class="source-option-desc">Lấy file có sẵn trong Kho tài liệu của web để tự động tách thành đề thi làm trực tuyến</div>
+              <div class="source-option-desc">Lấy file có sẵn trong Kho tài liệu của web</div>
             </div>
           </div>
 
           <div id="srcPaneLocal">
             <div class="dropzone">
               <div style="font-weight:700; margin-bottom:6px;">Chọn file đề thi từ máy của bạn</div>
-              <div class="muted" style="margin-bottom:12px;">Hỗ trợ <b>.pdf</b> (có lớp chữ), <b>.docx</b>, <b>.txt</b>, <b>.md</b>, <b>.json</b></div>
+              <div class="muted" style="margin-bottom:12px;">Hỗ trợ <b>.pdf</b>, <b>.docx</b>, <b>.txt</b>, <b>.md</b>, <b>.json</b></div>
               <input id="qLocalFile" type="file" accept=".pdf,.docx,.txt,.md,.json" style="max-width:380px; margin:0 auto;" onchange="handleLocalQuizFile(event)" />
-            </div>
-            <div class="muted" style="margin-bottom:10px;">
-              Mẹo: File nên có cấu trúc <b>Câu 1:</b> hoặc <b>1. ... / A. ... / B. ... / Đáp án: B / Giải thích: ...</b> (hỗ trợ cả tình huống dùng chung như <b>1 - 2.</b>).
             </div>
           </div>
 
@@ -1152,7 +924,6 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
                 </select>
                 <button class="btn blue" type="button" onclick="parseSelectedCloudDoc()">Chuyển thành đề thi</button>
               </div>
-              <div class="muted" style="margin-top:6px;">Hỗ trợ đọc tự động file <b>.pdf, .docx, .txt, .md, .json</b> đã đăng trong Kho tài liệu.</div>
             </div>
           </div>
 
@@ -1175,8 +946,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
           </div>
 
           <div class="row" style="margin-top:8px;">
-            <button id="publishQuizBtn" class="btn" onclick="submitNewQuiz()" disabled>Đăng đề thi & Bắt đầu dùng</button>
-            <button class="btn secondary" onclick="toggleEl('createQuizCard')">Hủy</button>
+            <button id="publishQuizBtn" class="btn" type="button" onclick="submitNewQuiz()" disabled>Đăng đề thi &amp; Bắt đầu dùng</button>
+            <button class="btn secondary" type="button" onclick="toggleEl('createQuizCard')">Hủy</button>
           </div>
         </div>
 
@@ -1187,7 +958,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
               <option value="">Tất cả chuyên khoa</option>
             </select>
           </div>
-          <button class="btn secondary sm" onclick="loadQuizzes()">Làm mới</button>
+          <button class="btn secondary sm" type="button" onclick="loadQuizzes()">Làm mới</button>
         </div>
 
         <div id="quizGrid" class="grid"></div>
@@ -1203,10 +974,10 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
               <div>
                 <span class="badge" id="activeQuizSubject">Chung</span>
                 <span class="badge blue" id="activeQuizModeBadge">Luyện tập</span>
-                <h2 style="margin:8px 0 3px; font-size:1.3rem; letter-spacing:-0.025em;" id="activeQuizTitle"></h2>
+                <h2 style="margin:8px 0 3px; font-size:1.3rem;" id="activeQuizTitle"></h2>
                 <div class="muted" id="activeQuizMeta"></div>
               </div>
-              <button class="btn secondary sm" onclick="confirmExitQuiz()">Thoát phòng thi</button>
+              <button class="btn secondary sm" type="button" onclick="confirmExitQuiz()">Thoát phòng thi</button>
             </div>
             <div id="quizQuestionsContainer"></div>
           </div>
@@ -1230,8 +1001,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
               <span><i style="background:var(--warn-bg); border-color:rgba(217,119,6,0.4)"></i>Đánh dấu</span>
             </div>
 
-            <button id="submitQuizBtn" class="btn lg" style="width:100%;" onclick="finishQuiz()">Nộp bài & Chấm điểm</button>
-            <button id="retakeQuizBtn" class="btn blue lg hidden" style="width:100%;" onclick="retakeActiveQuiz()">Làm lại đề này</button>
+            <button id="submitQuizBtn" class="btn lg" type="button" style="width:100%;" onclick="finishQuiz()">Nộp bài &amp; Chấm điểm</button>
+            <button id="retakeQuizBtn" class="btn blue lg hidden" type="button" style="width:100%;" onclick="retakeActiveQuiz()">Làm lại đề này</button>
           </aside>
         </div>
       </div>
@@ -1242,15 +1013,15 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       <div class="hero">
         <div>
           <h2>Kho Tài Liệu Ôn Tập Chung</h2>
-          <p>Xem trực tiếp PDF, Word, ảnh, văn bản ngay trên web; tải xuống hoặc tạo đề thi chỉ với 1 bấm.</p>
+          <p>Xem trực tiếp PDF, Word, ảnh, văn bản ngay trên web; tải xuống, xóa file hoặc tạo đề thi chỉ với 1 bấm.</p>
         </div>
-        <button class="btn lg" onclick="openUploadDoc()">+ Đăng tài liệu mới</button>
+        <button class="btn lg" type="button" onclick="openUploadDoc()">+ Đăng tài liệu mới</button>
       </div>
 
       <div id="uploadDocCard" class="card hidden">
         <div class="row" style="justify-content:space-between; margin-bottom:14px;">
-          <h2 style="margin:0; font-size:1.18rem; font-weight:700; letter-spacing:-0.02em;">Tải tài liệu lên kho chung</h2>
-          <button class="btn secondary sm" onclick="toggleEl('uploadDocCard')">Đóng</button>
+          <h2 style="margin:0; font-size:1.18rem;">Tải tài liệu lên kho chung</h2>
+          <button class="btn secondary sm" type="button" onclick="toggleEl('uploadDocCard')">Đóng</button>
         </div>
         <div class="form-grid">
           <div class="field">
@@ -1271,8 +1042,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
           <input id="dFile" type="file" />
         </div>
         <div class="row">
-          <button class="btn" onclick="submitNewDoc()">Đăng tài liệu</button>
-          <button class="btn secondary" onclick="toggleEl('uploadDocCard')">Hủy</button>
+          <button class="btn" type="button" onclick="submitNewDoc()">Đăng tài liệu</button>
+          <button class="btn secondary" type="button" onclick="toggleEl('uploadDocCard')">Hủy</button>
         </div>
       </div>
 
@@ -1283,7 +1054,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
             <option value="">Tất cả chuyên khoa</option>
           </select>
         </div>
-        <button class="btn secondary sm" onclick="loadDocs()">Làm mới</button>
+        <button class="btn secondary sm" type="button" onclick="loadDocs()">Làm mới</button>
       </div>
 
       <div id="docGrid" class="grid"></div>
@@ -1296,7 +1067,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
           <h2>Bảng Xếp Hạng Toàn Nhóm</h2>
           <p>Xếp hạng tự động theo điểm trung bình và tổng số câu trả lời đúng.</p>
         </div>
-        <button class="btn secondary lg" onclick="loadLeaderboard()">Làm mới bảng xếp hạng</button>
+        <button class="btn secondary lg" type="button" onclick="loadLeaderboard()">Làm mới bảng xếp hạng</button>
       </div>
       <div id="podiumWrap" class="podium"></div>
       <div class="card">
@@ -1325,7 +1096,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
           <h2>Lịch Sử Làm Bài Của Tôi</h2>
           <p>Theo dõi tiến bộ điểm số qua từng đề thi và từng chế độ luyện tập.</p>
         </div>
-        <button class="btn secondary lg" onclick="loadHistory()">Làm mới lịch sử</button>
+        <button class="btn secondary lg" type="button" onclick="loadHistory()">Làm mới lịch sử</button>
       </div>
       <div class="card">
         <div class="table-wrap">
@@ -1346,7 +1117,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       </div>
     </section>
 
-    <!-- TAB: PROFILE (TRANG CÁ NHÂN) -->
+    <!-- TAB: PROFILE -->
     <section id="tab-profile" class="hidden">
       <div class="hero">
         <div>
@@ -1354,8 +1125,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
           <p id="profileSubTitle">Tổng hợp đề thi, tài liệu đã đăng và điểm số các bài bạn đã làm.</p>
         </div>
         <div class="row">
-          <button class="btn secondary lg" onclick="openNotificationsModal()">&#128276; Xem thông báo</button>
-          <button class="btn lg" onclick="openCreateQuiz(); switchTab('quizzes');">+ Đăng đề mới</button>
+          <button class="btn secondary lg" type="button" onclick="openNotificationsModal()">&#128276; Xem thông báo</button>
+          <button class="btn lg" type="button" onclick="openCreateQuiz(); switchTab('quizzes');">+ Đăng đề mới</button>
         </div>
       </div>
 
@@ -1379,9 +1150,9 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       </div>
 
       <div class="subtabs">
-        <button class="subtab active" id="profTabQuizzes" onclick="setProfileSubtab('quizzes')">Đề thi đã đăng</button>
-        <button class="subtab" id="profTabDocs" onclick="setProfileSubtab('docs')">Tài liệu đã đăng</button>
-        <button class="subtab" id="profTabAttempts" onclick="setProfileSubtab('attempts')">Điểm số &amp; lịch sử</button>
+        <button class="subtab active" type="button" id="profTabQuizzes" onclick="setProfileSubtab('quizzes')">Đề thi đã đăng</button>
+        <button class="subtab" type="button" id="profTabDocs" onclick="setProfileSubtab('docs')">Tài liệu đã đăng</button>
+        <button class="subtab" type="button" id="profTabAttempts" onclick="setProfileSubtab('attempts')">Điểm số &amp; lịch sử</button>
       </div>
 
       <div id="profPaneQuizzes"><div id="profQuizGrid" class="grid"></div></div>
@@ -1410,7 +1181,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
 
   <div id="toastArea" class="toast-area"></div>
 
-  <!-- NOTIFICATIONS MODAL (THÔNG BÁO) -->
+  <!-- NOTIFICATIONS MODAL -->
   <div id="notificationsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeNotificationsModal()">
     <div class="modal notif-modal">
       <div class="viewer-head">
@@ -1427,7 +1198,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
     </div>
   </div>
 
-  <!-- QUIZ SETTINGS / EDITOR MODAL -->
+  <!-- QUIZ EDITOR MODAL -->
   <div id="quizEditorModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQuizEditor()">
     <div class="modal editor">
       <div class="viewer-head">
@@ -1454,7 +1225,6 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
             </div>
           </div>
         </div>
-
         <div id="editorQuestionsList"></div>
       </div>
       <div class="editor-foot">
@@ -1479,7 +1249,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
           <a id="viewerOpenTab" class="btn secondary sm" href="#" target="_blank" rel="noopener">Mở tab mới</a>
           <a id="viewerDownload" class="btn sm" href="#" download>Tải xuống</a>
           <button id="viewerDeleteBtn" class="btn danger sm hidden" type="button">Xóa file</button>
-          <button class="btn secondary sm" onclick="closeDocViewer()">Đóng</button>
+          <button class="btn secondary sm" type="button" onclick="closeDocViewer()">Đóng</button>
         </div>
       </div>
       <div id="viewerBody" class="viewer-body"></div>
@@ -1491,8 +1261,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
     <div class="modal">
       <h3 id="authModalTitle">Đăng nhập</h3>
       <div class="subtabs" style="width:100%; display:grid; grid-template-columns:1fr 1fr;">
-        <button class="subtab active" id="tabLoginBtn" onclick="setAuthMode('login')">Đăng nhập</button>
-        <button class="subtab" id="tabRegBtn" onclick="setAuthMode('register')">Tạo tài khoản mới</button>
+        <button class="subtab active" type="button" id="tabLoginBtn" onclick="setAuthMode('login')">Đăng nhập</button>
+        <button class="subtab" type="button" id="tabRegBtn" onclick="setAuthMode('register')">Tạo tài khoản mới</button>
       </div>
       <div id="authErr" class="err-box hidden"></div>
       <div class="field">
@@ -1508,8 +1278,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
         <input id="authPassword" type="password" autocomplete="current-password" placeholder="Tối thiểu 4 ký tự" onkeydown="if(event.key==='Enter') submitAuth()" />
       </div>
       <div class="row" style="justify-content:flex-end; margin-top:16px;">
-        <button class="btn secondary" onclick="closeAuthModal()">Hủy</button>
-        <button class="btn" id="authSubmitBtn" onclick="submitAuth()">Đăng nhập</button>
+        <button class="btn secondary" type="button" onclick="closeAuthModal()">Hủy</button>
+        <button class="btn" type="button" id="authSubmitBtn" onclick="submitAuth()">Đăng nhập</button>
       </div>
     </div>
   </div>
@@ -1564,52 +1334,59 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       );
     }
 
-    function toast(msg, type = "info") {
+    function toast(msg, type) {
       const area = document.getElementById("toastArea");
+      if (!area) return;
       const el = document.createElement("div");
-      el.className = `toast ${type}`;
+      el.className = "toast " + (type || "info");
       el.textContent = msg;
       area.appendChild(el);
-      setTimeout(() => el.remove(), 4200);
+      setTimeout(function () { el.remove(); }, 4200);
     }
 
     function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
+      const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) { return map[c]; });
     }
 
-    function toggleEl(id) { document.getElementById(id).classList.toggle("hidden"); }
+    function toggleEl(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden");
+    }
 
     function formatDuration(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
       const m = Math.floor(s / 60);
       const r = s % 60;
-      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
     }
 
-    async function api(path, options = {}) {
-      const headers = options.headers ? { ...options.headers } : {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-      if (options.body && !(options.body instanceof FormData)) {
+    async function api(path, options) {
+      const opts = options ? Object.assign({}, options) : {};
+      const headers = opts.headers ? Object.assign({}, opts.headers) : {};
+      if (token) headers["Authorization"] = "Bearer " + token;
+      if (opts.body && !(opts.body instanceof FormData)) {
         headers["Content-Type"] = "application/json";
-        options.body = JSON.stringify(options.body);
+        opts.body = JSON.stringify(opts.body);
       }
-      const res = await fetch(`${API_URL}${path}`, { ...options, headers });
-      const data = await res.json().catch(() => ({}));
+      opts.headers = headers;
+      const res = await fetch(API_URL + path, opts);
+      const data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
         if (res.status === 404 && !data.error) {
-          throw new Error("Máy chủ chưa có chức năng này (404). Hãy cập nhật server.js trên Render.");
+          throw new Error("Máy chủ chưa có chức năng này (404).");
         }
-        throw new Error(data.error || `Lỗi máy chủ (${res.status})`);
+        throw new Error(data.error || ("Lỗi máy chủ (" + res.status + ")"));
       }
       return data;
     }
 
-    document.addEventListener("click", (ev) => {
+    document.addEventListener("click", function (ev) {
       if (!ev.target.closest(".card-menu-wrap") && openMenuQuizId) {
         openMenuQuizId = null;
-        document.querySelectorAll(".card-dropdown").forEach((el) => el.classList.add("hidden"));
+        document.querySelectorAll(".card-dropdown").forEach(function (el) {
+          el.classList.add("hidden");
+        });
       }
       if (!ev.target.closest(".user-menu-wrap") && userMenuOpen) {
         userMenuOpen = false;
@@ -1622,7 +1399,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       ev.stopPropagation();
       const targetId = openMenuQuizId === id ? null : id;
       openMenuQuizId = targetId;
-      document.querySelectorAll(".card-dropdown").forEach((el) => {
+      document.querySelectorAll(".card-dropdown").forEach(function (el) {
         el.classList.toggle("hidden", el.dataset.quizId !== targetId);
       });
     }
@@ -1644,9 +1421,12 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       const dd = document.getElementById("userDropdown");
       if (dd) dd.classList.add("hidden");
 
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-      ["quizzes", "docs", "leaderboard", "history", "profile"].forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      ["quizzes", "docs", "leaderboard", "history", "profile"].forEach(function (t) {
+        const sec = document.getElementById("tab-" + t);
+        if (sec) sec.classList.toggle("hidden", t !== tab);
       });
       if (tab === "quizzes") loadQuizzes();
       if (tab === "docs") loadDocs();
@@ -1655,7 +1435,12 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       if (tab === "profile") loadProfile();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    document.querySelectorAll(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        switchTab(btn.dataset.tab);
+      });
+    });
 
     async function checkHealth() {
       const dot = document.getElementById("serverDot");
@@ -1669,7 +1454,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
           dot.className = "status-dot";
           txt.textContent = "Máy chủ đang khởi động...";
         }
-      } catch {
+      } catch (e) {
         dot.className = "status-dot offline";
         txt.textContent = "Mất kết nối máy chủ";
       }
@@ -1677,51 +1462,53 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
 
     function renderAuthBar() {
       const bar = document.getElementById("authBar");
+      if (!bar) return;
       if (currentUser) {
         const init = (currentUser.displayName || "U").trim().charAt(0).toUpperCase();
-        const badgeHtml = unreadNotifCount > 0 ? `<span class="notif-badge">${unreadNotifCount}</span>` : "";
-        bar.innerHTML = `
-          <div class="user-menu-wrap">
-            <button type="button" class="user-chip" onclick="toggleUserMenu(event)">
-              <span class="user-avatar">${escapeHtml(init)}</span>
-              <span>${escapeHtml(currentUser.displayName)}</span>
-              ${badgeHtml}
-              <span style="font-size:0.7rem; opacity:0.65;">&#9662;</span>
-            </button>
-            <div id="userDropdown" class="user-dropdown ${userMenuOpen ? "" : "hidden"}">
-              <div class="user-dropdown-head">
-                <div class="user-dropdown-name">${escapeHtml(currentUser.displayName)}</div>
-                <div class="user-dropdown-sub">@${escapeHtml(currentUser.username || "")}</div>
-              </div>
-              <button type="button" class="user-dropdown-item" onclick="openNotificationsModal()">
-                <span>&#128276; Thông báo</span>
-                ${badgeHtml}
-              </button>
-              <button type="button" class="user-dropdown-item" onclick="switchTab('profile')">
-                <span>&#128100; Trang cá nhân</span>
-              </button>
-              <div class="user-dropdown-divider"></div>
-              <button type="button" class="user-dropdown-item danger" onclick="logout()">
-                <span>&#128682; Đăng xuất</span>
-              </button>
-            </div>
-          </div>
-        `;
+        const badgeHtml = unreadNotifCount > 0 ? '<span class="notif-badge">' + unreadNotifCount + '</span>' : "";
+        bar.innerHTML =
+          '<div class="user-menu-wrap">' +
+            '<button type="button" class="user-chip" onclick="toggleUserMenu(event)">' +
+              '<span class="user-avatar">' + escapeHtml(init) + '</span>' +
+              '<span>' + escapeHtml(currentUser.displayName) + '</span>' +
+              badgeHtml +
+              '<span style="font-size:0.7rem; opacity:0.65;">&#9662;</span>' +
+            '</button>' +
+            '<div id="userDropdown" class="user-dropdown ' + (userMenuOpen ? "" : "hidden") + '">' +
+              '<div class="user-dropdown-head">' +
+                '<div class="user-dropdown-name">' + escapeHtml(currentUser.displayName) + '</div>' +
+                '<div class="user-dropdown-sub">@' + escapeHtml(currentUser.username || "") + '</div>' +
+              '</div>' +
+              '<button type="button" class="user-dropdown-item" onclick="openNotificationsModal()">' +
+                '<span>&#128276; Thông báo</span>' + badgeHtml +
+              '</button>' +
+              '<button type="button" class="user-dropdown-item" onclick="switchTab(\'profile\')">' +
+                '<span>&#128100; Trang cá nhân</span>' +
+              '</button>' +
+              '<div class="user-dropdown-divider"></div>' +
+              '<button type="button" class="user-dropdown-item danger" onclick="logout()">' +
+                '<span>&#128682; Đăng xuất</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>';
       } else {
-        bar.innerHTML = `
-          <button class="btn outline-white sm" onclick="openAuthModal('login')">Đăng nhập</button>
-          <button class="btn white sm" onclick="openAuthModal('register')">Đăng ký</button>
-        `;
+        bar.innerHTML =
+          '<button class="btn outline-white sm" type="button" onclick="openAuthModal(\'login\')">Đăng nhập</button>' +
+          '<button class="btn white sm" type="button" onclick="openAuthModal(\'register\')">Đăng ký</button>';
       }
     }
 
     async function loadMe() {
-      if (!token) { currentUser = null; renderAuthBar(); return; }
+      if (!token) {
+        currentUser = null;
+        renderAuthBar();
+        return;
+      }
       try {
         const data = await api("/api/auth/me");
         currentUser = data.user;
         await loadNotifications(true);
-      } catch {
+      } catch (e) {
         token = "";
         localStorage.removeItem("qtdnt_token");
         currentUser = null;
@@ -1729,8 +1516,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       renderAuthBar();
     }
 
-    /* ====== THÔNG BÁO (NOTIFICATIONS) ====== */
-    async function loadNotifications(silent = false) {
+    async function loadNotifications(silent) {
       if (!currentUser) {
         unreadNotifCount = 0;
         cachedNotifications = [];
@@ -1752,30 +1538,28 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       renderAuthBar();
       document.getElementById("notificationsModal").classList.remove("hidden");
       const listEl = document.getElementById("notificationsList");
-      listEl.innerHTML = `<div class="empty">Đang tải thông báo...</div>`;
+      listEl.innerHTML = '<div class="empty">Đang tải thông báo...</div>';
       await loadNotifications(false);
 
-      const summary = document.getElementById("notifSummary");
-      summary.textContent = unreadNotifCount > 0
-        ? `Bạn có ${unreadNotifCount} thông báo chưa đọc`
+      document.getElementById("notifSummary").textContent = unreadNotifCount > 0
+        ? "Bạn có " + unreadNotifCount + " thông báo chưa đọc"
         : "Tất cả góp ý mới vào các đề thi của bạn";
 
       if (!cachedNotifications.length) {
-        listEl.innerHTML = `<div class="empty">Chưa có góp ý nào vào đề thi của bạn.</div>`;
+        listEl.innerHTML = '<div class="empty">Chưa có góp ý nào vào đề thi của bạn.</div>';
         return;
       }
 
-      listEl.innerHTML = cachedNotifications.map((n) => {
+      listEl.innerHTML = cachedNotifications.map(function (n) {
         const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString("vi-VN") : "";
-        return `
-          <div class="notif-item ${n.isRead ? "" : "unread"}" onclick="openNotificationTarget('${n.quizId}', ${Number(n.questionIndex) || 0})">
-            <div style="font-size:0.9rem;">
-              <b>${escapeHtml(n.displayName)}</b> đã góp ý tại <b>Câu ${(Number(n.questionIndex) || 0) + 1}</b> của đề <b>${escapeHtml(n.quizTitle)}</b>
-            </div>
-            <div style="margin-top:4px; font-size:0.86rem; color:var(--text-soft);">"${escapeHtml(n.content)}"</div>
-            <div class="notif-meta">${escapeHtml(timeStr)} ${n.isRead ? "" : "• <b>Mới</b>"}</div>
-          </div>
-        `;
+        const qNum = (Number(n.questionIndex) || 0) + 1;
+        return (
+          '<div class="notif-item ' + (n.isRead ? "" : "unread") + '" onclick="openNotificationTarget(\'' + n.quizId + '\', ' + (Number(n.questionIndex) || 0) + ')">' +
+            '<div style="font-size:0.9rem;"><b>' + escapeHtml(n.displayName) + '</b> đã góp ý tại <b>Câu ' + qNum + '</b> của đề <b>' + escapeHtml(n.quizTitle) + '</b></div>' +
+            '<div style="margin-top:4px; font-size:0.86rem; color:var(--text-soft);">"' + escapeHtml(n.content) + '"</div>' +
+            '<div class="notif-meta">' + escapeHtml(timeStr) + (n.isRead ? "" : " • <b>Mới</b>") + '</div>' +
+          '</div>'
+        );
       }).join("");
     }
 
@@ -1787,10 +1571,10 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       try {
         await api("/api/notifications/read", { method: "POST" });
         unreadNotifCount = 0;
-        cachedNotifications = cachedNotifications.map((n) => ({ ...n, isRead: true }));
+        cachedNotifications = cachedNotifications.map(function (n) { return Object.assign({}, n, { isRead: true }); });
         renderAuthBar();
         document.getElementById("notifSummary").textContent = "Bạn đã đọc tất cả thông báo.";
-        document.querySelectorAll(".notif-item.unread").forEach((el) => el.classList.remove("unread"));
+        document.querySelectorAll(".notif-item.unread").forEach(function (el) { el.classList.remove("unread"); });
         toast("Đã đánh dấu tất cả là đã đọc.", "ok");
       } catch (err) {
         toast(err.message, "err");
@@ -1803,7 +1587,6 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       await startQuiz(quizId, "practice", qIdx);
     }
 
-    /* ====== TRANG CÁ NHÂN (PROFILE) ====== */
     function setProfileSubtab(tab) {
       document.getElementById("profTabQuizzes").classList.toggle("active", tab === "quizzes");
       document.getElementById("profTabDocs").classList.toggle("active", tab === "docs");
@@ -1820,10 +1603,9 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
         openAuthModal("login");
         return;
       }
-
       document.getElementById("profileNameTitle").textContent = currentUser.displayName;
-      document.getElementById("profileSubTitle").textContent = `Tài khoản @${currentUser.username || ""}`;
-      document.getElementById("profQuizGrid").innerHTML = `<div class="empty">Đang tải dữ liệu cá nhân...</div>`;
+      document.getElementById("profileSubTitle").textContent = "Tài khoản @" + (currentUser.username || "");
+      document.getElementById("profQuizGrid").innerHTML = '<div class="empty">Đang tải dữ liệu cá nhân...</div>';
 
       try {
         const data = await api("/api/profile");
@@ -1835,65 +1617,66 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
 
         const qList = data.myQuizzes || [];
         document.getElementById("profQuizGrid").innerHTML = qList.length
-          ? qList.map((q) => `
-              <div class="item-card">
-                <div>
-                  <span class="badge">${escapeHtml(q.subject || "Chung")}</span>
-                  <div class="item-title">${escapeHtml(q.title)}</div>
-                  <div class="item-meta"><b>${(q.questions || []).length}</b> câu hỏi • <b>${q.durationMinutes || 30}</b> phút</div>
-                </div>
-                <div class="row">
-                  <button class="btn sm" style="flex:1;" onclick="switchTab('quizzes'); startQuiz('${q._id}', 'practice');">Mở đề</button>
-                  <button class="btn secondary sm" onclick="openQuizEditor('${q._id}')">Sửa</button>
-                  <button class="btn danger sm" onclick="deleteQuiz('${q._id}')">Xóa</button>
-                </div>
-              </div>
-            `).join("")
-          : `<div class="empty">Bạn chưa đăng đề thi nào.</div>`;
+          ? qList.map(function (q) {
+              return (
+                '<div class="item-card">' +
+                  '<div>' +
+                    '<span class="badge">' + escapeHtml(q.subject || "Chung") + '</span>' +
+                    '<div class="item-title">' + escapeHtml(q.title) + '</div>' +
+                    '<div class="item-meta"><b>' + (q.questions || []).length + '</b> câu hỏi • <b>' + (q.durationMinutes || 30) + '</b> phút</div>' +
+                  '</div>' +
+                  '<div class="row">' +
+                    '<button class="btn sm" type="button" style="flex:1;" onclick="switchTab(\'quizzes\'); startQuiz(\'' + q._id + '\', \'practice\');">Mở đề</button>' +
+                    '<button class="btn secondary sm" type="button" onclick="openQuizEditor(\'' + q._id + '\')">Sửa</button>' +
+                    '<button class="btn danger sm" type="button" onclick="deleteQuiz(\'' + q._id + '\')">Xóa</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("")
+          : '<div class="empty">Bạn chưa đăng đề thi nào.</div>';
 
         const dList = data.myDocs || [];
         document.getElementById("profDocGrid").innerHTML = dList.length
-          ? dList.map((d) => {
-              const sizeStr = d.size > 1024 * 1024 ? `${(d.size / (1024 * 1024)).toFixed(2)} MB` : `${(d.size / 1024).toFixed(1)} KB`;
-              return `
-                <div class="item-card">
-                  <div>
-                    <div class="row" style="gap:6px;">
-                      ${getFileBadge(d.filename)}
-                      <span class="badge blue">${escapeHtml(d.subject || "Chung")}</span>
-                    </div>
-                    <div class="item-title">${escapeHtml(d.title)}</div>
-                    <div class="item-meta">${escapeHtml(d.filename)} • ${sizeStr}</div>
-                  </div>
-                  <div class="row">
-                    <button class="btn teal sm" style="flex:1;" onclick="openDocViewer('${d._id}')">Xem ngay</button>
-                    <button class="btn danger sm" onclick="deleteDoc('${d._id}')">Xóa</button>
-                  </div>
-                </div>
-              `;
+          ? dList.map(function (d) {
+              const sizeStr = d.size > 1048576 ? (d.size / 1048576).toFixed(2) + " MB" : (d.size / 1024).toFixed(1) + " KB";
+              return (
+                '<div class="item-card">' +
+                  '<div>' +
+                    '<div class="row" style="gap:6px;">' + getFileBadge(d.filename) + '<span class="badge blue">' + escapeHtml(d.subject || "Chung") + '</span></div>' +
+                    '<div class="item-title">' + escapeHtml(d.title) + '</div>' +
+                    '<div class="item-meta">' + escapeHtml(d.filename) + ' • ' + sizeStr + '</div>' +
+                  '</div>' +
+                  '<div class="row">' +
+                    '<button class="btn teal sm" type="button" style="flex:1;" onclick="openDocViewer(\'' + d._id + '\')">Xem ngay</button>' +
+                    '<button class="btn danger sm" type="button" onclick="deleteDoc(\'' + d._id + '\')">Xóa</button>' +
+                  '</div>' +
+                '</div>'
+              );
             }).join("")
-          : `<div class="empty">Bạn chưa đăng tài liệu nào.</div>`;
+          : '<div class="empty">Bạn chưa đăng tài liệu nào.</div>';
 
         const aList = data.myAttempts || [];
         document.getElementById("profAttemptsBody").innerHTML = aList.length
-          ? aList.map((a) => `
-              <tr>
-                <td>${new Date(a.createdAt).toLocaleString("vi-VN")}</td>
-                <td><b>${escapeHtml(a.quizTitle)}</b></td>
-                <td><span class="badge ${a.mode === "exam" ? "" : "blue"}">${a.mode === "exam" ? "Thi thật" : "Luyện tập"}</span></td>
-                <td>${a.correctCount}/${a.totalQuestions}</td>
-                <td>${formatDuration(a.durationSeconds)}</td>
-                <td><b style="color:var(--red-800);">${Number(a.score).toFixed(2)}</b></td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="6" class="muted">Bạn chưa hoàn thành bài thi nào.</td></tr>`;
+          ? aList.map(function (a) {
+              return (
+                '<tr>' +
+                  '<td>' + new Date(a.createdAt).toLocaleString("vi-VN") + '</td>' +
+                  '<td><b>' + escapeHtml(a.quizTitle) + '</b></td>' +
+                  '<td><span class="badge ' + (a.mode === "exam" ? "" : "blue") + '">' + (a.mode === "exam" ? "Thi thật" : "Luyện tập") + '</span></td>' +
+                  '<td>' + a.correctCount + '/' + a.totalQuestions + '</td>' +
+                  '<td>' + formatDuration(a.durationSeconds) + '</td>' +
+                  '<td><b style="color:var(--red-800);">' + Number(a.score).toFixed(2) + '</b></td>' +
+                '</tr>'
+              );
+            }).join("")
+          : '<tr><td colspan="6" class="muted">Bạn chưa hoàn thành bài thi nào.</td></tr>';
       } catch (err) {
-        document.getElementById("profQuizGrid").innerHTML = `<div class="empty" style="color:#d70015;">${escapeHtml(err.message)}</div>`;
+        document.getElementById("profQuizGrid").innerHTML = '<div class="empty" style="color:#d70015;">' + escapeHtml(err.message) + '</div>';
       }
     }
 
-    function openAuthModal(mode = "login") {
-      setAuthMode(mode);
+    function openAuthModal(mode) {
+      setAuthMode(mode || "login");
       document.getElementById("authErr").classList.add("hidden");
       document.getElementById("authModal").classList.remove("hidden");
     }
@@ -1916,15 +1699,15 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       const displayName = document.getElementById("authDisplayName").value.trim();
       try {
         const path = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
-        const body = authMode === "register" ? { username, displayName, password } : { username, password };
-        const data = await api(path, { method: "POST", body });
+        const body = authMode === "register" ? { username: username, displayName: displayName, password: password } : { username: username, password: password };
+        const data = await api(path, { method: "POST", body: body });
         token = data.token;
         currentUser = data.user;
         localStorage.setItem("qtdnt_token", token);
         await loadNotifications(true);
         renderAuthBar();
         closeAuthModal();
-        toast(`Xin chào, ${currentUser.displayName}!`, "ok");
+        toast("Xin chào, " + currentUser.displayName + "!", "ok");
         refreshStats();
         renderQuizzes();
         if (allDocs.length) renderDocs();
@@ -1948,36 +1731,30 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       if (allDocs.length) renderDocs();
       if (activeQuiz) renderExamQuestions();
       document.getElementById("statMyAttempts").textContent = "0";
-      if (!document.getElementById("tab-profile").classList.contains("hidden")) {
-        switchTab("quizzes");
-      }
+      if (!document.getElementById("tab-profile").classList.contains("hidden")) switchTab("quizzes");
       toast("Đã đăng xuất.", "info");
     }
 
     async function refreshStats() {
       try {
-        const [qRes, dRes, lRes] = await Promise.all([
-          api("/api/quizzes"),
-          api("/api/documents"),
-          api("/api/leaderboard")
-        ]);
-        allQuizzes = qRes.quizzes || [];
-        allDocs = dRes.documents || [];
+        const results = await Promise.all([api("/api/quizzes"), api("/api/documents"), api("/api/leaderboard")]);
+        allQuizzes = results[0].quizzes || [];
+        allDocs = results[1].documents || [];
         document.getElementById("statQuizzes").textContent = allQuizzes.length;
         document.getElementById("statDocs").textContent = allDocs.length;
-        document.getElementById("statMembers").textContent = (lRes.leaderboard || []).length;
+        document.getElementById("statMembers").textContent = (results[2].leaderboard || []).length;
         populateCloudDocSelect();
-      } catch {}
+      } catch (e) {}
       if (currentUser) {
         try {
           const aRes = await api("/api/attempts");
           document.getElementById("statMyAttempts").textContent = (aRes.attempts || []).length;
-        } catch {}
+        } catch (e) {}
         loadNotifications(true);
       }
     }
 
-    /* ====== CREATE QUIZ ====== */
+    /* CREATE QUIZ */
     function openCreateQuiz() {
       if (!currentUser) { openAuthModal("login"); return; }
       document.getElementById("createQuizCard").classList.remove("hidden");
@@ -1996,22 +1773,24 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
     function populateCloudDocSelect() {
       const sel = document.getElementById("qCloudDocSelect");
       if (!sel) return;
-      const supported = allDocs.filter((d) => /\.(pdf|docx|txt|md|json)$/i.test(d.filename || ""));
+      const supported = allDocs.filter(function (d) { return /\.(pdf|docx|txt|md|json)$/i.test(d.filename || ""); });
       if (!supported.length) {
-        sel.innerHTML = `<option value="">Chưa có file .pdf / .docx / .txt / .md / .json nào trong Kho tài liệu</option>`;
+        sel.innerHTML = '<option value="">Chưa có file .pdf / .docx / .txt / .md / .json nào trong Kho tài liệu</option>';
         return;
       }
-      sel.innerHTML = `<option value="">-- Chọn 1 file trong Kho tài liệu --</option>` +
-        supported.map((d) => `<option value="${d._id}">${escapeHtml(d.title)} (${escapeHtml(d.filename)})</option>`).join("");
+      sel.innerHTML = '<option value="">-- Chọn 1 file trong Kho tài liệu --</option>' +
+        supported.map(function (d) {
+          return '<option value="' + d._id + '">' + escapeHtml(d.title) + ' (' + escapeHtml(d.filename) + ')</option>';
+        }).join("");
     }
 
-    function setParseStatus(msg, ok = true) {
+    function setParseStatus(msg, ok) {
       const box = document.getElementById("qParseStatus");
       box.classList.remove("hidden");
-      box.innerHTML = `<div style="padding:11px 15px;border-radius:12px;font-size:0.88rem;font-weight:600;background:${ok ? "var(--ok-bg)" : "var(--red-100)"};color:${ok ? "var(--ok)" : "var(--red-800)"};">${escapeHtml(msg)}</div>`;
+      box.innerHTML = '<div style="padding:11px 15px;border-radius:12px;font-size:0.88rem;font-weight:600;background:' + (ok ? "var(--ok-bg)" : "var(--red-100)") + ';color:' + (ok ? "var(--ok)" : "var(--red-800)") + ';">' + escapeHtml(msg) + '</div>';
     }
 
-    function renderParsedPreview(questions, defaultTitle = "", defaultSubject = "") {
+    function renderParsedPreview(questions, defaultTitle, defaultSubject) {
       parsedQuestions = questions || [];
       const preview = document.getElementById("qPreviewBox");
       const btn = document.getElementById("publishQuizBtn");
@@ -2022,22 +1801,17 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
         setParseStatus("Không tìm thấy câu hỏi trắc nghiệm hợp lệ (nếu là PDF scan ảnh, cần OCR trước).", false);
         return;
       }
-
       if (defaultTitle && !document.getElementById("qTitle").value.trim()) {
         document.getElementById("qTitle").value = defaultTitle.replace(/\.(pdf|docx|txt|md|json)$/i, "");
       }
       if (defaultSubject && !document.getElementById("qSubject").value.trim()) {
         document.getElementById("qSubject").value = defaultSubject;
       }
-
-      setParseStatus(`Đã tự động chuyển thành ${parsedQuestions.length} câu hỏi trắc nghiệm! Xem trước rồi bấm "Đăng đề thi".`, true);
+      setParseStatus("Đã tách được " + parsedQuestions.length + " câu hỏi! Xem trước rồi bấm Đăng đề thi.", true);
       preview.classList.remove("hidden");
-      preview.innerHTML = parsedQuestions.slice(0, 5).map((q, i) => `
-        <div class="preview-item">
-          <b>Câu ${i + 1}:</b> ${escapeHtml(q.question).replace(/\n/g, "<br/>")}<br/>
-          <span class="muted">${q.options.length} lựa chọn • Đáp án đúng: <b>${String.fromCharCode(65 + (q.correctIndex || 0))}</b></span>
-        </div>
-      `).join("") + (parsedQuestions.length > 5 ? `<div class="muted" style="padding-top:6px;">... và ${parsedQuestions.length - 5} câu hỏi khác.</div>` : "");
+      preview.innerHTML = parsedQuestions.slice(0, 5).map(function (q, i) {
+        return '<div class="preview-item"><b>Câu ' + (i + 1) + ':</b> ' + escapeHtml(q.question).replace(/\n/g, "<br/>") + '<br/><span class="muted">' + q.options.length + ' lựa chọn • Đáp án đúng: <b>' + String.fromCharCode(65 + (q.correctIndex || 0)) + '</b></span></div>';
+      }).join("") + (parsedQuestions.length > 5 ? '<div class="muted" style="padding-top:6px;">... và ' + (parsedQuestions.length - 5) + ' câu hỏi khác.</div>' : "");
       btn.disabled = false;
     }
 
@@ -2052,28 +1826,24 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
         .replace(/\s+(?=(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*[A-D]\b)/gi, "\n")
         .replace(/\s+(?=(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-])/gi, "\n");
 
-      const lines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
+      const lines = normalized.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       const questions = [];
       let cur = null;
       let sharedGroup = null;
 
-      const pushCur = () => {
+      function pushCur() {
         if (cur && cur.question && cur.options.length >= 2) {
           if (cur.correctIndex < 0 || cur.correctIndex >= cur.options.length) cur.correctIndex = 0;
           if (sharedGroup && cur.num >= sharedGroup.start && cur.num <= sharedGroup.end) {
-            cur.question = `[Tình huống câu ${sharedGroup.start}-${sharedGroup.end}] ${sharedGroup.text}\n${cur.question}`;
+            cur.question = "[Tình huống câu " + sharedGroup.start + "-" + sharedGroup.end + "] " + sharedGroup.text + "\n" + cur.question;
           }
-          questions.push({
-            question: cur.question,
-            options: cur.options,
-            correctIndex: cur.correctIndex,
-            explanation: cur.explanation
-          });
+          questions.push({ question: cur.question, options: cur.options, correctIndex: cur.correctIndex, explanation: cur.explanation });
         }
         cur = null;
-      };
+      }
 
-      for (const line of lines) {
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
         const groupMatch = line.match(/^__GROUP_(\d+)_(\d+)__:\s*(.+)$/);
         const qStart = line.match(/^(?:Câu\s+)?(\d+)[\.\)\:]\s*(.+)$/i);
         const optMatch = line.match(/^([A-D])[\.\)\:\-]\s*(.+)$/);
@@ -2082,38 +1852,24 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
 
         if (groupMatch) {
           pushCur();
-          sharedGroup = {
-            start: parseInt(groupMatch[1], 10),
-            end: parseInt(groupMatch[2], 10),
-            text: groupMatch[3].trim()
-          };
+          sharedGroup = { start: parseInt(groupMatch[1], 10), end: parseInt(groupMatch[2], 10), text: groupMatch[3].trim() };
         } else if (ansMatch && cur) {
           cur.correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
         } else if (expMatch && cur) {
           cur.explanation = expMatch[1].trim();
         } else if (optMatch && cur) {
           const letterIdx = optMatch[1].toUpperCase().charCodeAt(0) - 65;
-          if (letterIdx === 0 && cur.options.length >= 2) {
-            pushCur();
-            continue;
-          }
+          if (letterIdx === 0 && cur.options.length >= 2) { pushCur(); continue; }
           cur.options.push(optMatch[2].trim());
         } else if (qStart) {
           if (cur && cur.options.length >= 2) pushCur();
           const num = parseInt(qStart[1], 10);
-          if (!cur) {
-            cur = { num, question: qStart[2].trim(), options: [], correctIndex: 0, explanation: "" };
-          } else {
-            cur.question += " " + qStart[2].trim();
-          }
+          if (!cur) cur = { num: num, question: qStart[2].trim(), options: [], correctIndex: 0, explanation: "" };
+          else cur.question += " " + qStart[2].trim();
         } else if (cur) {
-          if (cur.options.length === 0) {
-            cur.question += " " + line;
-          } else if (cur.options.length < 4) {
-            cur.options[cur.options.length - 1] += " " + line;
-          } else {
-            cur.explanation = cur.explanation ? `${cur.explanation} ${line}` : line;
-          }
+          if (cur.options.length === 0) cur.question += " " + line;
+          else if (cur.options.length < 4) cur.options[cur.options.length - 1] += " " + line;
+          else cur.explanation = cur.explanation ? cur.explanation + " " + line : line;
         } else if (sharedGroup) {
           sharedGroup.text += " " + line;
         }
@@ -2127,7 +1883,6 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       const buf = await blob.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
       const pages = [];
-
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
         const content = await page.getTextContent();
@@ -2135,30 +1890,24 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
         let currentLine = "";
         let lastY = null;
         let lastEndX = null;
-
-        for (const item of content.items) {
+        for (let k = 0; k < content.items.length; k++) {
+          const item = content.items[k];
           const str = item.str || "";
           if (!str) continue;
           const x = item.transform ? item.transform[4] : 0;
           const y = item.transform ? Math.round(item.transform[5]) : null;
           const w = item.width || 0;
-
           if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
             if (currentLine.trim()) lines.push(currentLine.trim());
             currentLine = "";
             lastEndX = null;
           }
-
-          if (currentLine && lastEndX !== null) {
-            const gap = x - lastEndX;
-            if (gap > 2.2 && !currentLine.endsWith(" ") && !str.startsWith(" ")) {
-              currentLine += " ";
-            }
+          if (currentLine && lastEndX !== null && (x - lastEndX) > 2.2 && !currentLine.endsWith(" ") && !str.startsWith(" ")) {
+            currentLine += " ";
           }
           currentLine += str;
           lastEndX = x + w;
           if (y !== null) lastY = y;
-
           if (item.hasEOL) {
             if (currentLine.trim()) lines.push(currentLine.trim());
             currentLine = "";
@@ -2169,30 +1918,25 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
         if (currentLine.trim()) lines.push(currentLine.trim());
         if (lines.length) pages.push(lines.join("\n"));
       }
-
       return pages.join("\n\n");
     }
 
     async function extractQuestionsFromBlob(blob, filename) {
       const lower = (filename || "").toLowerCase();
       if (lower.endsWith(".pdf")) {
-        const text = await extractPdfText(blob);
-        return { questions: parsePlainTextQuiz(text), title: filename, subject: "" };
+        return { questions: parsePlainTextQuiz(await extractPdfText(blob)), title: filename, subject: "" };
       }
       if (lower.endsWith(".json")) {
-        const text = await blob.text();
-        const parsed = JSON.parse(text);
+        const parsed = JSON.parse(await blob.text());
         const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
         return { questions: list, title: parsed.title || filename, subject: parsed.subject || "" };
       }
       if (lower.endsWith(".docx")) {
         if (!window.mammoth) throw new Error("Thư viện đọc file Word chưa tải xong.");
-        const ab = await blob.arrayBuffer();
-        const result = await window.mammoth.extractRawText({ arrayBuffer: ab });
-        return { questions: parsePlainTextQuiz(result.value || ""), title: filename, subject: "" };
+        const res = await window.mammoth.extractRawText({ arrayBuffer: await blob.arrayBuffer() });
+        return { questions: parsePlainTextQuiz(res.value || ""), title: filename, subject: "" };
       }
-      const text = await blob.text();
-      return { questions: parsePlainTextQuiz(text), title: filename, subject: "" };
+      return { questions: parsePlainTextQuiz(await blob.text()), title: filename, subject: "" };
     }
 
     async function handleLocalQuizFile(ev) {
@@ -2200,33 +1944,33 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       if (!file) return;
       setParseStatus("Đang đọc và tách câu hỏi từ file...", true);
       try {
-        const { questions, title, subject } = await extractQuestionsFromBlob(file, file.name);
-        renderParsedPreview(questions, title, subject);
+        const r = await extractQuestionsFromBlob(file, file.name);
+        renderParsedPreview(r.questions, r.title, r.subject);
       } catch (err) {
         parsedQuestions = [];
         document.getElementById("publishQuizBtn").disabled = true;
         document.getElementById("qPreviewBox").classList.add("hidden");
-        setParseStatus(`Lỗi đọc file: ${err.message}`, false);
+        setParseStatus("Lỗi đọc file: " + err.message, false);
       }
     }
 
     async function parseSelectedCloudDoc() {
       const docId = document.getElementById("qCloudDocSelect").value;
       if (!docId) { toast("Hãy chọn 1 file trong danh sách.", "err"); return; }
-      const doc = allDocs.find((d) => d._id === docId);
+      const doc = allDocs.find(function (d) { return d._id === docId; });
       if (!doc) return;
-      setParseStatus(`Đang tải file "${doc.filename}" từ kho web và tách câu hỏi...`, true);
+      setParseStatus('Đang tải file "' + doc.filename + '" từ kho web...', true);
       try {
-        const res = await fetch(`${API_URL}/api/documents/${doc._id}/download`);
+        const res = await fetch(API_URL + "/api/documents/" + doc._id + "/download");
         if (!res.ok) throw new Error("Không tải được file từ kho web.");
         const blob = await res.blob();
-        const { questions } = await extractQuestionsFromBlob(blob, doc.filename);
-        renderParsedPreview(questions, doc.title, doc.subject || "");
+        const r = await extractQuestionsFromBlob(blob, doc.filename);
+        renderParsedPreview(r.questions, doc.title, doc.subject || "");
       } catch (err) {
         parsedQuestions = [];
         document.getElementById("publishQuizBtn").disabled = true;
         document.getElementById("qPreviewBox").classList.add("hidden");
-        setParseStatus(`Lỗi chuyển file: ${err.message}`, false);
+        setParseStatus("Lỗi chuyển file: " + err.message, false);
       }
     }
 
@@ -2249,8 +1993,8 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       if (!title) { toast("Vui lòng nhập tên đề thi.", "err"); return; }
       if (!parsedQuestions.length) { toast("Chưa có câu hỏi nào để đăng.", "err"); return; }
       try {
-        await api("/api/quizzes", { method: "POST", body: { title, subject, durationMinutes, questions: parsedQuestions } });
-        toast(`Đăng thành công đề "${title}" (${parsedQuestions.length} câu)!`, "ok");
+        await api("/api/quizzes", { method: "POST", body: { title: title, subject: subject, durationMinutes: durationMinutes, questions: parsedQuestions } });
+        toast('Đăng thành công đề "' + title + '"!', "ok");
         parsedQuestions = [];
         document.getElementById("qTitle").value = "";
         document.getElementById("qSubject").value = "";
@@ -2269,7 +2013,7 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
     /* QUIZZES LIST */
     async function loadQuizzes() {
       const grid = document.getElementById("quizGrid");
-      grid.innerHTML = `<div class="empty">Đang tải danh sách đề thi...</div>`;
+      grid.innerHTML = '<div class="empty">Đang tải danh sách đề thi...</div>';
       try {
         const data = await api("/api/quizzes");
         allQuizzes = data.quizzes || [];
@@ -2277,12 +2021,14 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
 
         const subjSel = document.getElementById("quizSubjectFilter");
         const prev = subjSel.value;
-        const subjects = [...new Set(allQuizzes.map((q) => q.subject || "Chung"))].sort();
-        subjSel.innerHTML = `<option value="">Tất cả chuyên khoa</option>` + subjects.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        const subjects = Array.from(new Set(allQuizzes.map(function (q) { return q.subject || "Chung"; }))).sort();
+        subjSel.innerHTML = '<option value="">Tất cả chuyên khoa</option>' + subjects.map(function (s) {
+          return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
+        }).join("");
         subjSel.value = prev;
         renderQuizzes();
       } catch (err) {
-        grid.innerHTML = `<div class="empty" style="color:#d70015;">Không tải được đề thi: ${escapeHtml(err.message)}</div>`;
+        grid.innerHTML = '<div class="empty" style="color:#d70015;">Không tải được đề thi: ' + escapeHtml(err.message) + '</div>';
       }
     }
 
@@ -2290,12 +2036,741 @@ Sửa xong `.filter-select`, bạn đừng quên sang tab trang web (`QUYẾT T�
       const grid = document.getElementById("quizGrid");
       const kw = (document.getElementById("quizSearch").value || "").toLowerCase().trim();
       const subj = document.getElementById("quizSubjectFilter").value;
-      const list = allQuizzes.filter((q) => {
+      const list = allQuizzes.filter(function (q) {
         const okSubj = !subj || (q.subject || "Chung") === subj;
-        const okKw = !kw || `${q.title} ${q.subject} ${q.creatorName}`.toLowerCase().includes(kw);
+        const okKw = !kw || (q.title + " " + q.subject + " " + q.creatorName).toLowerCase().includes(kw);
         return okSubj && okKw;
       });
       if (!list.length) {
-        grid.innerHTML = `<div class="empty">Chưa có đề thi phù hợp. Bấm <b>+ Đăng đề thi mới</b> để thêm đề đầu tiên!</div>`;
+        grid.innerHTML = '<div class="empty">Chưa có đề thi phù hợp. Bấm <b>+ Đăng đề thi mới</b> để thêm đề đầu tiên!</div>';
         return;
       }
+      grid.innerHTML = list.map(function (q) {
+        const canManage = isQuizOwner(q);
+        const menuOpen = openMenuQuizId === q._id;
+        const menuHtml = canManage
+          ? '<div class="card-menu-wrap">' +
+              '<button class="kebab-btn" type="button" title="Cài đặt bài thi" onclick="toggleQuizCardMenu(event, \'' + q._id + '\')">&#8942;</button>' +
+              '<div class="card-dropdown ' + (menuOpen ? "" : "hidden") + '" data-quiz-id="' + q._id + '">' +
+                '<div class="card-dropdown-header">Cài đặt bài thi</div>' +
+                '<button class="card-dropdown-item" type="button" onclick="openQuizEditor(\'' + q._id + '\')">Sửa câu hỏi, đáp án &amp; chú thích</button>' +
+                '<div class="card-dropdown-divider"></div>' +
+                '<button class="card-dropdown-item danger" type="button" onclick="deleteQuiz(\'' + q._id + '\')">Xóa bài thi</button>' +
+              '</div>' +
+            '</div>'
+          : "";
+        return (
+          '<div class="item-card">' + menuHtml +
+            '<div>' +
+              '<span class="badge">' + escapeHtml(q.subject || "Chung") + '</span>' +
+              '<div class="item-title">' + escapeHtml(q.title) + '</div>' +
+              '<div class="item-meta"><b>' + (q.questions || []).length + '</b> câu hỏi • <b>' + (q.durationMinutes || 30) + '</b> phút</div>' +
+              '<div class="item-meta" style="margin-top:4px;">Người đăng: ' + escapeHtml(q.creatorName || "Thành viên") + '</div>' +
+            '</div>' +
+            '<div class="row">' +
+              '<button class="btn sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'exam\')">Thi thật (Bấm giờ)</button>' +
+              '<button class="btn secondary sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'practice\')">Luyện tập</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    async function deleteQuiz(id) {
+      openMenuQuizId = null;
+      if (!confirm("Bạn chắc chắn muốn xóa bài thi này? Thao tác không thể hoàn tác.")) return;
+      try {
+        await api("/api/quizzes/" + id, { method: "DELETE" });
+        closeQuizEditor();
+        toast("Đã xóa bài thi.", "ok");
+        loadQuizzes();
+        refreshStats();
+        if (!document.getElementById("tab-profile").classList.contains("hidden")) loadProfile();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    /* QUIZ EDITOR */
+    async function openQuizEditor(id) {
+      openMenuQuizId = null;
+      document.querySelectorAll(".card-dropdown").forEach(function (el) { el.classList.add("hidden"); });
+      try {
+        const data = await api("/api/quizzes/" + id);
+        if (!isQuizOwner(data.quiz)) {
+          toast("Chỉ người đăng đề mới có quyền chỉnh sửa.", "err");
+          return;
+        }
+        editorQuiz = JSON.parse(JSON.stringify(data.quiz));
+        document.getElementById("edQuizTitle").value = editorQuiz.title || "";
+        document.getElementById("edQuizSubject").value = editorQuiz.subject || "Chung";
+        document.getElementById("edQuizDuration").value = editorQuiz.durationMinutes || 30;
+        renderEditorQuestions();
+        document.getElementById("quizEditorModal").classList.remove("hidden");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function closeQuizEditor() {
+      editorQuiz = null;
+      document.getElementById("quizEditorModal").classList.add("hidden");
+      document.getElementById("editorQuestionsList").innerHTML = "";
+    }
+
+    function renderEditorQuestions() {
+      if (!editorQuiz) return;
+      const qs = editorQuiz.questions || [];
+      document.getElementById("editorQuizMeta").textContent = qs.length + ' câu hỏi • Bấm "Lưu thay đổi" để cập nhật';
+      const listEl = document.getElementById("editorQuestionsList");
+      if (!qs.length) {
+        listEl.innerHTML = '<div class="empty">Đề thi chưa có câu hỏi nào.</div>';
+        return;
+      }
+      listEl.innerHTML = qs.map(function (q, qi) {
+        const opts = q.options || [];
+        return (
+          '<div class="editor-q-card">' +
+            '<div class="editor-q-head">' +
+              '<span class="q-num" style="margin:0;">Câu ' + (qi + 1) + '</span>' +
+              '<button class="btn danger sm" type="button" onclick="removeEditorQuestion(' + qi + ')">Xóa câu này</button>' +
+            '</div>' +
+            '<div class="field"><label class="lbl">Nội dung câu hỏi</label>' +
+              '<textarea oninput="editorQuiz.questions[' + qi + '].question = this.value">' + escapeHtml(q.question || "") + '</textarea>' +
+            '</div>' +
+            '<div class="field"><label class="lbl">Các phương án trả lời</label>' +
+              opts.map(function (opt, oi) {
+                return '<div class="editor-opt-row"><div class="editor-opt-badge">' + String.fromCharCode(65 + oi) + '</div><input type="text" value="' + escapeHtml(opt) + '" oninput="editorQuiz.questions[' + qi + '].options[' + oi + '] = this.value" /></div>';
+              }).join("") +
+            '</div>' +
+            '<div class="form-grid">' +
+              '<div class="field" style="margin-bottom:0;"><label class="lbl">Đáp án đúng</label>' +
+                '<select onchange="editorQuiz.questions[' + qi + '].correctIndex = Number(this.value)">' +
+                  opts.map(function (_, oi) {
+                    return '<option value="' + oi + '" ' + (oi === (q.correctIndex || 0) ? "selected" : "") + '>Phương án ' + String.fromCharCode(65 + oi) + '</option>';
+                  }).join("") +
+                '</select>' +
+              '</div>' +
+              '<div class="field" style="margin-bottom:0;"><label class="lbl">Chú thích / Giải thích</label>' +
+                '<textarea style="min-height:46px;" oninput="editorQuiz.questions[' + qi + '].explanation = this.value">' + escapeHtml(q.explanation || "") + '</textarea>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function removeEditorQuestion(qi) {
+      if (!editorQuiz || !editorQuiz.questions) return;
+      if (editorQuiz.questions.length <= 1) { toast("Đề thi cần ít nhất 1 câu hỏi.", "err"); return; }
+      if (!confirm("Xóa Câu " + (qi + 1) + " khỏi đề thi này?")) return;
+      editorQuiz.questions.splice(qi, 1);
+      renderEditorQuestions();
+    }
+
+    async function saveQuizEditor() {
+      if (!editorQuiz) return;
+      const title = document.getElementById("edQuizTitle").value.trim();
+      const subject = document.getElementById("edQuizSubject").value.trim() || "Chung";
+      const durationMinutes = Number(document.getElementById("edQuizDuration").value) || 30;
+      const questions = (editorQuiz.questions || []).map(function (q) {
+        return {
+          question: String(q.question || "").trim(),
+          options: (q.options || []).map(function (o) { return String(o || "").trim(); }),
+          correctIndex: Number(q.correctIndex) || 0,
+          explanation: String(q.explanation || "").trim()
+        };
+      });
+      if (!title) { toast("Tên đề thi không được để trống.", "err"); return; }
+      const btn = document.getElementById("editorSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+      try {
+        await api("/api/quizzes/" + editorQuiz._id, {
+          method: "PUT",
+          body: { title: title, subject: subject, durationMinutes: durationMinutes, questions: questions }
+        });
+        toast("Đã lưu toàn bộ chỉnh sửa lên máy chủ!", "ok");
+        closeQuizEditor();
+        loadQuizzes();
+        if (!document.getElementById("tab-profile").classList.contains("hidden")) loadProfile();
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lưu thay đổi";
+      }
+    }
+
+    function deleteEditingQuiz() {
+      if (editorQuiz) deleteQuiz(editorQuiz._id);
+    }
+
+    /* COMMENTS */
+    async function loadQuizComments(quizId) {
+      quizCommentsByQ = {};
+      try {
+        const data = await api("/api/quizzes/" + quizId + "/comments");
+        (data.comments || []).forEach(function (c) {
+          if (!quizCommentsByQ[c.questionIndex]) quizCommentsByQ[c.questionIndex] = [];
+          quizCommentsByQ[c.questionIndex].push(c);
+        });
+      } catch (e) {}
+    }
+
+    function toggleCommentPanel(qi) {
+      openCommentPanels[qi] = !openCommentPanels[qi];
+      renderExamQuestions();
+    }
+
+    async function submitQuestionComment(qi) {
+      if (!activeQuiz) return;
+      if (!currentUser) { toast("Vui lòng đăng nhập để gửi góp ý.", "err"); openAuthModal("login"); return; }
+      const input = document.getElementById("commentInput_" + qi);
+      const content = (input ? input.value : "").trim();
+      if (!content) { toast("Vui lòng nhập nội dung góp ý.", "err"); return; }
+      try {
+        const data = await api("/api/quizzes/" + activeQuiz._id + "/comments", {
+          method: "POST",
+          body: { questionIndex: qi, content: content }
+        });
+        if (!quizCommentsByQ[qi]) quizCommentsByQ[qi] = [];
+        quizCommentsByQ[qi].push(data.comment);
+        openCommentPanels[qi] = true;
+        renderExamQuestions();
+        toast("Đã gửi góp ý!", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function deleteQuestionComment(commentId, qi) {
+      if (!confirm("Xóa góp ý này?")) return;
+      try {
+        await api("/api/comments/" + commentId, { method: "DELETE" });
+        if (quizCommentsByQ[qi]) {
+          quizCommentsByQ[qi] = quizCommentsByQ[qi].filter(function (c) { return String(c._id) !== String(commentId); });
+        }
+        renderExamQuestions();
+        toast("Đã xóa góp ý.", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    /* EXAM ROOM */
+    async function startQuiz(id, mode, focusQIdx) {
+      try {
+        const data = await api("/api/quizzes/" + id);
+        activeQuiz = data.quiz;
+        activeMode = mode;
+        resetQuizState();
+        await loadQuizComments(id);
+        if (focusQIdx !== undefined && focusQIdx !== null && focusQIdx >= 0) {
+          openCommentPanels[focusQIdx] = true;
+        }
+        document.getElementById("quizListView").classList.add("hidden");
+        document.getElementById("quizTakeView").classList.remove("hidden");
+        document.getElementById("activeQuizTitle").textContent = activeQuiz.title;
+        document.getElementById("activeQuizSubject").textContent = activeQuiz.subject || "Chung";
+        document.getElementById("activeQuizModeBadge").textContent = mode === "exam" ? "Thi thật" : "Luyện tập";
+        document.getElementById("activeQuizMeta").textContent = activeQuiz.questions.length + " câu hỏi • " + (activeQuiz.durationMinutes || 30) + " phút • Người đăng: " + (activeQuiz.creatorName || "Thành viên");
+        renderExamQuestions();
+        renderQuestionNav();
+        startTimer((activeQuiz.durationMinutes || 30) * 60);
+        if (focusQIdx !== undefined && focusQIdx !== null && focusQIdx >= 0) {
+          setTimeout(function () { jumpToQuestion(focusQIdx); }, 120);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function resetQuizState() {
+      quizAnswers = {};
+      quizFlags = {};
+      quizSubmitted = false;
+      quizSecondsElapsed = 0;
+      editingQuestionIndex = null;
+      quizCommentsByQ = {};
+      openCommentPanels = {};
+      document.getElementById("quizResultBanner").classList.add("hidden");
+      document.getElementById("submitQuizBtn").classList.remove("hidden");
+      document.getElementById("retakeQuizBtn").classList.add("hidden");
+      document.getElementById("timerLabel").textContent = "Thời gian còn lại";
+    }
+
+    function retakeActiveQuiz() { if (activeQuiz) startQuiz(activeQuiz._id, activeMode); }
+
+    function renderExamQuestions() {
+      const container = document.getElementById("quizQuestionsContainer");
+      const canEditQuiz = isQuizOwner(activeQuiz);
+
+      container.innerHTML = activeQuiz.questions.map(function (q, qi) {
+        const chosen = quizAnswers[qi];
+        const showAnswer = quizSubmitted || (activeMode === "practice" && chosen !== undefined);
+        const flagged = !!quizFlags[qi];
+        const isEditing = canEditQuiz && editingQuestionIndex === qi;
+        const qComments = quizCommentsByQ[qi] || [];
+        const commentOpen = !!openCommentPanels[qi];
+
+        const optsHtml = (q.options || []).map(function (opt, oi) {
+          let cls = "opt-item";
+          if (showAnswer) {
+            if (oi === q.correctIndex) cls += " correct";
+            else if (chosen === oi) cls += " wrong";
+          } else if (chosen === oi) cls += " selected";
+          return '<div class="' + cls + '" onclick="selectAnswer(' + qi + ', ' + oi + ')"><div class="opt-key">' + String.fromCharCode(65 + oi) + '</div><div>' + escapeHtml(opt) + '</div></div>';
+        }).join("");
+
+        const expHtml = (showAnswer && !isEditing)
+          ? '<div class="explain-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">' +
+              '<div style="flex:1; min-width:200px;">' + (q.explanation ? '<b>Giải thích:</b> ' + escapeHtml(q.explanation).replace(/\n/g, "<br/>") : '<span class="muted">Chưa có giải thích cho câu này.</span>') + '</div>' +
+              (canEditQuiz ? '<button class="btn secondary sm" type="button" onclick="openEditQuestion(' + qi + ')">Sửa đáp án / chú thích</button>' : "") +
+            '</div>'
+          : "";
+
+        const editorHtml = isEditing
+          ? '<div class="explain-box" style="background:rgba(217,119,6,0.08); border-color:rgba(217,119,6,0.35);">' +
+              '<div style="font-weight:700; color:var(--warn); margin-bottom:8px;">Chỉnh sửa Câu ' + (qi + 1) + ' (lưu cho cả nhóm)</div>' +
+              '<div class="field"><label class="lbl">Đáp án đúng</label>' +
+                '<select id="editCorrect_' + qi + '">' +
+                  (q.options || []).map(function (opt, oi) {
+                    return '<option value="' + oi + '" ' + (oi === q.correctIndex ? "selected" : "") + '>' + String.fromCharCode(65 + oi) + '. ' + escapeHtml(opt) + '</option>';
+                  }).join("") +
+                '</select>' +
+              '</div>' +
+              '<div class="field"><label class="lbl">Chú thích / Giải thích</label>' +
+                '<textarea id="editExplain_' + qi + '">' + escapeHtml(q.explanation || "") + '</textarea>' +
+              '</div>' +
+              '<div class="row">' +
+                '<button class="btn sm" type="button" onclick="saveQuestionEdit(' + qi + ')">Lưu lên máy chủ</button>' +
+                '<button class="btn secondary sm" type="button" onclick="cancelEditQuestion()">Hủy</button>' +
+              '</div>' +
+            '</div>'
+          : "";
+
+        const commentsHtml = commentOpen
+          ? '<div class="comments-panel">' +
+              (qComments.length ? qComments.map(function (c) {
+                const canDelC = currentUser && (String(currentUser.id) === String(c.userId) || canEditQuiz);
+                const timeStr = c.createdAt ? new Date(c.createdAt).toLocaleString("vi-VN") : "";
+                return (
+                  '<div class="comment-item">' +
+                    '<div class="comment-item-head">' +
+                      '<div><span class="comment-author">' + escapeHtml(c.displayName || "Thành viên") + '</span><span class="comment-time"> • ' + escapeHtml(timeStr) + '</span></div>' +
+                      (canDelC ? '<button class="comment-del" type="button" onclick="deleteQuestionComment(\'' + c._id + '\', ' + qi + ')">Xóa</button>' : "") +
+                    '</div>' +
+                    '<div>' + escapeHtml(c.content).replace(/\n/g, "<br/>") + '</div>' +
+                  '</div>'
+                );
+              }).join("") : '<div class="muted" style="font-size:0.83rem; margin-bottom:6px;">Chưa có góp ý nào cho câu này.</div>') +
+              '<div class="comment-form">' +
+                '<textarea id="commentInput_' + qi + '" placeholder="' + (currentUser ? "Góp ý đáp án, giải thích hoặc báo lỗi..." : "Đăng nhập để gửi góp ý...") + '"></textarea>' +
+                '<button class="btn blue sm" type="button" onclick="submitQuestionComment(' + qi + ')">Gửi</button>' +
+              '</div>' +
+            '</div>'
+          : "";
+
+        return (
+          '<div class="q-card" id="qCard_' + qi + '">' +
+            '<div class="q-head">' +
+              '<div><span class="q-num">Câu ' + (qi + 1) + '</span><div class="q-text">' + escapeHtml(q.question).replace(/\n/g, "<br/>") + '</div></div>' +
+              '<button class="flag-btn ' + (flagged ? "active" : "") + '" type="button" onclick="toggleFlag(' + qi + ')">' + (flagged ? "Đã đánh dấu" : "Đánh dấu") + '</button>' +
+            '</div>' +
+            optsHtml + expHtml + editorHtml +
+            '<div class="q-foot-bar">' +
+              '<button class="comment-toggle-btn ' + (qComments.length ? "has-comments" : "") + '" type="button" onclick="toggleCommentPanel(' + qi + ')">&#128172; Góp ý (' + qComments.length + ')</button>' +
+            '</div>' +
+            commentsHtml +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function openEditQuestion(qi) {
+      if (!isQuizOwner(activeQuiz)) { toast("Chỉ người đăng đề mới có quyền chỉnh sửa.", "err"); return; }
+      editingQuestionIndex = qi;
+      renderExamQuestions();
+    }
+
+    function cancelEditQuestion() {
+      editingQuestionIndex = null;
+      renderExamQuestions();
+    }
+
+    async function saveQuestionEdit(qi) {
+      if (!activeQuiz || !activeQuiz.questions[qi] || !isQuizOwner(activeQuiz)) return;
+      const newCorrect = Number(document.getElementById("editCorrect_" + qi).value);
+      const newExplain = document.getElementById("editExplain_" + qi).value.trim();
+      const updatedQuestions = activeQuiz.questions.map(function (q, i) {
+        return i === qi
+          ? { question: q.question, options: q.options, correctIndex: newCorrect, explanation: newExplain }
+          : { question: q.question, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation || "" };
+      });
+      try {
+        await api("/api/quizzes/" + activeQuiz._id, {
+          method: "PUT",
+          body: { title: activeQuiz.title, subject: activeQuiz.subject, durationMinutes: activeQuiz.durationMinutes, questions: updatedQuestions }
+        });
+        activeQuiz.questions[qi].correctIndex = newCorrect;
+        activeQuiz.questions[qi].explanation = newExplain;
+        editingQuestionIndex = null;
+        renderExamQuestions();
+        renderQuestionNav();
+        toast("Đã lưu Câu " + (qi + 1) + " lên máy chủ!", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function renderQuestionNav() {
+      const nav = document.getElementById("qNavGrid");
+      const total = activeQuiz.questions.length;
+      const doneCount = Object.keys(quizAnswers).length;
+      document.getElementById("progressText").textContent = doneCount + "/" + total;
+      document.getElementById("progressFill").style.width = (total ? Math.round((doneCount / total) * 100) : 0) + "%";
+      nav.innerHTML = activeQuiz.questions.map(function (q, i) {
+        let cls = "q-nav-btn";
+        if (quizSubmitted) cls += quizAnswers[i] === q.correctIndex ? " correct" : " wrong";
+        else if (quizFlags[i]) cls += " flagged";
+        else if (quizAnswers[i] !== undefined) cls += " answered";
+        return '<button class="' + cls + '" type="button" onclick="jumpToQuestion(' + i + ')">' + (i + 1) + '</button>';
+      }).join("");
+    }
+
+    function jumpToQuestion(i) {
+      const el = document.getElementById("qCard_" + i);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function selectAnswer(qi, oi) {
+      if (quizSubmitted) return;
+      quizAnswers[qi] = oi;
+      renderExamQuestions();
+      renderQuestionNav();
+    }
+
+    function toggleFlag(qi) {
+      quizFlags[qi] = !quizFlags[qi];
+      renderExamQuestions();
+      renderQuestionNav();
+    }
+
+    function startTimer(totalSeconds) {
+      clearInterval(quizTimerInterval);
+      const timerEl = document.getElementById("quizTimer");
+      function update() {
+        const remain = Math.max(0, totalSeconds - quizSecondsElapsed);
+        timerEl.textContent = formatDuration(remain);
+        if (remain <= 0 && !quizSubmitted) {
+          toast("Hết giờ! Hệ thống tự động nộp bài.", "info");
+          finishQuiz();
+        }
+      }
+      update();
+      quizTimerInterval = setInterval(function () { quizSecondsElapsed++; update(); }, 1000);
+    }
+
+    async function finishQuiz() {
+      if (quizSubmitted || !activeQuiz) return;
+      quizSubmitted = true;
+      clearInterval(quizTimerInterval);
+      const total = activeQuiz.questions.length;
+      let correct = 0;
+      activeQuiz.questions.forEach(function (q, i) { if (quizAnswers[i] === q.correctIndex) correct++; });
+      const score = ((correct / (total || 1)) * 10).toFixed(2);
+      document.getElementById("timerLabel").textContent = "Thời gian làm bài";
+      document.getElementById("quizTimer").textContent = formatDuration(quizSecondsElapsed);
+      document.getElementById("submitQuizBtn").classList.add("hidden");
+      document.getElementById("retakeQuizBtn").classList.remove("hidden");
+      renderExamQuestions();
+      renderQuestionNav();
+
+      const banner = document.getElementById("quizResultBanner");
+      banner.classList.remove("hidden");
+      let saveStatus = "";
+      if (currentUser) {
+        try {
+          await api("/api/attempts", {
+            method: "POST",
+            body: { quizId: activeQuiz._id, mode: activeMode, correctCount: correct, totalQuestions: total, durationSeconds: quizSecondsElapsed }
+          });
+          saveStatus = "Đã lưu điểm lên Bảng xếp hạng và Lịch sử.";
+          refreshStats();
+        } catch (err) {
+          saveStatus = "Không lưu được điểm: " + err.message;
+        }
+      } else {
+        saveStatus = "Hãy đăng nhập để điểm của bạn được tính lên Bảng xếp hạng.";
+      }
+      banner.innerHTML =
+        '<div class="result-banner">' +
+          '<div>' +
+            '<div style="font-size:0.78rem; letter-spacing:0.06em; opacity:0.72; margin-bottom:4px;">KẾT QUẢ BÀI THI</div>' +
+            '<div class="result-score">' + score + ' <span style="font-size:1.1rem; font-weight:500; opacity:0.8;">/ 10 điểm</span></div>' +
+            '<div style="margin-top:8px; font-size:0.94rem;">Đúng <b>' + correct + '/' + total + '</b> câu • Hoàn thành trong <b>' + formatDuration(quizSecondsElapsed) + '</b></div>' +
+            '<div style="margin-top:4px; font-size:0.84rem; opacity:0.82;">' + escapeHtml(saveStatus) + '</div>' +
+          '</div>' +
+          '<div class="row">' +
+            '<button class="btn white" type="button" onclick="switchTab(\'leaderboard\')">Xem bảng xếp hạng</button>' +
+            '<button class="btn outline-white" type="button" onclick="retakeActiveQuiz()">Làm lại</button>' +
+          '</div>' +
+        '</div>';
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function confirmExitQuiz() {
+      if (!quizSubmitted && Object.keys(quizAnswers).length > 0) {
+        if (!confirm("Bài thi chưa nộp. Bạn chắc chắn muốn thoát?")) return;
+      }
+      clearInterval(quizTimerInterval);
+      activeQuiz = null;
+      document.getElementById("quizTakeView").classList.add("hidden");
+      document.getElementById("quizListView").classList.remove("hidden");
+    }
+
+    /* DOCUMENTS */
+    function openUploadDoc() {
+      if (!currentUser) { openAuthModal("login"); return; }
+      document.getElementById("uploadDocCard").classList.remove("hidden");
+    }
+
+    function getFileBadge(name) {
+      const ext = ((name || "").split(".").pop() || "FILE").toUpperCase();
+      if (ext === "PDF") return '<span class="badge">PDF</span>';
+      if (ext === "DOC" || ext === "DOCX") return '<span class="badge blue">' + ext + '</span>';
+      if (ext === "PPT" || ext === "PPTX") return '<span class="badge amber">' + ext + '</span>';
+      if (/^(PNG|JPG|JPEG|WEBP|GIF|SVG)$/.test(ext)) return '<span class="badge green">' + ext + '</span>';
+      return '<span class="badge blue">' + escapeHtml(ext.slice(0, 6)) + '</span>';
+    }
+
+    async function loadDocs() {
+      const grid = document.getElementById("docGrid");
+      grid.innerHTML = '<div class="empty">Đang tải kho tài liệu...</div>';
+      try {
+        const data = await api("/api/documents");
+        allDocs = data.documents || [];
+        document.getElementById("statDocs").textContent = allDocs.length;
+        populateCloudDocSelect();
+
+        const subjSel = document.getElementById("docSubjectFilter");
+        const prev = subjSel.value;
+        const subjects = Array.from(new Set(allDocs.map(function (d) { return d.subject || "Chung"; }))).sort();
+        subjSel.innerHTML = '<option value="">Tất cả chuyên khoa</option>' + subjects.map(function (s) {
+          return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
+        }).join("");
+        subjSel.value = prev;
+        renderDocs();
+      } catch (err) {
+        grid.innerHTML = '<div class="empty" style="color:#d70015;">' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    function renderDocs() {
+      const grid = document.getElementById("docGrid");
+      const kw = (document.getElementById("docSearch").value || "").toLowerCase().trim();
+      const subj = document.getElementById("docSubjectFilter").value;
+      const list = allDocs.filter(function (d) {
+        const okSubj = !subj || (d.subject || "Chung") === subj;
+        const okKw = !kw || (d.title + " " + d.description + " " + d.filename + " " + d.uploaderName).toLowerCase().includes(kw);
+        return okSubj && okKw;
+      });
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty">Chưa có tài liệu nào. Bấm <b>+ Đăng tài liệu mới</b> để chia sẻ cho cả nhóm!</div>';
+        return;
+      }
+      grid.innerHTML = list.map(function (d) {
+        const sizeStr = d.size > 1048576 ? (d.size / 1048576).toFixed(2) + " MB" : (d.size / 1024).toFixed(1) + " KB";
+        const canConvert = /\.(pdf|docx|txt|md|json)$/i.test(d.filename || "");
+        const canDel = isDocOwner(d);
+        return (
+          '<div class="item-card">' +
+            '<div>' +
+              '<div class="row" style="gap:6px;">' + getFileBadge(d.filename) + '<span class="badge blue">' + escapeHtml(d.subject || "Chung") + '</span></div>' +
+              '<div class="item-title">' + escapeHtml(d.title) + '</div>' +
+              '<div class="item-meta">' + escapeHtml(d.description || d.filename) + '</div>' +
+              '<div class="item-meta" style="margin-top:6px;">' + sizeStr + ' • Đăng bởi <b>' + escapeHtml(d.uploaderName || "Thành viên") + '</b></div>' +
+            '</div>' +
+            '<div class="row">' +
+              '<button class="btn teal sm" type="button" style="flex:1;" onclick="openDocViewer(\'' + d._id + '\')">Xem ngay</button>' +
+              '<a class="btn secondary sm" href="' + API_URL + '/api/documents/' + d._id + '/download" target="_blank">Tải</a>' +
+              (canConvert ? '<button class="btn blue sm" type="button" onclick="createQuizFromDocShortcut(\'' + d._id + '\')">Tạo đề</button>' : "") +
+              (canDel ? '<button class="btn danger sm" type="button" onclick="deleteDoc(\'' + d._id + '\')">Xóa</button>' : "") +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function releaseViewerBlobUrl() {
+      if (viewerBlobUrl) { URL.revokeObjectURL(viewerBlobUrl); viewerBlobUrl = ""; }
+    }
+
+    function closeDocViewer() {
+      document.getElementById("docViewerModal").classList.add("hidden");
+      document.getElementById("viewerBody").innerHTML = "";
+      releaseViewerBlobUrl();
+    }
+
+    async function openDocViewer(docId) {
+      const doc = allDocs.find(function (d) { return d._id === docId; });
+      if (!doc) return;
+      releaseViewerBlobUrl();
+
+      const dlUrl = API_URL + "/api/documents/" + doc._id + "/download";
+      document.getElementById("viewerTitle").textContent = doc.title || doc.filename;
+      document.getElementById("viewerMeta").textContent = doc.filename + " • Đăng bởi " + (doc.uploaderName || "Thành viên");
+      document.getElementById("viewerOpenTab").href = dlUrl;
+      document.getElementById("viewerDownload").href = dlUrl;
+
+      const delBtn = document.getElementById("viewerDeleteBtn");
+      if (delBtn) {
+        const canDel = isDocOwner(doc);
+        delBtn.classList.toggle("hidden", !canDel);
+        delBtn.onclick = canDel ? function () { deleteDoc(doc._id); } : null;
+      }
+
+      const body = document.getElementById("viewerBody");
+      body.innerHTML = '<div class="viewer-fallback"><div style="font-weight:700;">Đang tải tài liệu...</div></div>';
+      document.getElementById("docViewerModal").classList.remove("hidden");
+
+      const lower = (doc.filename || "").toLowerCase();
+      try {
+        if (lower.endsWith(".pdf")) {
+          const res = await fetch(dlUrl);
+          if (!res.ok) throw new Error("Không tải được tệp PDF.");
+          const rawBlob = await res.blob();
+          const pdfBlob = rawBlob.type === "application/pdf" ? rawBlob : new Blob([await rawBlob.arrayBuffer()], { type: "application/pdf" });
+          viewerBlobUrl = URL.createObjectURL(pdfBlob);
+          body.innerHTML = '<iframe class="viewer-frame" src="' + viewerBlobUrl + '"></iframe>';
+          return;
+        }
+        if (/\.(png|jpg|jpeg|webp|gif|svg)$/.test(lower)) {
+          const res = await fetch(dlUrl);
+          if (!res.ok) throw new Error("Không tải được ảnh.");
+          viewerBlobUrl = URL.createObjectURL(await res.blob());
+          body.innerHTML = '<img class="viewer-img" src="' + viewerBlobUrl + '" />';
+          return;
+        }
+        if (lower.endsWith(".docx")) {
+          if (!window.mammoth) throw new Error("Thư viện đọc Word chưa tải xong.");
+          const res = await fetch(dlUrl);
+          if (!res.ok) throw new Error("Không tải được file Word.");
+          const result = await window.mammoth.convertToHtml({ arrayBuffer: await res.arrayBuffer() });
+          body.innerHTML = '<div class="viewer-doc">' + (result.value || "<p class='muted'>Không có nội dung.</p>") + '</div>';
+          return;
+        }
+        if (/\.(txt|md|json|csv|log)$/.test(lower)) {
+          const res = await fetch(dlUrl);
+          if (!res.ok) throw new Error("Không tải được tệp văn bản.");
+          body.innerHTML = '<pre class="viewer-text">' + escapeHtml(await res.text()) + '</pre>';
+          return;
+        }
+        body.innerHTML = '<div class="viewer-fallback"><div style="font-weight:700;margin-bottom:8px;">Chưa hỗ trợ xem trực tiếp định dạng này</div><a class="btn" href="' + dlUrl + '" target="_blank">Mở / Tải tài liệu</a></div>';
+      } catch (err) {
+        body.innerHTML = '<div class="viewer-fallback"><div style="font-weight:700;color:#d70015;margin-bottom:8px;">Không xem trực tiếp được</div><div class="muted" style="margin-bottom:14px;">' + escapeHtml(err.message) + '</div><a class="btn" href="' + dlUrl + '" target="_blank">Mở ở tab mới</a></div>';
+      }
+    }
+
+    async function submitNewDoc() {
+      if (!currentUser) { openAuthModal("login"); return; }
+      const fileInput = document.getElementById("dFile");
+      if (!fileInput.files.length) { toast("Hãy chọn 1 tệp để tải lên.", "err"); return; }
+      if (fileInput.files[0].size > 10 * 1024 * 1024) { toast("Tệp vượt quá giới hạn 10 MB.", "err"); return; }
+      const fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      fd.append("title", document.getElementById("dTitle").value.trim());
+      fd.append("subject", document.getElementById("dSubject").value.trim() || "Chung");
+      fd.append("description", document.getElementById("dDesc").value.trim());
+      try {
+        await api("/api/documents", { method: "POST", body: fd });
+        toast("Đã đăng tài liệu lên kho chung!", "ok");
+        document.getElementById("dTitle").value = "";
+        document.getElementById("dDesc").value = "";
+        fileInput.value = "";
+        document.getElementById("uploadDocCard").classList.add("hidden");
+        loadDocs();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function deleteDoc(id) {
+      if (!confirm("Bạn chắc chắn muốn xóa tài liệu này?")) return;
+      try {
+        await api("/api/documents/" + id, { method: "DELETE" });
+        toast("Đã xóa tài liệu.", "ok");
+        closeDocViewer();
+        loadDocs();
+        if (!document.getElementById("tab-profile").classList.contains("hidden")) loadProfile();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    /* LEADERBOARD */
+    async function loadLeaderboard() {
+      const podium = document.getElementById("podiumWrap");
+      const tbody = document.getElementById("leaderboardBody");
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">Đang tải bảng xếp hạng...</td></tr>';
+      podium.innerHTML = "";
+      try {
+        const data = await api("/api/leaderboard");
+        const list = data.leaderboard || [];
+        document.getElementById("statMembers").textContent = list.length;
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted">Chưa có lượt làm bài nào.</td></tr>';
+          return;
+        }
+        const medals = ["🥇", "🥈", "🥉"];
+        const top3 = list.slice(0, 3);
+        const order = top3.length === 3 ? [1, 0, 2] : top3.map(function (_, i) { return i; });
+        podium.innerHTML = order.map(function (idx) {
+          const u = top3[idx];
+          return '<div class="podium-card rank-' + (idx + 1) + '"><div class="medal">' + medals[idx] + '</div><div class="podium-name">' + escapeHtml(u.displayName) + '</div><div class="podium-score">' + Number(u.avgScore || 0).toFixed(2) + '</div><div class="muted">Điểm TB • ' + u.totalAttempts + ' lượt • ' + u.totalCorrect + ' câu đúng</div></div>';
+        }).join("");
+        tbody.innerHTML = list.map(function (u, i) {
+          return '<tr><td><b>#' + (i + 1) + '</b></td><td><b>' + escapeHtml(u.displayName) + '</b></td><td>' + u.totalAttempts + '</td><td><span class="badge">' + Number(u.avgScore || 0).toFixed(2) + '</span></td><td>' + Number(u.bestScore || 0).toFixed(2) + '</td><td>' + u.totalCorrect + '</td></tr>';
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:#d70015;">' + escapeHtml(err.message) + '</td></tr>';
+      }
+    }
+
+    /* HISTORY */
+    async function loadHistory() {
+      const tbody = document.getElementById("historyBody");
+      if (!currentUser) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">Vui lòng <a href="#" onclick="openAuthModal(\'login\');return false;" style="color:var(--blue);font-weight:600;">đăng nhập</a> để xem lịch sử làm bài.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">Đang tải lịch sử...</td></tr>';
+      try {
+        const data = await api("/api/attempts");
+        const list = data.attempts || [];
+        document.getElementById("statMyAttempts").textContent = list.length;
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted">Bạn chưa hoàn thành đề thi nào.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(function (a) {
+          return '<tr><td>' + new Date(a.createdAt).toLocaleString("vi-VN") + '</td><td><b>' + escapeHtml(a.quizTitle) + '</b></td><td><span class="badge ' + (a.mode === "exam" ? "" : "blue") + '">' + (a.mode === "exam" ? "Thi thật" : "Luyện tập") + '</span></td><td>' + a.correctCount + '/' + a.totalQuestions + '</td><td>' + formatDuration(a.durationSeconds) + '</td><td><b style="color:var(--red-800);">' + Number(a.score).toFixed(2) + '</b></td></tr>';
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:#d70015;">' + escapeHtml(err.message) + '</td></tr>';
+      }
+    }
+
+    /* INIT */
+    renderAuthBar();
+    (async function init() {
+      checkHealth();
+      await loadMe();
+      await Promise.all([loadQuizzes(), refreshStats()]);
+    })();
+  </script>
+</body>
+</html>
