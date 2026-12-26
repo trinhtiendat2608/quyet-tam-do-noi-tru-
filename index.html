@@ -102,18 +102,24 @@
     .nav-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
     .nav-btn.active { background: #fff; color: var(--red-800); }
 
-    .auth-area { display: flex; align-items: center; gap: 8px; }
+    /* ACCOUNT DROPDOWN MENU */
+    .auth-area { display: flex; align-items: center; gap: 8px; position: relative; }
+    .user-menu-wrap { position: relative; }
     .user-chip {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 5px 12px 5px 6px;
       border-radius: 999px;
       font-size: 0.86rem;
       font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s ease;
     }
+    .user-chip:hover { background: rgba(255, 255, 255, 0.26); }
     .user-avatar {
       width: 26px;
       height: 26px;
@@ -126,6 +132,59 @@
       align-items: center;
       justify-content: center;
     }
+    .notif-badge {
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      padding: 0 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .user-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 240px;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+      padding: 6px;
+      z-index: 60;
+    }
+    .user-dropdown-head {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .user-dropdown-name { font-weight: 800; font-size: 0.92rem; color: var(--red-900); }
+    .user-dropdown-sub { font-size: 0.78rem; color: var(--muted); }
+    .user-dropdown-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-dropdown-item:hover { background: #f1f5f9; }
+    .user-dropdown-item.danger { color: #b91c1c; }
+    .user-dropdown-item.danger:hover { background: var(--red-100); }
+    .user-dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
 
     main { max-width: 1220px; margin: 20px auto 50px; padding: 0 18px; }
 
@@ -186,6 +245,7 @@
     .hero h2 { margin: 0 0 6px; font-size: 1.4rem; color: var(--red-900); }
     .hero p { margin: 0; color: var(--text-soft); font-size: 0.94rem; }
 
+    /* CLICKABLE STAT BOXES */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -198,9 +258,16 @@
       border-radius: 12px;
       padding: 14px 16px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .stat-box:hover {
+      transform: translateY(-2px);
+      border-color: var(--red-700);
+      box-shadow: 0 8px 20px rgba(136, 0, 0, 0.1);
     }
     .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--red-800); }
-    .stat-lbl { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+    .stat-lbl { font-size: 0.82rem; color: var(--muted); font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
 
     .source-grid {
       display: grid;
@@ -274,6 +341,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 15px;
+      scroll-margin-top: 90px;
     }
     .item-card {
       position: relative;
@@ -360,6 +428,24 @@
     .card-dropdown-item.danger { color: #b91c1c; }
     .card-dropdown-item.danger:hover { background: var(--red-100); }
     .card-dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* NOTIFICATIONS LIST */
+    .notif-item {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .notif-item:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .notif-item.unread {
+      background: #fff5f5;
+      border-color: #fecaca;
+      border-left: 4px solid var(--red-700);
+    }
+    .notif-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
     .badge {
       display: inline-block;
@@ -696,6 +782,15 @@
       flex-direction: column;
       overflow: hidden;
     }
+    .modal.notif-modal {
+      max-width: 560px;
+      width: 95vw;
+      max-height: 82vh;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
     .editor-body {
       flex: 1;
       overflow-y: auto;
@@ -850,11 +945,24 @@
           </div>
         </div>
 
+        <!-- 4 Ô THỐNG KÊ BẤM ĐƯỢC -->
         <div class="stats-row">
-          <div class="stat-box"><div class="stat-val" id="statQuizzes">0</div><div class="stat-lbl">Đề thi hiện có</div></div>
-          <div class="stat-box"><div class="stat-val" id="statDocs">0</div><div class="stat-lbl">Tài liệu chia sẻ</div></div>
-          <div class="stat-box"><div class="stat-val" id="statMembers">0</div><div class="stat-lbl">Thành viên xếp hạng</div></div>
-          <div class="stat-box"><div class="stat-val" id="statMyAttempts">0</div><div class="stat-lbl">Lượt làm của bạn</div></div>
+          <div class="stat-box" role="button" tabindex="0" title="Xem danh sách đề thi" onclick="clickStatQuizzes()">
+            <div class="stat-val" id="statQuizzes">0</div>
+            <div class="stat-lbl"><span>Đề thi hiện có</span><span>&rarr;</span></div>
+          </div>
+          <div class="stat-box" role="button" tabindex="0" title="Mở Kho tài liệu" onclick="switchTab('docs')">
+            <div class="stat-val" id="statDocs">0</div>
+            <div class="stat-lbl"><span>Tài liệu chia sẻ</span><span>&rarr;</span></div>
+          </div>
+          <div class="stat-box" role="button" tabindex="0" title="Mở Bảng xếp hạng" onclick="switchTab('leaderboard')">
+            <div class="stat-val" id="statMembers">0</div>
+            <div class="stat-lbl"><span>Thành viên xếp hạng</span><span>&rarr;</span></div>
+          </div>
+          <div class="stat-box" role="button" tabindex="0" title="Mở Lịch sử làm bài" onclick="switchTab('history')">
+            <div class="stat-val" id="statMyAttempts">0</div>
+            <div class="stat-lbl"><span>Lượt làm của bạn</span><span>&rarr;</span></div>
+          </div>
         </div>
 
         <!-- CREATE QUIZ PANEL -->
@@ -1088,16 +1196,94 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB: PROFILE (TRANG CÁ NHÂN) -->
+    <section id="tab-profile" class="hidden">
+      <div class="hero">
+        <div>
+          <h2 id="profileNameTitle">Trang cá nhân</h2>
+          <p id="profileSubTitle">Tổng hợp đề thi, tài liệu đã đăng và điểm số các bài bạn đã làm.</p>
+        </div>
+        <div class="row">
+          <button class="btn secondary lg" onclick="openNotificationsModal()">&#128276; Xem thông báo</button>
+          <button class="btn lg" onclick="openCreateQuiz(); switchTab('quizzes');">+ Đăng đề mới</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box" onclick="setProfileSubtab('quizzes')">
+          <div class="stat-val" id="profStatQuizzes">0</div>
+          <div class="stat-lbl"><span>Đề thi đã đăng</span><span>&rarr;</span></div>
+        </div>
+        <div class="stat-box" onclick="setProfileSubtab('docs')">
+          <div class="stat-val" id="profStatDocs">0</div>
+          <div class="stat-lbl"><span>Tài liệu đã đăng</span><span>&rarr;</span></div>
+        </div>
+        <div class="stat-box" onclick="setProfileSubtab('attempts')">
+          <div class="stat-val" id="profStatAttempts">0</div>
+          <div class="stat-lbl"><span>Lượt đã làm</span><span>&rarr;</span></div>
+        </div>
+        <div class="stat-box" onclick="setProfileSubtab('attempts')">
+          <div class="stat-val" id="profStatAvg">0.00</div>
+          <div class="stat-lbl"><span>Điểm trung bình</span><span>&rarr;</span></div>
+        </div>
+      </div>
+
+      <div class="subtabs">
+        <button class="subtab active" id="profTabQuizzes" onclick="setProfileSubtab('quizzes')">Đề thi đã đăng</button>
+        <button class="subtab" id="profTabDocs" onclick="setProfileSubtab('docs')">Tài liệu đã đăng</button>
+        <button class="subtab" id="profTabAttempts" onclick="setProfileSubtab('attempts')">Điểm số &amp; lịch sử</button>
+      </div>
+
+      <div id="profPaneQuizzes"><div id="profQuizGrid" class="grid"></div></div>
+      <div id="profPaneDocs" class="hidden"><div id="profDocGrid" class="grid"></div></div>
+      <div id="profPaneAttempts" class="hidden">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Đề thi</th>
+                  <th>Chế độ</th>
+                  <th>Số câu đúng</th>
+                  <th>Thời lượng</th>
+                  <th>Điểm số</th>
+                </tr>
+              </thead>
+              <tbody id="profAttemptsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div id="toastArea" class="toast-area"></div>
+
+  <!-- NOTIFICATIONS MODAL (THÔNG BÁO) -->
+  <div id="notificationsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeNotificationsModal()">
+    <div class="modal notif-modal">
+      <div class="viewer-head">
+        <div>
+          <h3 class="viewer-title">&#128276; Thông báo</h3>
+          <div class="muted" id="notifSummary">Góp ý mới vào các đề thi của bạn</div>
+        </div>
+        <div class="row">
+          <button class="btn secondary sm" type="button" onclick="markNotificationsRead()">Đánh dấu đã đọc</button>
+          <button class="btn danger sm" type="button" onclick="closeNotificationsModal()">Đóng</button>
+        </div>
+      </div>
+      <div class="editor-body" id="notificationsList"></div>
+    </div>
+  </div>
 
   <!-- QUIZ SETTINGS / EDITOR MODAL -->
   <div id="quizEditorModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQuizEditor()">
     <div class="modal editor">
       <div class="viewer-head">
         <div>
-          <h3 class="viewer-title">Cài đặt & Chỉnh sửa đề thi</h3>
+          <h3 class="viewer-title">Cài đặt &amp; Chỉnh sửa đề thi</h3>
           <div class="muted" id="editorQuizMeta"></div>
         </div>
         <button class="btn secondary sm" type="button" onclick="closeQuizEditor()">Đóng</button>
@@ -1191,6 +1377,9 @@
     let viewerBlobUrl = "";
 
     let openMenuQuizId = null;
+    let userMenuOpen = false;
+    let unreadNotifCount = 0;
+    let cachedNotifications = [];
     let editorQuiz = null;
 
     let activeQuiz = null;
@@ -1202,7 +1391,6 @@
     let quizSecondsElapsed = 0;
     let editingQuestionIndex = null;
 
-    // Góp ý theo từng câu hỏi
     let quizCommentsByQ = {};
     let openCommentPanels = {};
 
@@ -1258,11 +1446,16 @@
       return data;
     }
 
-    // Đóng menu 3 chấm khi bấm ra ngoài
+    // Đóng các menu xổ xuống khi bấm ra ngoài
     document.addEventListener("click", (ev) => {
       if (!ev.target.closest(".card-menu-wrap") && openMenuQuizId) {
         openMenuQuizId = null;
         document.querySelectorAll(".card-dropdown").forEach((el) => el.classList.add("hidden"));
+      }
+      if (!ev.target.closest(".user-menu-wrap") && userMenuOpen) {
+        userMenuOpen = false;
+        const dd = document.getElementById("userDropdown");
+        if (dd) dd.classList.add("hidden");
       }
     });
 
@@ -1275,15 +1468,32 @@
       });
     }
 
+    function toggleUserMenu(ev) {
+      ev.stopPropagation();
+      userMenuOpen = !userMenuOpen;
+      const dd = document.getElementById("userDropdown");
+      if (dd) dd.classList.toggle("hidden", !userMenuOpen);
+    }
+
+    function clickStatQuizzes() {
+      const grid = document.getElementById("quizGrid");
+      if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function switchTab(tab) {
+      userMenuOpen = false;
+      const dd = document.getElementById("userDropdown");
+      if (dd) dd.classList.add("hidden");
+
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-      ["quizzes", "docs", "leaderboard", "history"].forEach((t) => {
+      ["quizzes", "docs", "leaderboard", "history", "profile"].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
       });
       if (tab === "quizzes") loadQuizzes();
       if (tab === "docs") loadDocs();
       if (tab === "leaderboard") loadLeaderboard();
       if (tab === "history") loadHistory();
+      if (tab === "profile") loadProfile();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     document.querySelectorAll(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
@@ -1310,12 +1520,33 @@
       const bar = document.getElementById("authBar");
       if (currentUser) {
         const init = (currentUser.displayName || "U").trim().charAt(0).toUpperCase();
+        const badgeHtml = unreadNotifCount > 0 ? `<span class="notif-badge">${unreadNotifCount}</span>` : "";
         bar.innerHTML = `
-          <div class="user-chip">
-            <span class="user-avatar">${escapeHtml(init)}</span>
-            <span>${escapeHtml(currentUser.displayName)}</span>
+          <div class="user-menu-wrap">
+            <button type="button" class="user-chip" onclick="toggleUserMenu(event)">
+              <span class="user-avatar">${escapeHtml(init)}</span>
+              <span>${escapeHtml(currentUser.displayName)}</span>
+              ${badgeHtml}
+              <span style="font-size:0.72rem; opacity:0.85;">&#9662;</span>
+            </button>
+            <div id="userDropdown" class="user-dropdown ${userMenuOpen ? "" : "hidden"}">
+              <div class="user-dropdown-head">
+                <div class="user-dropdown-name">${escapeHtml(currentUser.displayName)}</div>
+                <div class="user-dropdown-sub">@${escapeHtml(currentUser.username || "")}</div>
+              </div>
+              <button type="button" class="user-dropdown-item" onclick="openNotificationsModal()">
+                <span>&#128276; Thông báo</span>
+                ${badgeHtml}
+              </button>
+              <button type="button" class="user-dropdown-item" onclick="switchTab('profile')">
+                <span>&#128100; Trang cá nhân</span>
+              </button>
+              <div class="user-dropdown-divider"></div>
+              <button type="button" class="user-dropdown-item danger" onclick="logout()">
+                <span>&#128682; Đăng xuất</span>
+              </button>
+            </div>
           </div>
-          <button class="btn outline-white sm" onclick="logout()">Đăng xuất</button>
         `;
       } else {
         bar.innerHTML = `
@@ -1330,12 +1561,176 @@
       try {
         const data = await api("/api/auth/me");
         currentUser = data.user;
+        await loadNotifications(true);
       } catch {
         token = "";
         localStorage.removeItem("qtdnt_token");
         currentUser = null;
       }
       renderAuthBar();
+    }
+
+    /* ====== THÔNG BÁO (NOTIFICATIONS) ====== */
+    async function loadNotifications(silent = false) {
+      if (!currentUser) {
+        unreadNotifCount = 0;
+        cachedNotifications = [];
+        return;
+      }
+      try {
+        const data = await api("/api/notifications");
+        cachedNotifications = data.notifications || [];
+        unreadNotifCount = Number(data.unreadCount) || 0;
+        renderAuthBar();
+      } catch (err) {
+        if (!silent) toast(err.message, "err");
+      }
+    }
+
+    async function openNotificationsModal() {
+      if (!currentUser) { openAuthModal("login"); return; }
+      userMenuOpen = false;
+      renderAuthBar();
+      document.getElementById("notificationsModal").classList.remove("hidden");
+      const listEl = document.getElementById("notificationsList");
+      listEl.innerHTML = `<div class="empty">Đang tải thông báo...</div>`;
+      await loadNotifications(false);
+
+      const summary = document.getElementById("notifSummary");
+      summary.textContent = unreadNotifCount > 0
+        ? `Bạn có ${unreadNotifCount} thông báo chưa đọc`
+        : "Tất cả góp ý mới vào các đề thi của bạn";
+
+      if (!cachedNotifications.length) {
+        listEl.innerHTML = `<div class="empty">Chưa có góp ý nào vào đề thi của bạn.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = cachedNotifications.map((n) => {
+        const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString("vi-VN") : "";
+        return `
+          <div class="notif-item ${n.isRead ? "" : "unread"}" onclick="openNotificationTarget('${n.quizId}', ${Number(n.questionIndex) || 0})">
+            <div style="font-size:0.9rem;">
+              <b>${escapeHtml(n.displayName)}</b> đã góp ý tại <b>Câu ${(Number(n.questionIndex) || 0) + 1}</b> của đề <b>${escapeHtml(n.quizTitle)}</b>
+            </div>
+            <div style="margin-top:4px; font-size:0.86rem; color:var(--text-soft);">"${escapeHtml(n.content)}"</div>
+            <div class="notif-meta">${escapeHtml(timeStr)} ${n.isRead ? "" : "• <b>Mới</b>"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function closeNotificationsModal() {
+      document.getElementById("notificationsModal").classList.add("hidden");
+    }
+
+    async function markNotificationsRead() {
+      try {
+        await api("/api/notifications/read", { method: "POST" });
+        unreadNotifCount = 0;
+        cachedNotifications = cachedNotifications.map((n) => ({ ...n, isRead: true }));
+        renderAuthBar();
+        document.getElementById("notifSummary").textContent = "Bạn đã đọc tất cả thông báo.";
+        document.querySelectorAll(".notif-item.unread").forEach((el) => el.classList.remove("unread"));
+        toast("Đã đánh dấu tất cả là đã đọc.", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function openNotificationTarget(quizId, qIdx) {
+      closeNotificationsModal();
+      switchTab("quizzes");
+      await startQuiz(quizId, "practice", qIdx);
+    }
+
+    /* ====== TRANG CÁ NHÂN (PROFILE) ====== */
+    function setProfileSubtab(tab) {
+      document.getElementById("profTabQuizzes").classList.toggle("active", tab === "quizzes");
+      document.getElementById("profTabDocs").classList.toggle("active", tab === "docs");
+      document.getElementById("profTabAttempts").classList.toggle("active", tab === "attempts");
+      document.getElementById("profPaneQuizzes").classList.toggle("hidden", tab !== "quizzes");
+      document.getElementById("profPaneDocs").classList.toggle("hidden", tab !== "docs");
+      document.getElementById("profPaneAttempts").classList.toggle("hidden", tab !== "attempts");
+    }
+
+    async function loadProfile() {
+      if (!currentUser) {
+        document.getElementById("profileNameTitle").textContent = "Trang cá nhân";
+        document.getElementById("profileSubTitle").textContent = "Vui lòng đăng nhập để xem bài đăng và điểm số của bạn.";
+        openAuthModal("login");
+        return;
+      }
+
+      document.getElementById("profileNameTitle").textContent = currentUser.displayName;
+      document.getElementById("profileSubTitle").textContent = `Tài khoản @${currentUser.username || ""}`;
+      document.getElementById("profQuizGrid").innerHTML = `<div class="empty">Đang tải dữ liệu cá nhân...</div>`;
+
+      try {
+        const data = await api("/api/profile");
+        const st = data.stats || {};
+        document.getElementById("profStatQuizzes").textContent = st.totalQuizzes || 0;
+        document.getElementById("profStatDocs").textContent = st.totalDocs || 0;
+        document.getElementById("profStatAttempts").textContent = st.totalAttempts || 0;
+        document.getElementById("profStatAvg").textContent = Number(st.avgScore || 0).toFixed(2);
+
+        const qList = data.myQuizzes || [];
+        document.getElementById("profQuizGrid").innerHTML = qList.length
+          ? qList.map((q) => `
+              <div class="item-card">
+                <div>
+                  <span class="badge">${escapeHtml(q.subject || "Chung")}</span>
+                  <div class="item-title">${escapeHtml(q.title)}</div>
+                  <div class="item-meta"><b>${(q.questions || []).length}</b> câu hỏi • <b>${q.durationMinutes || 30}</b> phút</div>
+                </div>
+                <div class="row">
+                  <button class="btn sm" style="flex:1;" onclick="switchTab('quizzes'); startQuiz('${q._id}', 'practice');">Mở đề</button>
+                  <button class="btn secondary sm" onclick="openQuizEditor('${q._id}')">Sửa</button>
+                  <button class="btn danger sm" onclick="deleteQuiz('${q._id}')">Xóa</button>
+                </div>
+              </div>
+            `).join("")
+          : `<div class="empty">Bạn chưa đăng đề thi nào.</div>`;
+
+        const dList = data.myDocs || [];
+        document.getElementById("profDocGrid").innerHTML = dList.length
+          ? dList.map((d) => {
+              const sizeStr = d.size > 1024 * 1024 ? `${(d.size / (1024 * 1024)).toFixed(2)} MB` : `${(d.size / 1024).toFixed(1)} KB`;
+              return `
+                <div class="item-card">
+                  <div>
+                    <div class="row" style="gap:6px;">
+                      ${getFileBadge(d.filename)}
+                      <span class="badge blue">${escapeHtml(d.subject || "Chung")}</span>
+                    </div>
+                    <div class="item-title">${escapeHtml(d.title)}</div>
+                    <div class="item-meta">${escapeHtml(d.filename)} • ${sizeStr}</div>
+                  </div>
+                  <div class="row">
+                    <button class="btn teal sm" style="flex:1;" onclick="openDocViewer('${d._id}')">Xem ngay</button>
+                    <button class="btn danger sm" onclick="deleteDoc('${d._id}')">Xóa</button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div class="empty">Bạn chưa đăng tài liệu nào.</div>`;
+
+        const aList = data.myAttempts || [];
+        document.getElementById("profAttemptsBody").innerHTML = aList.length
+          ? aList.map((a) => `
+              <tr>
+                <td>${new Date(a.createdAt).toLocaleString("vi-VN")}</td>
+                <td><b>${escapeHtml(a.quizTitle)}</b></td>
+                <td><span class="badge ${a.mode === "exam" ? "" : "blue"}">${a.mode === "exam" ? "Thi thật" : "Luyện tập"}</span></td>
+                <td>${a.correctCount}/${a.totalQuestions}</td>
+                <td>${formatDuration(a.durationSeconds)}</td>
+                <td><b style="color:var(--red-800);">${Number(a.score).toFixed(2)}</b></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="6" class="muted">Bạn chưa hoàn thành bài thi nào.</td></tr>`;
+      } catch (err) {
+        document.getElementById("profQuizGrid").innerHTML = `<div class="empty" style="color:#b91c1c;">${escapeHtml(err.message)}</div>`;
+      }
     }
 
     function openAuthModal(mode = "login") {
@@ -1367,6 +1762,7 @@
         token = data.token;
         currentUser = data.user;
         localStorage.setItem("qtdnt_token", token);
+        await loadNotifications(true);
         renderAuthBar();
         closeAuthModal();
         toast(`Xin chào, ${currentUser.displayName}!`, "ok");
@@ -1382,12 +1778,18 @@
     function logout() {
       token = "";
       currentUser = null;
+      userMenuOpen = false;
+      unreadNotifCount = 0;
+      cachedNotifications = [];
       editingQuestionIndex = null;
       localStorage.removeItem("qtdnt_token");
       renderAuthBar();
       renderQuizzes();
       if (activeQuiz) renderExamQuestions();
       document.getElementById("statMyAttempts").textContent = "0";
+      if (!document.getElementById("tab-profile").classList.contains("hidden")) {
+        switchTab("quizzes");
+      }
       toast("Đã đăng xuất.", "info");
     }
 
@@ -1410,6 +1812,7 @@
           const aRes = await api("/api/attempts");
           document.getElementById("statMyAttempts").textContent = (aRes.attempts || []).length;
         } catch {}
+        loadNotifications(true);
       }
     }
 
@@ -1775,6 +2178,7 @@
         toast("Đã xóa bài thi.", "ok");
         loadQuizzes();
         refreshStats();
+        if (!document.getElementById("tab-profile").classList.contains("hidden")) loadProfile();
       } catch (err) {
         toast(err.message, "err");
       }
@@ -1897,6 +2301,7 @@
         toast("Đã lưu toàn bộ chỉnh sửa lên máy chủ!", "ok");
         closeQuizEditor();
         loadQuizzes();
+        if (!document.getElementById("tab-profile").classList.contains("hidden")) loadProfile();
       } catch (err) {
         toast(err.message, "err");
       } finally {
@@ -1918,9 +2323,7 @@
           if (!quizCommentsByQ[c.questionIndex]) quizCommentsByQ[c.questionIndex] = [];
           quizCommentsByQ[c.questionIndex].push(c);
         });
-      } catch {
-        // Nếu server chưa cập nhật route comments thì vẫn làm bài bình thường
-      }
+      } catch {}
     }
 
     function toggleCommentPanel(qi) {
@@ -1971,13 +2374,17 @@
     }
 
     /* EXAM ROOM */
-    async function startQuiz(id, mode) {
+    async function startQuiz(id, mode, focusQIdx = null) {
       try {
         const data = await api(`/api/quizzes/${id}`);
         activeQuiz = data.quiz;
         activeMode = mode;
         resetQuizState();
         await loadQuizComments(id);
+
+        if (focusQIdx !== null && focusQIdx >= 0) {
+          openCommentPanels[focusQIdx] = true;
+        }
 
         document.getElementById("quizListView").classList.add("hidden");
         document.getElementById("quizTakeView").classList.remove("hidden");
@@ -1989,7 +2396,12 @@
         renderExamQuestions();
         renderQuestionNav();
         startTimer((activeQuiz.durationMinutes || 30) * 60);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (focusQIdx !== null && focusQIdx >= 0) {
+          setTimeout(() => jumpToQuestion(focusQIdx), 120);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       } catch (err) {
         toast(err.message, "err");
       }
@@ -2034,7 +2446,6 @@
           return `<div class="${cls}" onclick="selectAnswer(${qi}, ${oi})"><div class="opt-key">${letter}</div><div>${escapeHtml(opt)}</div></div>`;
         }).join("");
 
-        // Chỉ hiện nút "Sửa đáp án / chú thích" cho CHỦ BÀI (hoặc admin)
         const expHtml = showAnswer && !isEditing
           ? `
             <div class="explain-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
@@ -2508,6 +2919,7 @@
         await api(`/api/documents/${id}`, { method: "DELETE" });
         toast("Đã xóa tài liệu.", "ok");
         loadDocs();
+        if (!document.getElementById("tab-profile").classList.contains("hidden")) loadProfile();
       } catch (err) {
         toast(err.message, "err");
       }
