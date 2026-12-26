@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QUYẾT TÂM ĐỖ NỘI TRÚ | Cổng Ôn Tập & Phòng Thi Trực Tuyến</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23990000'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold' font-size='30'>NT</text></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <style>
     :root {
       --red-900: #6b0000;
@@ -101,11 +102,7 @@
     .status-dot.online { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25); }
     .status-dot.offline { background: #f87171; }
 
-    .nav-links {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
+    .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
     .nav-btn {
       border: none;
       background: transparent;
@@ -120,11 +117,7 @@
     .nav-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
     .nav-btn.active { background: #fff; color: var(--red-800); }
 
-    .auth-area {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .auth-area { display: flex; align-items: center; gap: 8px; }
     .user-chip {
       display: flex;
       align-items: center;
@@ -149,14 +142,12 @@
       justify-content: center;
     }
 
-    /* CONTAINER */
     main {
       max-width: 1220px;
       margin: 20px auto 50px;
       padding: 0 18px;
     }
 
-    /* BUTTONS */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -174,6 +165,7 @@
       color: #fff;
     }
     .btn:hover { background: var(--red-700); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
     .btn.secondary { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
     .btn.secondary:hover { background: #e2e8f0; }
     .btn.outline-white { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.6); }
@@ -187,7 +179,6 @@
     .btn.sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 7px; }
     .btn.lg { padding: 11px 20px; font-size: 0.95rem; }
 
-    /* CARDS & HERO */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -209,12 +200,9 @@
       gap: 18px;
       box-shadow: var(--shadow);
     }
-    .hero h2 {
-      margin: 0 0 6px;
-      font-size: 1.4rem;
-      color: var(--red-900);
-    }
+    .hero h2 { margin: 0 0 6px; font-size: 1.4rem; color: var(--red-900); }
     .hero p { margin: 0; color: var(--text-soft); font-size: 0.94rem; }
+
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -231,7 +219,59 @@
     .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--red-800); }
     .stat-lbl { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
 
-    /* FILTER BAR */
+    /* SOURCE PICKER (2 CHOICES) */
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .source-option {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s ease;
+    }
+    .source-option:hover { border-color: #94a3b8; }
+    .source-option.active {
+      border-color: var(--red-800);
+      background: var(--red-50);
+    }
+    .source-option-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .source-option.active .source-option-title { color: var(--red-900); }
+    .source-option-desc { font-size: 0.82rem; color: var(--muted); }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .preview-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .preview-item {
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.86rem;
+    }
+    .preview-item:last-child { border-bottom: none; }
+
     .toolbar {
       display: flex;
       align-items: center;
@@ -260,7 +300,6 @@
       min-width: 150px;
     }
 
-    /* GRID ITEMS */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -295,16 +334,10 @@
     .badge.blue { background: var(--blue-bg); color: #1e40af; }
     .badge.green { background: var(--ok-bg); color: #166534; }
     .badge.amber { background: var(--warn-bg); color: #92400e; }
-    .item-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text);
-      margin: 8px 0 4px;
-    }
+    .item-title { font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 8px 0 4px; }
     .item-meta { font-size: 0.84rem; color: var(--muted); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* FORMS */
     label.lbl {
       display: block;
       font-size: 0.84rem;
@@ -326,7 +359,7 @@
       border-color: var(--red-700);
       box-shadow: 0 0 0 3px rgba(166, 10, 10, 0.12);
     }
-    textarea { min-height: 150px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; }
+    textarea { min-height: 110px; resize: vertical; font-size: 0.86rem; }
     .field { margin-bottom: 12px; }
     .form-grid {
       display: grid;
@@ -334,7 +367,6 @@
       gap: 12px;
     }
 
-    /* MODE TABS */
     .subtabs {
       display: flex;
       gap: 6px;
@@ -386,22 +418,9 @@
     }
     .timer-label { font-size: 0.76rem; color: var(--red-800); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
     .timer-val { font-size: 1.55rem; font-weight: 900; color: var(--red-900); font-variant-numeric: tabular-nums; }
-    .progress-bar {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0 4px;
-    }
+    .progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
     .progress-fill { height: 100%; background: var(--ok); width: 0%; transition: width 0.2s ease; }
-    .q-nav-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin: 12px 0;
-      max-height: 290px;
-      overflow-y: auto;
-    }
+    .q-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0; max-height: 290px; overflow-y: auto; }
     .q-nav-btn {
       height: 36px;
       border: 1px solid var(--border);
@@ -429,13 +448,7 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       scroll-margin-top: 90px;
     }
-    .q-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
     .q-num {
       display: inline-block;
       background: var(--red-800);
@@ -503,7 +516,6 @@
       color: #0c4a6e;
     }
 
-    /* RESULT BANNER */
     .result-banner {
       background: linear-gradient(125deg, var(--red-900), var(--red-700));
       color: #fff;
@@ -518,7 +530,6 @@
     }
     .result-score { font-size: 2.3rem; font-weight: 900; line-height: 1; }
 
-    /* LEADERBOARD PODIUM */
     .podium {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -542,23 +553,13 @@
     .podium-name { font-weight: 800; font-size: 1.05rem; margin-bottom: 4px; }
     .podium-score { font-size: 1.5rem; font-weight: 900; color: var(--red-800); }
 
-    /* TABLE */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border); }
     th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 0.83rem; text-transform: uppercase; letter-spacing: 0.3px; }
     tr:hover td { background: #f8fafc; }
 
-    /* ALERT & MODAL */
-    .toast-area {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .toast-area { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; }
     .toast {
       padding: 11px 16px;
       border-radius: 10px;
@@ -571,6 +572,7 @@
     }
     .toast.ok { background: #166534; }
     .toast.err { background: #991b1b; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -590,14 +592,7 @@
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
     }
     .modal h3 { margin: 0 0 14px; color: var(--red-900); font-size: 1.25rem; }
-    .err-box {
-      padding: 9px 12px;
-      background: var(--red-100);
-      color: #991b1b;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      margin-bottom: 12px;
-    }
+    .err-box { padding: 9px 12px; background: var(--red-100); color: #991b1b; border-radius: 8px; font-size: 0.86rem; margin-bottom: 12px; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.86rem; }
     .empty {
@@ -643,7 +638,7 @@
         <div class="hero">
           <div>
             <h2>Phòng Thi Trắc Nghiệm Trực Tuyến</h2>
-            <p>Tải đề thi lên, luyện tập có giải thích, thi thử bấm giờ và đua top cùng cả nhóm.</p>
+            <p>Tải file từ máy hoặc chọn trực tiếp file trong kho tài liệu để tự động tạo đề thi làm online.</p>
           </div>
           <div class="row">
             <button class="btn lg" onclick="openCreateQuiz()">+ Đăng đề thi mới</button>
@@ -670,17 +665,58 @@
           </div>
         </div>
 
-        <!-- CREATE QUIZ PANEL -->
+        <!-- CREATE QUIZ PANEL (2 OPTIONS) -->
         <div id="createQuizCard" class="card hidden">
-          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
-            <h2 style="margin:0; font-size:1.15rem; color:var(--red-900);">Đăng đề thi / Tải file test lên</h2>
+          <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+            <h2 style="margin:0; font-size:1.18rem; color:var(--red-900);">Đăng đề thi mới</h2>
             <button class="btn secondary sm" onclick="toggleEl('createQuizCard')">Đóng</button>
           </div>
 
-          <div class="form-grid">
+          <div class="source-grid">
+            <div class="source-option active" id="srcOptLocal" onclick="setQuizSource('local')">
+              <div class="source-option-title">1. Tải file từ máy tính</div>
+              <div class="source-option-desc">Chọn file Word (.docx), .txt, .md hoặc .json từ máy → tự chuyển thành bộ câu hỏi online</div>
+            </div>
+            <div class="source-option" id="srcOptCloud" onclick="setQuizSource('cloud')">
+              <div class="source-option-title">2. Chọn file đã tải lên web</div>
+              <div class="source-option-desc">Lấy file có sẵn trong Kho tài liệu của web để tự động tách thành đề thi làm trực tuyến</div>
+            </div>
+          </div>
+
+          <!-- OPTION 1: LOCAL FILE -->
+          <div id="srcPaneLocal">
+            <div class="dropzone">
+              <div style="font-weight:700; margin-bottom:6px;">Chọn file đề thi từ máy của bạn</div>
+              <div class="muted" style="margin-bottom:10px;">Hỗ trợ <b>.docx (Word)</b>, <b>.txt</b>, <b>.md</b>, <b>.json</b></div>
+              <input id="qLocalFile" type="file" accept=".docx,.txt,.md,.json" style="max-width:380px; margin:0 auto;" onchange="handleLocalQuizFile(event)" />
+            </div>
+            <div class="muted" style="margin-bottom:10px;">
+              Mẹo: File Word/TXT nên viết theo mẫu <b>Câu 1: ... / A. ... / B. ... / Đáp án: B / Giải thích: ...</b> (mỗi câu cách nhau 1 dòng trống).
+            </div>
+          </div>
+
+          <!-- OPTION 2: CLOUD DOC -->
+          <div id="srcPaneCloud" class="hidden">
+            <div class="field">
+              <label class="lbl">Chọn file trong Kho tài liệu của web</label>
+              <div class="row">
+                <select id="qCloudDocSelect" style="flex:1; min-width:220px;">
+                  <option value="">-- Đang tải danh sách file --</option>
+                </select>
+                <button class="btn blue" type="button" onclick="parseSelectedCloudDoc()">Chuyển thành đề thi</button>
+              </div>
+              <div class="muted" style="margin-top:6px;">Chỉ đọc tự động được file <b>.docx, .txt, .md, .json</b> đã đăng trong Kho tài liệu.</div>
+            </div>
+          </div>
+
+          <!-- PARSE STATUS & PREVIEW -->
+          <div id="qParseStatus" class="hidden" style="margin:10px 0;"></div>
+          <div id="qPreviewBox" class="preview-box hidden"></div>
+
+          <div class="form-grid" style="margin-top:12px;">
             <div class="field">
               <label class="lbl">Tên đề thi *</label>
-              <input id="qTitle" type="text" placeholder="VD: Nội tim mạch - Đề 01" />
+              <input id="qTitle" type="text" placeholder="Tự điền theo tên file hoặc nhập mới" />
             </div>
             <div class="field">
               <label class="lbl">Chuyên khoa</label>
@@ -692,50 +728,8 @@
             </div>
           </div>
 
-          <div class="subtabs">
-            <button class="subtab active" id="qTabText" onclick="setQuizInputMode('text')">Dán đề văn bản thường (Dễ nhất)</button>
-            <button class="subtab" id="qTabFile" onclick="setQuizInputMode('file')">Tải file đề (.json)</button>
-            <button class="subtab" id="qTabJson" onclick="setQuizInputMode('json')">Dán mã JSON</button>
-          </div>
-
-          <div id="qPaneText">
-            <div class="field">
-              <label class="lbl">Dán câu hỏi theo mẫu (cách nhau bởi dòng trống hoặc chữ "Câu ...")</label>
-              <textarea id="qPlainText" placeholder="Câu 1: Tần số tim thai bình thường là?
-A. 80 - 110 lần/phút
-B. 120 - 160 lần/phút
-C. 160 - 190 lần/phút
-D. 100 - 120 lần/phút
-Đáp án: B
-Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
-            </div>
-            <div class="row" style="margin-bottom:10px;">
-              <button class="btn secondary sm" onclick="fillSampleText()">Điền mẫu văn bản</button>
-              <span class="muted">Hỗ trợ tự nhận diện A/B/C/D, "Đáp án: ..." và "Giải thích: ..."</span>
-            </div>
-          </div>
-
-          <div id="qPaneFile" class="hidden">
-            <div class="field">
-              <label class="lbl">Chọn file đề thi (.json) từ máy tính</label>
-              <input id="qFileInput" type="file" accept=".json,application/json" onchange="handleQuizFileSelect(event)" />
-            </div>
-            <div id="qFileInfo" class="muted" style="margin-bottom:12px;">Chưa chọn file.</div>
-          </div>
-
-          <div id="qPaneJson" class="hidden">
-            <div class="field">
-              <label class="lbl">Danh sách câu hỏi JSON</label>
-              <textarea id="qJson" placeholder='[{"question":"Câu hỏi?","options":["A","B","C","D"],"correctIndex":0,"explanation":"Giải thích"}]'></textarea>
-            </div>
-            <div class="row" style="margin-bottom:10px;">
-              <button class="btn secondary sm" onclick="fillSampleJson()">Điền mẫu JSON</button>
-              <span class="muted">`correctIndex`: 0 = A, 1 = B, 2 = C, 3 = D</span>
-            </div>
-          </div>
-
-          <div class="row">
-            <button class="btn" onclick="submitNewQuiz()">Đăng đề thi lên hệ thống</button>
+          <div class="row" style="margin-top:8px;">
+            <button id="publishQuizBtn" class="btn" onclick="submitNewQuiz()" disabled>Đăng đề thi & Bắt đầu dùng</button>
             <button class="btn secondary" onclick="toggleEl('createQuizCard')">Hủy</button>
           </div>
         </div>
@@ -802,7 +796,7 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
       <div class="hero">
         <div>
           <h2>Kho Tài Liệu Ôn Tập Chung</h2>
-          <p>Mọi thành viên đều có thể xem và tải xuống slide, PDF, đề cương, tài liệu ôn thi (tối đa 10 MB/tệp).</p>
+          <p>Mọi thành viên đều có thể xem, tải xuống hoặc chọn trực tiếp file trong kho này để tạo đề thi online.</p>
         </div>
         <button class="btn lg" onclick="openUploadDoc()">+ Đăng tài liệu mới</button>
       </div>
@@ -815,7 +809,7 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
         <div class="form-grid">
           <div class="field">
             <label class="lbl">Tiêu đề tài liệu *</label>
-            <input id="dTitle" type="text" placeholder="VD: Phác đồ Suy tim ESC" />
+            <input id="dTitle" type="text" placeholder="VD: Đề cương Tim mạch 100 câu" />
           </div>
           <div class="field">
             <label class="lbl">Chuyên khoa</label>
@@ -827,7 +821,7 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
           <input id="dDesc" type="text" placeholder="Tóm tắt nội dung tài liệu..." />
         </div>
         <div class="field">
-          <label class="lbl">Chọn tệp (PDF, Word, PowerPoint, ảnh... tối đa 10 MB) *</label>
+          <label class="lbl">Chọn tệp (Word, PDF, PowerPoint, TXT, JSON, ảnh... tối đa 10 MB) *</label>
           <input id="dFile" type="file" />
         </div>
         <div class="row">
@@ -949,8 +943,7 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
 
     let allQuizzes = [];
     let allDocs = [];
-    let quizInputMode = "text";
-    let uploadedQuizQuestions = null;
+    let parsedQuestions = [];
 
     let activeQuiz = null;
     let activeMode = "practice";
@@ -966,7 +959,7 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
       el.className = `toast ${type}`;
       el.textContent = msg;
       area.appendChild(el);
-      setTimeout(() => el.remove(), 3800);
+      setTimeout(() => el.remove(), 4000);
     }
 
     function escapeHtml(str) {
@@ -999,7 +992,6 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
       return data;
     }
 
-    /* TABS */
     function switchTab(tab) {
       document.querySelectorAll(".nav-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tab);
@@ -1017,7 +1009,6 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    /* HEALTH & AUTH */
     async function checkHealth() {
       const dot = document.getElementById("serverDot");
       const txt = document.getElementById("serverText");
@@ -1073,9 +1064,7 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
       document.getElementById("authErr").classList.add("hidden");
       document.getElementById("authModal").classList.remove("hidden");
     }
-    function closeAuthModal() {
-      document.getElementById("authModal").classList.add("hidden");
-    }
+    function closeAuthModal() { document.getElementById("authModal").classList.add("hidden"); }
     function setAuthMode(mode) {
       authMode = mode;
       const isReg = mode === "register";
@@ -1130,6 +1119,7 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
         document.getElementById("statQuizzes").textContent = allQuizzes.length;
         document.getElementById("statDocs").textContent = allDocs.length;
         document.getElementById("statMembers").textContent = (lRes.leaderboard || []).length;
+        populateCloudDocSelect();
       } catch {}
       if (currentUser) {
         try {
@@ -1139,72 +1129,68 @@ Giải thích: Tim thai bình thường 120 - 160 lần/phút."></textarea>
       }
     }
 
-    /* QUIZ CREATION & PARSER */
+    /* ====== CREATE QUIZ (2 SOURCES: LOCAL FILE OR CLOUD DOC) ====== */
     function openCreateQuiz() {
       if (!currentUser) { openAuthModal("login"); return; }
       document.getElementById("createQuizCard").classList.remove("hidden");
+      populateCloudDocSelect();
       document.getElementById("createQuizCard").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function setQuizInputMode(mode) {
-      quizInputMode = mode;
-      ["text", "file", "json"].forEach((m) => {
-        document.getElementById(`qTab${m[0].toUpperCase() + m.slice(1)}`).classList.toggle("active", m === mode);
-        document.getElementById(`qPane${m[0].toUpperCase() + m.slice(1)}`).classList.toggle("hidden", m !== mode);
-      });
+    function setQuizSource(mode) {
+      document.getElementById("srcOptLocal").classList.toggle("active", mode === "local");
+      document.getElementById("srcOptCloud").classList.toggle("active", mode === "cloud");
+      document.getElementById("srcPaneLocal").classList.toggle("hidden", mode !== "local");
+      document.getElementById("srcPaneCloud").classList.toggle("hidden", mode !== "cloud");
+      if (mode === "cloud") populateCloudDocSelect();
     }
 
-    function fillSampleText() {
-      document.getElementById("qPlainText").value =
-`Câu 1: Ngưỡng phân biệt beta-hCG kỳ vọng thấy túi thai trong buồng tử cung qua siêu âm đầu dò âm đạo thường là?
-A. 500 mIU/mL
-B. 1.500 mIU/mL
-C. 6.000 mIU/mL
-D. 10.000 mIU/mL
-Đáp án: B
-Giải thích: Đầu dò âm đạo khoảng 1.500 mIU/mL; đầu dò bụng khoảng 6.000 mIU/mL.
-
-Câu 2: Tần số tim thai bình thường trong 3 tháng giữa và 3 tháng cuối là?
-A. 80 - 110 nhịp/phút
-B. 120 - 160 nhịp/phút
-C. 160 - 190 nhịp/phút
-D. 100 - 120 nhịp/phút
-Đáp án: B
-Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
+    function populateCloudDocSelect() {
+      const sel = document.getElementById("qCloudDocSelect");
+      if (!sel) return;
+      const supported = allDocs.filter((d) => /\.(docx|txt|md|json)$/i.test(d.filename || ""));
+      if (!supported.length) {
+        sel.innerHTML = `<option value="">Chưa có file .docx / .txt / .md / .json nào trong Kho tài liệu</option>`;
+        return;
+      }
+      sel.innerHTML = `<option value="">-- Chọn 1 file trong Kho tài liệu --</option>` +
+        supported.map((d) => `<option value="${d._id}">${escapeHtml(d.title)} (${escapeHtml(d.filename)})</option>`).join("");
     }
 
-    function fillSampleJson() {
-      const sample = [
-        {
-          question: "Tần số tim thai bình thường là:",
-          options: ["80 - 110", "120 - 160", "160 - 190", "100 - 120"],
-          correctIndex: 1,
-          explanation: "Tim thai bình thường 120 - 160 lần/phút."
-        }
-      ];
-      document.getElementById("qJson").value = JSON.stringify(sample, null, 2);
+    function setParseStatus(msg, ok = true) {
+      const box = document.getElementById("qParseStatus");
+      box.classList.remove("hidden");
+      box.innerHTML = `<div style="padding:10px 12px;border-radius:8px;font-size:0.88rem;font-weight:600;background:${ok ? "var(--ok-bg)" : "var(--red-100)"};color:${ok ? "#166534" : "#991b1b"};">${escapeHtml(msg)}</div>`;
     }
 
-    function handleQuizFileSelect(ev) {
-      const file = ev.target.files[0];
-      const info = document.getElementById("qFileInfo");
-      uploadedQuizQuestions = null;
-      if (!file) { info.textContent = "Chưa chọn file."; return; }
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : null);
-          if (!list || !list.length) throw new Error("Không tìm thấy mảng câu hỏi.");
-          uploadedQuizQuestions = list;
-          if (parsed.title && !document.getElementById("qTitle").value) document.getElementById("qTitle").value = parsed.title;
-          if (parsed.subject && !document.getElementById("qSubject").value) document.getElementById("qSubject").value = parsed.subject;
-          info.innerHTML = `<span style="color:var(--ok); font-weight:700;">Đã đọc ${list.length} câu hỏi từ file "${escapeHtml(file.name)}".</span>`;
-        } catch (err) {
-          info.innerHTML = `<span style="color:#dc2626; font-weight:600;">File JSON chưa đúng định dạng: ${escapeHtml(err.message)}</span>`;
-        }
-      };
-      reader.readAsText(file, "UTF-8");
+    function renderParsedPreview(questions, defaultTitle = "", defaultSubject = "") {
+      parsedQuestions = questions || [];
+      const preview = document.getElementById("qPreviewBox");
+      const btn = document.getElementById("publishQuizBtn");
+
+      if (!parsedQuestions.length) {
+        preview.classList.add("hidden");
+        btn.disabled = true;
+        setParseStatus("Không tìm thấy câu hỏi trắc nghiệm hợp lệ trong file. Hãy kiểm tra định dạng Câu / A. / B. / Đáp án: ...", false);
+        return;
+      }
+
+      if (defaultTitle && !document.getElementById("qTitle").value.trim()) {
+        document.getElementById("qTitle").value = defaultTitle.replace(/\.(docx|txt|md|json)$/i, "");
+      }
+      if (defaultSubject && !document.getElementById("qSubject").value.trim()) {
+        document.getElementById("qSubject").value = defaultSubject;
+      }
+
+      setParseStatus(`Đã tự động chuyển thành ${parsedQuestions.length} câu hỏi trắc nghiệm! Xem trước bên dưới rồi bấm "Đăng đề thi".`, true);
+      preview.classList.remove("hidden");
+      preview.innerHTML = parsedQuestions.slice(0, 5).map((q, i) => `
+        <div class="preview-item">
+          <b>Câu ${i + 1}:</b> ${escapeHtml(q.question)}<br/>
+          <span class="muted">${q.options.length} lựa chọn • Đáp án đúng: <b>${String.fromCharCode(65 + (q.correctIndex || 0))}</b></span>
+        </div>
+      `).join("") + (parsedQuestions.length > 5 ? `<div class="muted" style="padding-top:6px;">... và ${parsedQuestions.length - 5} câu hỏi khác.</div>` : "");
+      btn.disabled = false;
     }
 
     function parsePlainTextQuiz(raw) {
@@ -1218,7 +1204,7 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
         let explanation = "";
         for (const line of lines) {
           const optMatch = line.match(/^([A-D])[\.\)\:\-]\s*(.+)$/i);
-          const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]\s*([A-D])/i);
+          const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*([A-D])/i);
           const expMatch = line.match(/^(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-]\s*(.+)$/i);
           if (ansMatch) {
             correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
@@ -1241,39 +1227,88 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
       return questions;
     }
 
+    async function extractQuestionsFromBlob(blob, filename) {
+      const lower = (filename || "").toLowerCase();
+      if (lower.endsWith(".json")) {
+        const text = await blob.text();
+        const parsed = JSON.parse(text);
+        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
+        return { questions: list, title: parsed.title || filename, subject: parsed.subject || "" };
+      }
+      if (lower.endsWith(".docx")) {
+        if (!window.mammoth) throw new Error("Thư viện đọc file Word chưa tải xong, hãy tải lại trang.");
+        const ab = await blob.arrayBuffer();
+        const result = await window.mammoth.extractRawText({ arrayBuffer: ab });
+        return { questions: parsePlainTextQuiz(result.value || ""), title: filename, subject: "" };
+      }
+      const text = await blob.text();
+      return { questions: parsePlainTextQuiz(text), title: filename, subject: "" };
+    }
+
+    async function handleLocalQuizFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      setParseStatus("Đang đọc và tách câu hỏi từ file...", true);
+      try {
+        const { questions, title, subject } = await extractQuestionsFromBlob(file, file.name);
+        renderParsedPreview(questions, title, subject);
+      } catch (err) {
+        parsedQuestions = [];
+        document.getElementById("publishQuizBtn").disabled = true;
+        document.getElementById("qPreviewBox").classList.add("hidden");
+        setParseStatus(`Lỗi đọc file: ${err.message}`, false);
+      }
+    }
+
+    async function parseSelectedCloudDoc() {
+      const docId = document.getElementById("qCloudDocSelect").value;
+      if (!docId) { toast("Hãy chọn 1 file trong danh sách.", "err"); return; }
+      const doc = allDocs.find((d) => d._id === docId);
+      if (!doc) return;
+      setParseStatus(`Đang tải file "${doc.filename}" từ kho web và tách câu hỏi...`, true);
+      try {
+        const res = await fetch(`${API_URL}/api/documents/${doc._id}/download`);
+        if (!res.ok) throw new Error("Không tải được file từ kho web.");
+        const blob = await res.blob();
+        const { questions } = await extractQuestionsFromBlob(blob, doc.filename);
+        renderParsedPreview(questions, doc.title, doc.subject || "");
+      } catch (err) {
+        parsedQuestions = [];
+        document.getElementById("publishQuizBtn").disabled = true;
+        document.getElementById("qPreviewBox").classList.add("hidden");
+        setParseStatus(`Lỗi chuyển file: ${err.message}`, false);
+      }
+    }
+
+    async function createQuizFromDocShortcut(docId) {
+      if (!currentUser) { openAuthModal("login"); return; }
+      switchTab("quizzes");
+      document.getElementById("createQuizCard").classList.remove("hidden");
+      setQuizSource("cloud");
+      await loadDocs();
+      populateCloudDocSelect();
+      document.getElementById("qCloudDocSelect").value = docId;
+      parseSelectedCloudDoc();
+    }
+
     async function submitNewQuiz() {
       if (!currentUser) { openAuthModal("login"); return; }
       const title = document.getElementById("qTitle").value.trim();
       const subject = document.getElementById("qSubject").value.trim() || "Chung";
       const durationMinutes = Number(document.getElementById("qDuration").value) || 30;
       if (!title) { toast("Vui lòng nhập tên đề thi.", "err"); return; }
-
-      let questions = [];
-      try {
-        if (quizInputMode === "text") {
-          questions = parsePlainTextQuiz(document.getElementById("qPlainText").value);
-          if (!questions.length) throw new Error("Chưa nhận diện được câu hỏi. Hãy bấm 'Điền mẫu văn bản' để xem định dạng.");
-        } else if (quizInputMode === "file") {
-          if (!uploadedQuizQuestions || !uploadedQuizQuestions.length) throw new Error("Vui lòng chọn file .json hợp lệ.");
-          questions = uploadedQuizQuestions;
-        } else {
-          questions = JSON.parse(document.getElementById("qJson").value);
-          if (!Array.isArray(questions) || !questions.length) throw new Error("Danh sách câu hỏi JSON phải là mảng có ít nhất 1 câu.");
-        }
-      } catch (err) {
-        toast(err.message, "err");
-        return;
-      }
+      if (!parsedQuestions.length) { toast("Chưa có câu hỏi nào để đăng.", "err"); return; }
 
       try {
-        await api("/api/quizzes", { method: "POST", body: { title, subject, durationMinutes, questions } });
-        toast(`Đăng thành công đề "${title}" (${questions.length} câu)!`, "ok");
+        await api("/api/quizzes", { method: "POST", body: { title, subject, durationMinutes, questions: parsedQuestions } });
+        toast(`Đăng thành công đề "${title}" (${parsedQuestions.length} câu)!`, "ok");
+        parsedQuestions = [];
         document.getElementById("qTitle").value = "";
-        document.getElementById("qPlainText").value = "";
-        document.getElementById("qJson").value = "";
-        document.getElementById("qFileInput").value = "";
-        document.getElementById("qFileInfo").textContent = "Chưa chọn file.";
-        uploadedQuizQuestions = null;
+        document.getElementById("qSubject").value = "";
+        document.getElementById("qLocalFile").value = "";
+        document.getElementById("qParseStatus").classList.add("hidden");
+        document.getElementById("qPreviewBox").classList.add("hidden");
+        document.getElementById("publishQuizBtn").disabled = true;
         document.getElementById("createQuizCard").classList.add("hidden");
         loadQuizzes();
         refreshStats();
@@ -1320,9 +1355,7 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
           <div>
             <span class="badge">${escapeHtml(q.subject || "Chung")}</span>
             <div class="item-title">${escapeHtml(q.title)}</div>
-            <div class="item-meta">
-              <b>${(q.questions || []).length}</b> câu hỏi • <b>${q.durationMinutes || 30}</b> phút
-            </div>
+            <div class="item-meta"><b>${(q.questions || []).length}</b> câu hỏi • <b>${q.durationMinutes || 30}</b> phút</div>
             <div class="item-meta" style="margin-top:4px;">Người đăng: ${escapeHtml(q.creatorName || "Thành viên")}</div>
           </div>
           <div class="row">
@@ -1368,10 +1401,7 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
       document.getElementById("timerLabel").textContent = "Thời gian còn lại";
     }
 
-    function retakeActiveQuiz() {
-      if (!activeQuiz) return;
-      startQuiz(activeQuiz._id, activeMode);
-    }
+    function retakeActiveQuiz() { if (activeQuiz) startQuiz(activeQuiz._id, activeMode); }
 
     function renderExamQuestions() {
       const container = document.getElementById("quizQuestionsContainer");
@@ -1386,15 +1416,8 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
           if (showAnswer) {
             if (oi === q.correctIndex) cls += " correct";
             else if (chosen === oi) cls += " wrong";
-          } else if (chosen === oi) {
-            cls += " selected";
-          }
-          return `
-            <div class="${cls}" onclick="selectAnswer(${qi}, ${oi})">
-              <div class="opt-key">${letter}</div>
-              <div>${escapeHtml(opt)}</div>
-            </div>
-          `;
+          } else if (chosen === oi) cls += " selected";
+          return `<div class="${cls}" onclick="selectAnswer(${qi}, ${oi})"><div class="opt-key">${letter}</div><div>${escapeHtml(opt)}</div></div>`;
         }).join("");
 
         const expHtml = showAnswer && q.explanation
@@ -1426,13 +1449,9 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
 
       nav.innerHTML = activeQuiz.questions.map((q, i) => {
         let cls = "q-nav-btn";
-        if (quizSubmitted) {
-          cls += quizAnswers[i] === q.correctIndex ? " correct" : " wrong";
-        } else if (quizFlags[i]) {
-          cls += " flagged";
-        } else if (quizAnswers[i] !== undefined) {
-          cls += " answered";
-        }
+        if (quizSubmitted) cls += quizAnswers[i] === q.correctIndex ? " correct" : " wrong";
+        else if (quizFlags[i]) cls += " flagged";
+        else if (quizAnswers[i] !== undefined) cls += " answered";
         return `<button class="${cls}" onclick="jumpToQuestion(${i})">${i + 1}</button>`;
       }).join("");
     }
@@ -1566,6 +1585,7 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
         const data = await api("/api/documents");
         allDocs = data.documents || [];
         document.getElementById("statDocs").textContent = allDocs.length;
+        populateCloudDocSelect();
 
         const subjSel = document.getElementById("docSubjectFilter");
         const prev = subjSel.value;
@@ -1593,6 +1613,7 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
       }
       grid.innerHTML = list.map((d) => {
         const sizeStr = d.size > 1024 * 1024 ? `${(d.size / (1024 * 1024)).toFixed(2)} MB` : `${(d.size / 1024).toFixed(1)} KB`;
+        const canConvert = /\.(docx|txt|md|json)$/i.test(d.filename || "");
         const canDel = currentUser && (String(currentUser.id) === String(d.uploadedBy) || currentUser.role === "admin");
         return `
           <div class="item-card">
@@ -1607,6 +1628,7 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
             </div>
             <div class="row">
               <a class="btn sm" style="flex:1;" href="${API_URL}/api/documents/${d._id}/download" target="_blank">Tải xuống</a>
+              ${canConvert ? `<button class="btn blue sm" onclick="createQuizFromDocShortcut('${d._id}')">Tạo đề thi</button>` : ""}
               ${canDel ? `<button class="btn danger sm" onclick="deleteDoc('${d._id}')">Xóa</button>` : ""}
             </div>
           </div>
@@ -1662,7 +1684,6 @@ Giải thích: Tim thai bình thường dao động 120 - 160 lần/phút.`;
           tbody.innerHTML = `<tr><td colspan="6" class="muted">Chưa có lượt làm bài nào. Hãy là người đầu tiên lên bảng xếp hạng!</td></tr>`;
           return;
         }
-
         const medals = ["🥇", "🥈", "🥉"];
         const top3 = list.slice(0, 3);
         const order = top3.length === 3 ? [1, 0, 2] : top3.map((_, i) => i);
