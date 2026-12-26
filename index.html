@@ -679,7 +679,7 @@
               <input id="qLocalFile" type="file" accept=".pdf,.docx,.txt,.md,.json" style="max-width:380px; margin:0 auto;" onchange="handleLocalQuizFile(event)" />
             </div>
             <div class="muted" style="margin-bottom:10px;">
-              Mẹo: File nên có cấu trúc <b>Câu 1: ... / A. ... / B. ... / Đáp án: B / Giải thích: ...</b> (mỗi câu cách nhau 1 dòng trống).
+              Mẹo: File nên có cấu trúc <b>Câu 1:</b> hoặc <b>1. ... / A. ... / B. ... / Đáp án: B / Giải thích: ...</b> (hỗ trợ cả tình huống dùng chung như <b>1 - 2.</b>).
             </div>
           </div>
 
@@ -918,7 +918,7 @@
       <div id="authErr" class="err-box hidden"></div>
       <div class="field">
         <label class="lbl">Tên đăng nhập</label>
-        <input id="authUsername" type="text" autocomplete="username" placeholder="vd: trantiendat" />
+        <input id="authUsername" type="text" autocomplete="username" placeholder="vd: trinhtiendat" />
       </div>
       <div class="field hidden" id="displayNameWrap">
         <label class="lbl">Tên hiển thị trên bảng xếp hạng</label>
@@ -956,32 +956,31 @@
     let quizSecondsElapsed = 0;
     let editingQuestionIndex = null;
 
-function getOverrideKey(quizId) {
-  return `qtdnt_quiz_overrides_${quizId}`;
-}
+    function getOverrideKey(quizId) {
+      return `qtdnt_quiz_overrides_${quizId}`;
+    }
 
-function applyQuizOverrides(quiz) {
-  if (!quiz || !quiz._id) return;
-  try {
-    const saved = JSON.parse(localStorage.getItem(getOverrideKey(quiz._id)) || "{}");
-    Object.keys(saved).forEach((idxStr) => {
-      const idx = Number(idxStr);
-      const item = saved[idxStr];
-      if (quiz.questions && quiz.questions[idx] && item) {
-        if (typeof item.correctIndex === "number") quiz.questions[idx].correctIndex = item.correctIndex;
-        if (typeof item.explanation === "string") quiz.questions[idx].explanation = item.explanation;
-      }
-    });
-  } catch {}
-}
+    function applyQuizOverrides(quiz) {
+      if (!quiz || !quiz._id) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem(getOverrideKey(quiz._id)) || "{}");
+        Object.keys(saved).forEach((idxStr) => {
+          const idx = Number(idxStr);
+          const item = saved[idxStr];
+          if (quiz.questions && quiz.questions[idx] && item) {
+            if (typeof item.correctIndex === "number") quiz.questions[idx].correctIndex = item.correctIndex;
+            if (typeof item.explanation === "string") quiz.questions[idx].explanation = item.explanation;
+          }
+        });
+      } catch {}
+    }
 
-function persistQuestionOverride(quizId, qi, correctIndex, explanation) {
-  const key = getOverrideKey(quizId);
-  const saved = JSON.parse(localStorage.getItem(key) || "{}");
-  saved[qi] = { correctIndex, explanation };
-  localStorage.setItem(key, JSON.stringify(saved));
-}
-
+    function persistQuestionOverride(quizId, qi, correctIndex, explanation) {
+      const key = getOverrideKey(quizId);
+      const saved = JSON.parse(localStorage.getItem(key) || "{}");
+      saved[qi] = { correctIndex, explanation };
+      localStorage.setItem(key, JSON.stringify(saved));
+    }
 
     function toast(msg, type = "info") {
       const area = document.getElementById("toastArea");
@@ -1116,6 +1115,7 @@ function persistQuestionOverride(quizId, qi, correctIndex, explanation) {
         closeAuthModal();
         toast(`Xin chào, ${currentUser.displayName}!`, "ok");
         refreshStats();
+        renderQuizzes();
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove("hidden");
@@ -1127,6 +1127,7 @@ function persistQuestionOverride(quizId, qi, correctIndex, explanation) {
       currentUser = null;
       localStorage.removeItem("qtdnt_token");
       renderAuthBar();
+      renderQuizzes();
       document.getElementById("statMyAttempts").textContent = "0";
       toast("Đã đăng xuất.", "info");
     }
@@ -1210,151 +1211,146 @@ function persistQuestionOverride(quizId, qi, correctIndex, explanation) {
       preview.classList.remove("hidden");
       preview.innerHTML = parsedQuestions.slice(0, 5).map((q, i) => `
         <div class="preview-item">
-          <b>Câu ${i + 1}:</b> ${escapeHtml(q.question)}<br/>
+          <b>Câu ${i + 1}:</b> ${escapeHtml(q.question).replace(/\n/g, "<br/>")}<br/>
           <span class="muted">${q.options.length} lựa chọn • Đáp án đúng: <b>${String.fromCharCode(65 + (q.correctIndex || 0))}</b></span>
         </div>
       `).join("") + (parsedQuestions.length > 5 ? `<div class="muted" style="padding-top:6px;">... và ${parsedQuestions.length - 5} câu hỏi khác.</div>` : "");
       btn.disabled = false;
     }
 
-  function parsePlainTextQuiz(raw) {
-  // 1. Bảo vệ tiêu đề tình huống dùng chung (vd: "1 - 2.", "1–3.", "Câu 1-2:") để không bị cắt nhầm trước số sau
-  const protectedRaw = raw
-    .replace(/\r\n/g, "\n")
-    .replace(/(?:Câu\s+)?(\d+)\s*[\-\–\—]\s*(\d+)\s*[\.\)\:]\s*/gi, "\n__GROUP_$1_$2__: ");
+    function parsePlainTextQuiz(raw) {
+      // 1. Bảo vệ tiêu đề tình huống dùng chung (vd: "1 - 2.", "1–3.", "Câu 1-2:")
+      const protectedRaw = raw
+        .replace(/\r\n/g, "\n")
+        .replace(/(?:Câu\s+)?(\d+)\s*[\-\–\—]\s*(\d+)\s*[\.\)\:]\s*/gi, "\n__GROUP_$1_$2__: ");
 
-  // 2. Chuẩn hóa xuống dòng trước số câu và các đáp án A/B/C/D
-  const normalized = protectedRaw
-    .replace(/\s+(?=(?:Câu\s+)?\d+[\.\)\:]\s+\S)/gi, "\n")
-    .replace(/\s+(?=[A-D][\.\)\:\-]\s+)/g, "\n")
-    .replace(/\s+(?=(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*[A-D]\b)/gi, "\n")
-    .replace(/\s+(?=(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-])/gi, "\n");
+      // 2. Chuẩn hóa xuống dòng trước số câu và các đáp án A/B/C/D
+      const normalized = protectedRaw
+        .replace(/\s+(?=(?:Câu\s+)?\d+[\.\)\:]\s+\S)/gi, "\n")
+        .replace(/\s+(?=[A-D][\.\)\:\-]\s+)/g, "\n")
+        .replace(/\s+(?=(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*[A-D]\b)/gi, "\n")
+        .replace(/\s+(?=(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-])/gi, "\n");
 
-  const lines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
-  const questions = [];
-  let cur = null;
-  let sharedGroup = null; // { start, end, text }
+      const lines = normalized.split("\n").map((l) => l.trim()).filter(Boolean);
+      const questions = [];
+      let cur = null;
+      let sharedGroup = null;
 
-  const pushCur = () => {
-    if (cur && cur.question && cur.options.length >= 2) {
-      if (cur.correctIndex < 0 || cur.correctIndex >= cur.options.length) cur.correctIndex = 0;
-      if (sharedGroup && cur.num >= sharedGroup.start && cur.num <= sharedGroup.end) {
-        cur.question = `[Tình huống câu ${sharedGroup.start}-${sharedGroup.end}] ${sharedGroup.text}\n${cur.question}`;
-      }
-      questions.push({
-        question: cur.question,
-        options: cur.options,
-        correctIndex: cur.correctIndex,
-        explanation: cur.explanation
-      });
-    }
-    cur = null;
-  };
-
-  for (const line of lines) {
-    const groupMatch = line.match(/^__GROUP_(\d+)_(\d+)__:\s*(.+)$/);
-    const qStart = line.match(/^(?:Câu\s+)?(\d+)[\.\)\:]\s*(.+)$/i);
-    const optMatch = line.match(/^([A-D])[\.\)\:\-]\s*(.+)$/);
-    const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*([A-D])\b/i);
-    const expMatch = line.match(/^(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-]\s*(.+)$/i);
-
-    if (groupMatch) {
-      pushCur();
-      sharedGroup = {
-        start: parseInt(groupMatch[1], 10),
-        end: parseInt(groupMatch[2], 10),
-        text: groupMatch[3].trim()
+      const pushCur = () => {
+        if (cur && cur.question && cur.options.length >= 2) {
+          if (cur.correctIndex < 0 || cur.correctIndex >= cur.options.length) cur.correctIndex = 0;
+          if (sharedGroup && cur.num >= sharedGroup.start && cur.num <= sharedGroup.end) {
+            cur.question = `[Tình huống câu ${sharedGroup.start}-${sharedGroup.end}] ${sharedGroup.text}\n${cur.question}`;
+          }
+          questions.push({
+            question: cur.question,
+            options: cur.options,
+            correctIndex: cur.correctIndex,
+            explanation: cur.explanation
+          });
+        }
+        cur = null;
       };
-    } else if (ansMatch && cur) {
-      cur.correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
-    } else if (expMatch && cur) {
-      cur.explanation = expMatch[1].trim();
-    } else if (optMatch && cur) {
-      const letterIdx = optMatch[1].toUpperCase().charCodeAt(0) - 65;
-      if (letterIdx === 0 && cur.options.length >= 2) {
-        pushCur();
-        continue;
-      }
-      cur.options.push(optMatch[2].trim());
-    } else if (qStart) {
-      if (cur && cur.options.length >= 2) pushCur();
-      const num = parseInt(qStart[1], 10);
-      if (!cur) {
-        cur = { num, question: qStart[2].trim(), options: [], correctIndex: 0, explanation: "" };
-      } else {
-        cur.question += " " + qStart[2].trim();
-      }
-    } else if (cur) {
-      if (cur.options.length === 0) {
-        cur.question += " " + line;
-      } else if (cur.options.length < 4) {
-        cur.options[cur.options.length - 1] += " " + line;
-      } else {
-        cur.explanation = cur.explanation ? `${cur.explanation} ${line}` : line;
-      }
-    } else if (sharedGroup) {
-      // Nối thêm nếu đoạn tình huống dùng chung xuống dòng
-      sharedGroup.text += " " + line;
-    }
-  }
-  pushCur();
-  return questions;
-}
 
+      for (const line of lines) {
+        const groupMatch = line.match(/^__GROUP_(\d+)_(\d+)__:\s*(.+)$/);
+        const qStart = line.match(/^(?:Câu\s+)?(\d+)[\.\)\:]\s*(.+)$/i);
+        const optMatch = line.match(/^([A-D])[\.\)\:\-]\s*(.+)$/);
+        const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*([A-D])\b/i);
+        const expMatch = line.match(/^(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-]\s*(.+)$/i);
 
-async function extractPdfText(blob) {
-  if (!window.pdfjsLib) throw new Error("Thư viện PDF.js chưa tải xong.");
-  const buf = await blob.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-  const pages = [];
-
-  for (let p = 1; p <= pdf.numPages; p++) {
-    const page = await pdf.getPage(p);
-    const content = await page.getTextContent();
-    const lines = [];
-    let currentLine = "";
-    let lastY = null;
-    let lastEndX = null;
-
-    for (const item of content.items) {
-      const str = item.str || "";
-      if (!str) continue;
-      const x = item.transform ? item.transform[4] : 0;
-      const y = item.transform ? Math.round(item.transform[5]) : null;
-      const w = item.width || 0;
-
-      if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
-        if (currentLine.trim()) lines.push(currentLine.trim());
-        currentLine = "";
-        lastEndX = null;
-      }
-
-      // Chỉ thêm dấu cách khi khoảng cách ngang thực sự lớn (tránh vỡ chữ tiếng Việt)
-      if (currentLine && lastEndX !== null) {
-        const gap = x - lastEndX;
-        if (gap > 2.2 && !currentLine.endsWith(" ") && !str.startsWith(" ")) {
-          currentLine += " ";
+        if (groupMatch) {
+          pushCur();
+          sharedGroup = {
+            start: parseInt(groupMatch[1], 10),
+            end: parseInt(groupMatch[2], 10),
+            text: groupMatch[3].trim()
+          };
+        } else if (ansMatch && cur) {
+          cur.correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
+        } else if (expMatch && cur) {
+          cur.explanation = expMatch[1].trim();
+        } else if (optMatch && cur) {
+          const letterIdx = optMatch[1].toUpperCase().charCodeAt(0) - 65;
+          if (letterIdx === 0 && cur.options.length >= 2) {
+            pushCur();
+            continue;
+          }
+          cur.options.push(optMatch[2].trim());
+        } else if (qStart) {
+          if (cur && cur.options.length >= 2) pushCur();
+          const num = parseInt(qStart[1], 10);
+          if (!cur) {
+            cur = { num, question: qStart[2].trim(), options: [], correctIndex: 0, explanation: "" };
+          } else {
+            cur.question += " " + qStart[2].trim();
+          }
+        } else if (cur) {
+          if (cur.options.length === 0) {
+            cur.question += " " + line;
+          } else if (cur.options.length < 4) {
+            cur.options[cur.options.length - 1] += " " + line;
+          } else {
+            cur.explanation = cur.explanation ? `${cur.explanation} ${line}` : line;
+          }
+        } else if (sharedGroup) {
+          sharedGroup.text += " " + line;
         }
       }
-      currentLine += str;
-      lastEndX = x + w;
-      if (y !== null) lastY = y;
-
-      if (item.hasEOL) {
-        if (currentLine.trim()) lines.push(currentLine.trim());
-        currentLine = "";
-        lastY = null;
-        lastEndX = null;
-      }
+      pushCur();
+      return questions;
     }
-    if (currentLine.trim()) lines.push(currentLine.trim());
-    if (lines.length) pages.push(lines.join("\n"));
-  }
 
-  return pages.join("\n\n");
-}
+    async function extractPdfText(blob) {
+      if (!window.pdfjsLib) throw new Error("Thư viện PDF.js chưa tải xong.");
+      const buf = await blob.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pages = [];
 
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const lines = [];
+        let currentLine = "";
+        let lastY = null;
+        let lastEndX = null;
 
+        for (const item of content.items) {
+          const str = item.str || "";
+          if (!str) continue;
+          const x = item.transform ? item.transform[4] : 0;
+          const y = item.transform ? Math.round(item.transform[5]) : null;
+          const w = item.width || 0;
+
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+            if (currentLine.trim()) lines.push(currentLine.trim());
+            currentLine = "";
+            lastEndX = null;
+          }
+
+          if (currentLine && lastEndX !== null) {
+            const gap = x - lastEndX;
+            if (gap > 2.2 && !currentLine.endsWith(" ") && !str.startsWith(" ")) {
+              currentLine += " ";
+            }
+          }
+          currentLine += str;
+          lastEndX = x + w;
+          if (y !== null) lastY = y;
+
+          if (item.hasEOL) {
+            if (currentLine.trim()) lines.push(currentLine.trim());
+            currentLine = "";
+            lastY = null;
+            lastEndX = null;
+          }
+        }
+        if (currentLine.trim()) lines.push(currentLine.trim());
+        if (lines.length) pages.push(lines.join("\n"));
+      }
+
+      return pages.join("\n\n");
+    }
 
     async function extractQuestionsFromBlob(blob, filename) {
       const lower = (filename || "").toLowerCase();
@@ -1482,20 +1478,42 @@ async function extractPdfText(blob) {
         grid.innerHTML = `<div class="empty">Chưa có đề thi phù hợp. Bấm <b>+ Đăng đề thi mới</b> để thêm đề đầu tiên!</div>`;
         return;
       }
-      grid.innerHTML = list.map((q) => `
-        <div class="item-card">
-          <div>
-            <span class="badge">${escapeHtml(q.subject || "Chung")}</span>
-            <div class="item-title">${escapeHtml(q.title)}</div>
-            <div class="item-meta"><b>${(q.questions || []).length}</b> câu hỏi • <b>${q.durationMinutes || 30}</b> phút</div>
-            <div class="item-meta" style="margin-top:4px;">Người đăng: ${escapeHtml(q.creatorName || "Thành viên")}</div>
+      grid.innerHTML = list.map((q) => {
+        const ownerId = q.createdBy || q.creatorId || q.userId;
+        const canDel = currentUser && (
+          (ownerId && String(currentUser.id) === String(ownerId)) ||
+          (!ownerId && q.creatorName && currentUser.displayName === q.creatorName) ||
+          currentUser.role === "admin"
+        );
+        return `
+          <div class="item-card">
+            <div>
+              <span class="badge">${escapeHtml(q.subject || "Chung")}</span>
+              <div class="item-title">${escapeHtml(q.title)}</div>
+              <div class="item-meta"><b>${(q.questions || []).length}</b> câu hỏi • <b>${q.durationMinutes || 30}</b> phút</div>
+              <div class="item-meta" style="margin-top:4px;">Người đăng: ${escapeHtml(q.creatorName || "Thành viên")}</div>
+            </div>
+            <div class="row">
+              <button class="btn sm" style="flex:1;" onclick="startQuiz('${q._id}', 'exam')">Thi thật (Bấm giờ)</button>
+              <button class="btn secondary sm" style="flex:1;" onclick="startQuiz('${q._id}', 'practice')">Luyện tập</button>
+              ${canDel ? `<button class="btn danger sm" onclick="deleteQuiz('${q._id}')">Xóa</button>` : ""}
+            </div>
           </div>
-          <div class="row">
-            <button class="btn sm" style="flex:1;" onclick="startQuiz('${q._id}', 'exam')">Thi thật (Bấm giờ)</button>
-            <button class="btn secondary sm" style="flex:1;" onclick="startQuiz('${q._id}', 'practice')">Luyện tập</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+    }
+
+    async function deleteQuiz(id) {
+      if (!confirm("Bạn chắc chắn muốn xóa đề thi này?")) return;
+      try {
+        await api(`/api/quizzes/${id}`, { method: "DELETE" });
+        localStorage.removeItem(getOverrideKey(id));
+        toast("Đã xóa đề thi.", "ok");
+        loadQuizzes();
+        refreshStats();
+      } catch (err) {
+        toast(err.message, "err");
+      }
     }
 
     /* EXAM ROOM */
@@ -1503,12 +1521,9 @@ async function extractPdfText(blob) {
       try {
         const data = await api(`/api/quizzes/${id}`);
         activeQuiz = data.quiz;
-        activeQuiz = data.quiz;
-applyQuizOverrides(activeQuiz);
+        applyQuizOverrides(activeQuiz);
         activeMode = mode;
         resetQuizState();
-        editingQuestionIndex = null;
-
 
         document.getElementById("quizListView").classList.add("hidden");
         document.getElementById("quizTakeView").classList.remove("hidden");
@@ -1531,6 +1546,7 @@ applyQuizOverrides(activeQuiz);
       quizFlags = {};
       quizSubmitted = false;
       quizSecondsElapsed = 0;
+      editingQuestionIndex = null;
       document.getElementById("quizResultBanner").classList.add("hidden");
       document.getElementById("submitQuizBtn").classList.remove("hidden");
       document.getElementById("retakeQuizBtn").classList.add("hidden");
@@ -1539,120 +1555,119 @@ applyQuizOverrides(activeQuiz);
 
     function retakeActiveQuiz() { if (activeQuiz) startQuiz(activeQuiz._id, activeMode); }
 
-   function renderExamQuestions() {
-  const container = document.getElementById("quizQuestionsContainer");
-  container.innerHTML = activeQuiz.questions.map((q, qi) => {
-    const chosen = quizAnswers[qi];
-    const showAnswer = quizSubmitted || (activeMode === "practice" && chosen !== undefined);
-    const flagged = !!quizFlags[qi];
-    const isEditing = editingQuestionIndex === qi;
+    function renderExamQuestions() {
+      const container = document.getElementById("quizQuestionsContainer");
+      container.innerHTML = activeQuiz.questions.map((q, qi) => {
+        const chosen = quizAnswers[qi];
+        const showAnswer = quizSubmitted || (activeMode === "practice" && chosen !== undefined);
+        const flagged = !!quizFlags[qi];
+        const isEditing = editingQuestionIndex === qi;
 
-    const optsHtml = (q.options || []).map((opt, oi) => {
-      const letter = String.fromCharCode(65 + oi);
-      let cls = "opt-item";
-      if (showAnswer) {
-        if (oi === q.correctIndex) cls += " correct";
-        else if (chosen === oi) cls += " wrong";
-      } else if (chosen === oi) cls += " selected";
-      return `<div class="${cls}" onclick="selectAnswer(${qi}, ${oi})"><div class="opt-key">${letter}</div><div>${escapeHtml(opt)}</div></div>`;
-    }).join("");
+        const optsHtml = (q.options || []).map((opt, oi) => {
+          const letter = String.fromCharCode(65 + oi);
+          let cls = "opt-item";
+          if (showAnswer) {
+            if (oi === q.correctIndex) cls += " correct";
+            else if (chosen === oi) cls += " wrong";
+          } else if (chosen === oi) cls += " selected";
+          return `<div class="${cls}" onclick="selectAnswer(${qi}, ${oi})"><div class="opt-key">${letter}</div><div>${escapeHtml(opt)}</div></div>`;
+        }).join("");
 
-    const expHtml = showAnswer && !isEditing
-      ? `
-        <div class="explain-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
-          <div style="flex:1; min-width:200px;">
-            ${q.explanation ? `<b>Giải thích:</b> ${escapeHtml(q.explanation).replace(/\n/g, "<br/>")}` : `<span class="muted">Chưa có giải thích cho câu này.</span>`}
+        const expHtml = showAnswer && !isEditing
+          ? `
+            <div class="explain-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div style="flex:1; min-width:200px;">
+                ${q.explanation ? `<b>Giải thích:</b> ${escapeHtml(q.explanation).replace(/\n/g, "<br/>")}` : `<span class="muted">Chưa có giải thích cho câu này.</span>`}
+              </div>
+              <button class="btn secondary sm" type="button" onclick="openEditQuestion(${qi})">Sửa đáp án / chú thích</button>
+            </div>
+          `
+          : "";
+
+        const editorHtml = isEditing
+          ? `
+            <div class="explain-box" style="background:#fffbeb; border-left-color:#d97706;">
+              <div style="font-weight:700; color:#92400e; margin-bottom:8px;">Chỉnh sửa Câu ${qi + 1}</div>
+              <div class="field">
+                <label class="lbl">Đáp án đúng</label>
+                <select id="editCorrect_${qi}">
+                  ${(q.options || []).map((opt, oi) => {
+                    const letter = String.fromCharCode(65 + oi);
+                    return `<option value="${oi}" ${oi === q.correctIndex ? "selected" : ""}>${letter}. ${escapeHtml(opt)}</option>`;
+                  }).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label class="lbl">Chú thích / Giải thích theo ý của bạn</label>
+                <textarea id="editExplain_${qi}" placeholder="Nhập lý do chọn đáp án, mẹo nhớ, trích dẫn guideline...">${escapeHtml(q.explanation || "")}</textarea>
+              </div>
+              <div class="row">
+                <button class="btn sm" type="button" onclick="saveQuestionEdit(${qi})">Lưu thay đổi</button>
+                <button class="btn secondary sm" type="button" onclick="cancelEditQuestion()">Hủy</button>
+              </div>
+            </div>
+          `
+          : "";
+
+        return `
+          <div class="q-card" id="qCard_${qi}">
+            <div class="q-head">
+              <div>
+                <span class="q-num">Câu ${qi + 1}</span>
+                <div class="q-text">${escapeHtml(q.question).replace(/\n/g, "<br/>")}</div>
+              </div>
+              <button class="flag-btn ${flagged ? "active" : ""}" onclick="toggleFlag(${qi})">${flagged ? "Đã đánh dấu" : "Đánh dấu"}</button>
+            </div>
+            ${optsHtml}
+            ${expHtml}
+            ${editorHtml}
           </div>
-          <button class="btn secondary sm" type="button" onclick="openEditQuestion(${qi})">Sửa đáp án / chú thích</button>
-        </div>
-      `
-      : "";
-
-    const editorHtml = isEditing
-      ? `
-        <div class="explain-box" style="background:#fffbeb; border-left-color:#d97706;">
-          <div style="font-weight:700; color:#92400e; margin-bottom:8px;">Chỉnh sửa Câu ${qi + 1}</div>
-          <div class="field">
-            <label class="lbl">Đáp án đúng</label>
-            <select id="editCorrect_${qi}">
-              ${(q.options || []).map((opt, oi) => {
-                const letter = String.fromCharCode(65 + oi);
-                return `<option value="${oi}" ${oi === q.correctIndex ? "selected" : ""}>${letter}. ${escapeHtml(opt)}</option>`;
-              }).join("")}
-            </select>
-          </div>
-          <div class="field">
-            <label class="lbl">Chú thích / Giải thích theo ý của bạn</label>
-            <textarea id="editExplain_${qi}" placeholder="Nhập lý do chọn đáp án, mẹo nhớ, trích dẫn guideline...">${escapeHtml(q.explanation || "")}</textarea>
-          </div>
-          <div class="row">
-            <button class="btn sm" type="button" onclick="saveQuestionEdit(${qi})">Lưu thay đổi</button>
-            <button class="btn secondary sm" type="button" onclick="cancelEditQuestion()">Hủy</button>
-          </div>
-        </div>
-      `
-      : "";
-
-    return `
-      <div class="q-card" id="qCard_${qi}">
-        <div class="q-head">
-          <div>
-            <span class="q-num">Câu ${qi + 1}</span>
-            <div class="q-text">${escapeHtml(q.question).replace(/\n/g, "<br/>")}</div>
-          </div>
-          <button class="flag-btn ${flagged ? "active" : ""}" onclick="toggleFlag(${qi})">${flagged ? "Đã đánh dấu" : "Đánh dấu"}</button>
-        </div>
-        ${optsHtml}
-        ${expHtml}
-        ${editorHtml}
-      </div>
-    `;
-  }).join("");
-}
-
-function openEditQuestion(qi) {
-  editingQuestionIndex = qi;
-  renderExamQuestions();
-}
-
-function cancelEditQuestion() {
-  editingQuestionIndex = null;
-  renderExamQuestions();
-}
-
-function saveQuestionEdit(qi) {
-  if (!activeQuiz || !activeQuiz.questions[qi]) return;
-  const newCorrect = Number(document.getElementById(`editCorrect_${qi}`).value);
-  const newExplain = document.getElementById(`editExplain_${qi}`).value.trim();
-
-  activeQuiz.questions[qi].correctIndex = newCorrect;
-  activeQuiz.questions[qi].explanation = newExplain;
-  persistQuestionOverride(activeQuiz._id, qi, newCorrect, newExplain);
-
-  editingQuestionIndex = null;
-  renderExamQuestions();
-  renderQuestionNav();
-
-  // Cập nhật lại điểm hiển thị trên banner nếu đã nộp bài
-  if (quizSubmitted) {
-    const total = activeQuiz.questions.length;
-    let correct = 0;
-    activeQuiz.questions.forEach((q, i) => {
-      if (quizAnswers[i] === q.correctIndex) correct++;
-    });
-    const score = ((correct / (total || 1)) * 10).toFixed(2);
-    const scoreEl = document.querySelector("#quizResultBanner .result-score");
-    if (scoreEl) {
-      scoreEl.innerHTML = `${score} <span style="font-size:1.1rem; font-weight:600;">/ 10 điểm</span>`;
+        `;
+      }).join("");
     }
-    const detailEl = document.querySelector("#quizResultBanner .result-banner div div:nth-child(3)");
-    if (detailEl) {
-      detailEl.innerHTML = `Đúng <b>${correct}/${total}</b> câu • Hoàn thành trong <b>${formatDuration(quizSecondsElapsed)}</b>`;
-    }
-  }
 
-  toast(`Đã lưu đáp án đúng & chú thích cho Câu ${qi + 1}!`, "ok");
-}
+    function openEditQuestion(qi) {
+      editingQuestionIndex = qi;
+      renderExamQuestions();
+    }
+
+    function cancelEditQuestion() {
+      editingQuestionIndex = null;
+      renderExamQuestions();
+    }
+
+    function saveQuestionEdit(qi) {
+      if (!activeQuiz || !activeQuiz.questions[qi]) return;
+      const newCorrect = Number(document.getElementById(`editCorrect_${qi}`).value);
+      const newExplain = document.getElementById(`editExplain_${qi}`).value.trim();
+
+      activeQuiz.questions[qi].correctIndex = newCorrect;
+      activeQuiz.questions[qi].explanation = newExplain;
+      persistQuestionOverride(activeQuiz._id, qi, newCorrect, newExplain);
+
+      editingQuestionIndex = null;
+      renderExamQuestions();
+      renderQuestionNav();
+
+      if (quizSubmitted) {
+        const total = activeQuiz.questions.length;
+        let correct = 0;
+        activeQuiz.questions.forEach((q, i) => {
+          if (quizAnswers[i] === q.correctIndex) correct++;
+        });
+        const score = ((correct / (total || 1)) * 10).toFixed(2);
+        const scoreEl = document.querySelector("#quizResultBanner .result-score");
+        if (scoreEl) {
+          scoreEl.innerHTML = `${score} <span style="font-size:1.1rem; font-weight:600;">/ 10 điểm</span>`;
+        }
+        const detailEl = document.querySelector("#quizResultBanner .result-banner div div:nth-child(3)");
+        if (detailEl) {
+          detailEl.innerHTML = `Đúng <b>${correct}/${total}</b> câu • Hoàn thành trong <b>${formatDuration(quizSecondsElapsed)}</b>`;
+        }
+      }
+
+      toast(`Đã lưu đáp án đúng & chú thích cho Câu ${qi + 1}!`, "ok");
+    }
 
     function renderQuestionNav() {
       const nav = document.getElementById("qNavGrid");
@@ -2056,4 +2071,3 @@ function saveQuestionEdit(qi) {
   </script>
 </body>
 </html>
-
