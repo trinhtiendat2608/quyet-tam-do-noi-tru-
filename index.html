@@ -954,6 +954,34 @@
     let quizSubmitted = false;
     let quizTimerInterval = null;
     let quizSecondsElapsed = 0;
+    let editingQuestionIndex = null;
+
+function getOverrideKey(quizId) {
+  return `qtdnt_quiz_overrides_${quizId}`;
+}
+
+function applyQuizOverrides(quiz) {
+  if (!quiz || !quiz._id) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(getOverrideKey(quiz._id)) || "{}");
+    Object.keys(saved).forEach((idxStr) => {
+      const idx = Number(idxStr);
+      const item = saved[idxStr];
+      if (quiz.questions && quiz.questions[idx] && item) {
+        if (typeof item.correctIndex === "number") quiz.questions[idx].correctIndex = item.correctIndex;
+        if (typeof item.explanation === "string") quiz.questions[idx].explanation = item.explanation;
+      }
+    });
+  } catch {}
+}
+
+function persistQuestionOverride(quizId, qi, correctIndex, explanation) {
+  const key = getOverrideKey(quizId);
+  const saved = JSON.parse(localStorage.getItem(key) || "{}");
+  saved[qi] = { correctIndex, explanation };
+  localStorage.setItem(key, JSON.stringify(saved));
+}
+
 
     function toast(msg, type = "info") {
       const area = document.getElementById("toastArea");
@@ -1475,8 +1503,12 @@ async function extractPdfText(blob) {
       try {
         const data = await api(`/api/quizzes/${id}`);
         activeQuiz = data.quiz;
+        activeQuiz = data.quiz;
+applyQuizOverrides(activeQuiz);
         activeMode = mode;
         resetQuizState();
+        editingQuestionIndex = null;
+
 
         document.getElementById("quizListView").classList.add("hidden");
         document.getElementById("quizTakeView").classList.remove("hidden");
@@ -1507,42 +1539,120 @@ async function extractPdfText(blob) {
 
     function retakeActiveQuiz() { if (activeQuiz) startQuiz(activeQuiz._id, activeMode); }
 
-    function renderExamQuestions() {
-      const container = document.getElementById("quizQuestionsContainer");
-      container.innerHTML = activeQuiz.questions.map((q, qi) => {
-        const chosen = quizAnswers[qi];
-        const showAnswer = quizSubmitted || (activeMode === "practice" && chosen !== undefined);
-        const flagged = !!quizFlags[qi];
+   function renderExamQuestions() {
+  const container = document.getElementById("quizQuestionsContainer");
+  container.innerHTML = activeQuiz.questions.map((q, qi) => {
+    const chosen = quizAnswers[qi];
+    const showAnswer = quizSubmitted || (activeMode === "practice" && chosen !== undefined);
+    const flagged = !!quizFlags[qi];
+    const isEditing = editingQuestionIndex === qi;
 
-        const optsHtml = (q.options || []).map((opt, oi) => {
-          const letter = String.fromCharCode(65 + oi);
-          let cls = "opt-item";
-          if (showAnswer) {
-            if (oi === q.correctIndex) cls += " correct";
-            else if (chosen === oi) cls += " wrong";
-          } else if (chosen === oi) cls += " selected";
-          return `<div class="${cls}" onclick="selectAnswer(${qi}, ${oi})"><div class="opt-key">${letter}</div><div>${escapeHtml(opt)}</div></div>`;
-        }).join("");
+    const optsHtml = (q.options || []).map((opt, oi) => {
+      const letter = String.fromCharCode(65 + oi);
+      let cls = "opt-item";
+      if (showAnswer) {
+        if (oi === q.correctIndex) cls += " correct";
+        else if (chosen === oi) cls += " wrong";
+      } else if (chosen === oi) cls += " selected";
+      return `<div class="${cls}" onclick="selectAnswer(${qi}, ${oi})"><div class="opt-key">${letter}</div><div>${escapeHtml(opt)}</div></div>`;
+    }).join("");
 
-        const expHtml = showAnswer && q.explanation
-          ? `<div class="explain-box"><b>Giải thích:</b> ${escapeHtml(q.explanation)}</div>`
-          : "";
-
-        return `
-          <div class="q-card" id="qCard_${qi}">
-            <div class="q-head">
-              <div>
-                <span class="q-num">Câu ${qi + 1}</span>
-                <div class="q-text">${escapeHtml(q.question)}</div>
-              </div>
-              <button class="flag-btn ${flagged ? "active" : ""}" onclick="toggleFlag(${qi})">${flagged ? "Đã đánh dấu" : "Đánh dấu"}</button>
-            </div>
-            ${optsHtml}
-            ${expHtml}
+    const expHtml = showAnswer && !isEditing
+      ? `
+        <div class="explain-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:200px;">
+            ${q.explanation ? `<b>Giải thích:</b> ${escapeHtml(q.explanation).replace(/\n/g, "<br/>")}` : `<span class="muted">Chưa có giải thích cho câu này.</span>`}
           </div>
-        `;
-      }).join("");
+          <button class="btn secondary sm" type="button" onclick="openEditQuestion(${qi})">Sửa đáp án / chú thích</button>
+        </div>
+      `
+      : "";
+
+    const editorHtml = isEditing
+      ? `
+        <div class="explain-box" style="background:#fffbeb; border-left-color:#d97706;">
+          <div style="font-weight:700; color:#92400e; margin-bottom:8px;">Chỉnh sửa Câu ${qi + 1}</div>
+          <div class="field">
+            <label class="lbl">Đáp án đúng</label>
+            <select id="editCorrect_${qi}">
+              ${(q.options || []).map((opt, oi) => {
+                const letter = String.fromCharCode(65 + oi);
+                return `<option value="${oi}" ${oi === q.correctIndex ? "selected" : ""}>${letter}. ${escapeHtml(opt)}</option>`;
+              }).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">Chú thích / Giải thích theo ý của bạn</label>
+            <textarea id="editExplain_${qi}" placeholder="Nhập lý do chọn đáp án, mẹo nhớ, trích dẫn guideline...">${escapeHtml(q.explanation || "")}</textarea>
+          </div>
+          <div class="row">
+            <button class="btn sm" type="button" onclick="saveQuestionEdit(${qi})">Lưu thay đổi</button>
+            <button class="btn secondary sm" type="button" onclick="cancelEditQuestion()">Hủy</button>
+          </div>
+        </div>
+      `
+      : "";
+
+    return `
+      <div class="q-card" id="qCard_${qi}">
+        <div class="q-head">
+          <div>
+            <span class="q-num">Câu ${qi + 1}</span>
+            <div class="q-text">${escapeHtml(q.question).replace(/\n/g, "<br/>")}</div>
+          </div>
+          <button class="flag-btn ${flagged ? "active" : ""}" onclick="toggleFlag(${qi})">${flagged ? "Đã đánh dấu" : "Đánh dấu"}</button>
+        </div>
+        ${optsHtml}
+        ${expHtml}
+        ${editorHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+function openEditQuestion(qi) {
+  editingQuestionIndex = qi;
+  renderExamQuestions();
+}
+
+function cancelEditQuestion() {
+  editingQuestionIndex = null;
+  renderExamQuestions();
+}
+
+function saveQuestionEdit(qi) {
+  if (!activeQuiz || !activeQuiz.questions[qi]) return;
+  const newCorrect = Number(document.getElementById(`editCorrect_${qi}`).value);
+  const newExplain = document.getElementById(`editExplain_${qi}`).value.trim();
+
+  activeQuiz.questions[qi].correctIndex = newCorrect;
+  activeQuiz.questions[qi].explanation = newExplain;
+  persistQuestionOverride(activeQuiz._id, qi, newCorrect, newExplain);
+
+  editingQuestionIndex = null;
+  renderExamQuestions();
+  renderQuestionNav();
+
+  // Cập nhật lại điểm hiển thị trên banner nếu đã nộp bài
+  if (quizSubmitted) {
+    const total = activeQuiz.questions.length;
+    let correct = 0;
+    activeQuiz.questions.forEach((q, i) => {
+      if (quizAnswers[i] === q.correctIndex) correct++;
+    });
+    const score = ((correct / (total || 1)) * 10).toFixed(2);
+    const scoreEl = document.querySelector("#quizResultBanner .result-score");
+    if (scoreEl) {
+      scoreEl.innerHTML = `${score} <span style="font-size:1.1rem; font-weight:600;">/ 10 điểm</span>`;
     }
+    const detailEl = document.querySelector("#quizResultBanner .result-banner div div:nth-child(3)");
+    if (detailEl) {
+      detailEl.innerHTML = `Đúng <b>${correct}/${total}</b> câu • Hoàn thành trong <b>${formatDuration(quizSecondsElapsed)}</b>`;
+    }
+  }
+
+  toast(`Đã lưu đáp án đúng & chú thích cho Câu ${qi + 1}!`, "ok");
+}
 
     function renderQuestionNav() {
       const nav = document.getElementById("qNavGrid");
