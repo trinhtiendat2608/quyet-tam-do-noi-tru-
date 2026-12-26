@@ -6,6 +6,13 @@
   <title>QUYẾT TÂM ĐỖ NỘI TRÚ | Cổng Ôn Tập & Phòng Thi Trực Tuyến</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23990000'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold' font-size='30'>NT</text></svg>">
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+  </script>
   <style>
     :root {
       --red-900: #6b0000;
@@ -58,12 +65,7 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
     .logo-nt {
       width: 44px;
       height: 44px;
@@ -79,26 +81,9 @@
       flex-shrink: 0;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
     }
-    .brand-text h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-    .brand-status {
-      font-size: 0.78rem;
-      opacity: 0.92;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #fbbf24;
-      display: inline-block;
-    }
+    .brand-text h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand-status { font-size: 0.78rem; opacity: 0.92; display: flex; align-items: center; gap: 6px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; display: inline-block; }
     .status-dot.online { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25); }
     .status-dot.offline { background: #f87171; }
 
@@ -142,11 +127,7 @@
       justify-content: center;
     }
 
-    main {
-      max-width: 1220px;
-      margin: 20px auto 50px;
-      padding: 0 18px;
-    }
+    main { max-width: 1220px; margin: 20px auto 50px; padding: 0 18px; }
 
     .btn {
       display: inline-flex;
@@ -174,6 +155,8 @@
     .btn.white:hover { background: #fff5f5; }
     .btn.blue { background: var(--blue); color: #fff; }
     .btn.blue:hover { background: #1d4ed8; }
+    .btn.teal { background: #0f766e; color: #fff; }
+    .btn.teal:hover { background: #115e59; }
     .btn.danger { background: #dc2626; color: #fff; }
     .btn.danger:hover { background: #b91c1c; }
     .btn.sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 7px; }
@@ -219,7 +202,6 @@
     .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--red-800); }
     .stat-lbl { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
 
-    /* SOURCE PICKER (2 CHOICES) */
     .source-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -235,16 +217,8 @@
       transition: all 0.15s ease;
     }
     .source-option:hover { border-color: #94a3b8; }
-    .source-option.active {
-      border-color: var(--red-800);
-      background: var(--red-50);
-    }
-    .source-option-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-      color: var(--text);
-      margin-bottom: 3px;
-    }
+    .source-option.active { border-color: var(--red-800); background: var(--red-50); }
+    .source-option-title { font-weight: 800; font-size: 0.98rem; color: var(--text); margin-bottom: 3px; }
     .source-option.active .source-option-title { color: var(--red-900); }
     .source-option-desc { font-size: 0.82rem; color: var(--muted); }
 
@@ -265,11 +239,7 @@
       max-height: 240px;
       overflow-y: auto;
     }
-    .preview-item {
-      padding: 8px 0;
-      border-bottom: 1px dashed #e2e8f0;
-      font-size: 0.86rem;
-    }
+    .preview-item { padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.86rem; }
     .preview-item:last-child { border-bottom: none; }
 
     .toolbar {
@@ -338,13 +308,7 @@
     .item-meta { font-size: 0.84rem; color: var(--muted); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    label.lbl {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
+    label.lbl { display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
     input[type="text"], input[type="password"], input[type="number"], input[type="file"], select, textarea {
       width: 100%;
       padding: 9px 12px;
@@ -361,11 +325,7 @@
     }
     textarea { min-height: 110px; resize: vertical; font-size: 0.86rem; }
     .field { margin-bottom: 12px; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 
     .subtabs {
       display: flex;
@@ -389,12 +349,7 @@
     .subtab.active { background: #fff; color: var(--red-800); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
     /* MOON-STYLE EXAM ROOM */
-    .exam-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 290px;
-      gap: 18px;
-      align-items: start;
-    }
+    .exam-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
     @media (max-width: 900px) {
       .exam-layout { grid-template-columns: 1fr; }
       .exam-sidebar { order: -1; position: static !important; }
@@ -530,22 +485,9 @@
     }
     .result-score { font-size: 2.3rem; font-weight: 900; line-height: 1; }
 
-    .podium {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 20px;
-      align-items: end;
-    }
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; align-items: end; }
     @media (max-width: 680px) { .podium { grid-template-columns: 1fr; } }
-    .podium-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
+    .podium-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; box-shadow: var(--shadow); }
     .podium-card.rank-1 { border-top: 5px solid #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #fff 65%); }
     .podium-card.rank-2 { border-top: 5px solid #94a3b8; }
     .podium-card.rank-3 { border-top: 5px solid #d97706; }
@@ -576,7 +518,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.56);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -591,6 +533,65 @@
       padding: 24px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
     }
+    .modal.viewer {
+      max-width: 980px;
+      width: 96vw;
+      height: 88vh;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .viewer-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fff;
+    }
+    .viewer-title { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--red-900); }
+    .viewer-body {
+      flex: 1;
+      background: #0f172a;
+      overflow: auto;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .viewer-frame { width: 100%; height: 100%; border: none; background: #fff; }
+    .viewer-img { max-width: 100%; max-height: 100%; object-fit: contain; margin: auto; display: block; }
+    .viewer-text {
+      width: 100%;
+      margin: 0;
+      padding: 20px;
+      background: #fff;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: auto;
+    }
+    .viewer-doc {
+      width: 100%;
+      padding: 24px;
+      background: #fff;
+      color: var(--text);
+      overflow: auto;
+      line-height: 1.65;
+    }
+    .viewer-fallback {
+      margin: auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      max-width: 440px;
+    }
+
     .modal h3 { margin: 0 0 14px; color: var(--red-900); font-size: 1.25rem; }
     .err-box { padding: 9px 12px; background: var(--red-100); color: #991b1b; border-radius: 8px; font-size: 0.86rem; margin-bottom: 12px; }
     .hidden { display: none !important; }
@@ -647,22 +648,10 @@
         </div>
 
         <div class="stats-row">
-          <div class="stat-box">
-            <div class="stat-val" id="statQuizzes">0</div>
-            <div class="stat-lbl">Đề thi hiện có</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="statDocs">0</div>
-            <div class="stat-lbl">Tài liệu chia sẻ</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="statMembers">0</div>
-            <div class="stat-lbl">Thành viên xếp hạng</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="statMyAttempts">0</div>
-            <div class="stat-lbl">Lượt làm của bạn</div>
-          </div>
+          <div class="stat-box"><div class="stat-val" id="statQuizzes">0</div><div class="stat-lbl">Đề thi hiện có</div></div>
+          <div class="stat-box"><div class="stat-val" id="statDocs">0</div><div class="stat-lbl">Tài liệu chia sẻ</div></div>
+          <div class="stat-box"><div class="stat-val" id="statMembers">0</div><div class="stat-lbl">Thành viên xếp hạng</div></div>
+          <div class="stat-box"><div class="stat-val" id="statMyAttempts">0</div><div class="stat-lbl">Lượt làm của bạn</div></div>
         </div>
 
         <!-- CREATE QUIZ PANEL (2 OPTIONS) -->
@@ -675,7 +664,7 @@
           <div class="source-grid">
             <div class="source-option active" id="srcOptLocal" onclick="setQuizSource('local')">
               <div class="source-option-title">1. Tải file từ máy tính</div>
-              <div class="source-option-desc">Chọn file Word (.docx), .txt, .md hoặc .json từ máy → tự chuyển thành bộ câu hỏi online</div>
+              <div class="source-option-desc">Chọn PDF, Word (.docx), .txt, .md hoặc .json từ máy → tự chuyển thành bộ câu hỏi online</div>
             </div>
             <div class="source-option" id="srcOptCloud" onclick="setQuizSource('cloud')">
               <div class="source-option-title">2. Chọn file đã tải lên web</div>
@@ -683,19 +672,17 @@
             </div>
           </div>
 
-          <!-- OPTION 1: LOCAL FILE -->
           <div id="srcPaneLocal">
             <div class="dropzone">
               <div style="font-weight:700; margin-bottom:6px;">Chọn file đề thi từ máy của bạn</div>
-              <div class="muted" style="margin-bottom:10px;">Hỗ trợ <b>.docx (Word)</b>, <b>.txt</b>, <b>.md</b>, <b>.json</b></div>
-              <input id="qLocalFile" type="file" accept=".docx,.txt,.md,.json" style="max-width:380px; margin:0 auto;" onchange="handleLocalQuizFile(event)" />
+              <div class="muted" style="margin-bottom:10px;">Hỗ trợ <b>.pdf</b> (có lớp chữ), <b>.docx</b>, <b>.txt</b>, <b>.md</b>, <b>.json</b></div>
+              <input id="qLocalFile" type="file" accept=".pdf,.docx,.txt,.md,.json" style="max-width:380px; margin:0 auto;" onchange="handleLocalQuizFile(event)" />
             </div>
             <div class="muted" style="margin-bottom:10px;">
-              Mẹo: File Word/TXT nên viết theo mẫu <b>Câu 1: ... / A. ... / B. ... / Đáp án: B / Giải thích: ...</b> (mỗi câu cách nhau 1 dòng trống).
+              Mẹo: File nên có cấu trúc <b>Câu 1: ... / A. ... / B. ... / Đáp án: B / Giải thích: ...</b> (mỗi câu cách nhau 1 dòng trống).
             </div>
           </div>
 
-          <!-- OPTION 2: CLOUD DOC -->
           <div id="srcPaneCloud" class="hidden">
             <div class="field">
               <label class="lbl">Chọn file trong Kho tài liệu của web</label>
@@ -705,11 +692,10 @@
                 </select>
                 <button class="btn blue" type="button" onclick="parseSelectedCloudDoc()">Chuyển thành đề thi</button>
               </div>
-              <div class="muted" style="margin-top:6px;">Chỉ đọc tự động được file <b>.docx, .txt, .md, .json</b> đã đăng trong Kho tài liệu.</div>
+              <div class="muted" style="margin-top:6px;">Hỗ trợ đọc tự động file <b>.pdf, .docx, .txt, .md, .json</b> đã đăng trong Kho tài liệu.</div>
             </div>
           </div>
 
-          <!-- PARSE STATUS & PREVIEW -->
           <div id="qParseStatus" class="hidden" style="margin:10px 0;"></div>
           <div id="qPreviewBox" class="preview-box hidden"></div>
 
@@ -796,7 +782,7 @@
       <div class="hero">
         <div>
           <h2>Kho Tài Liệu Ôn Tập Chung</h2>
-          <p>Mọi thành viên đều có thể xem, tải xuống hoặc chọn trực tiếp file trong kho này để tạo đề thi online.</p>
+          <p>Xem trực tiếp PDF, Word, ảnh, văn bản ngay trên web; tải xuống hoặc tạo đề thi chỉ với 1 bấm.</p>
         </div>
         <button class="btn lg" onclick="openUploadDoc()">+ Đăng tài liệu mới</button>
       </div>
@@ -852,9 +838,7 @@
         </div>
         <button class="btn secondary lg" onclick="loadLeaderboard()">Làm mới bảng xếp hạng</button>
       </div>
-
       <div id="podiumWrap" class="podium"></div>
-
       <div class="card">
         <div class="table-wrap">
           <table>
@@ -883,7 +867,6 @@
         </div>
         <button class="btn secondary lg" onclick="loadHistory()">Làm mới lịch sử</button>
       </div>
-
       <div class="card">
         <div class="table-wrap">
           <table>
@@ -905,6 +888,24 @@
   </main>
 
   <div id="toastArea" class="toast-area"></div>
+
+  <!-- DOCUMENT VIEWER MODAL -->
+  <div id="docViewerModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDocViewer()">
+    <div class="modal viewer">
+      <div class="viewer-head">
+        <div>
+          <h3 class="viewer-title" id="viewerTitle">Xem tài liệu</h3>
+          <div class="muted" id="viewerMeta"></div>
+        </div>
+        <div class="row">
+          <a id="viewerOpenTab" class="btn secondary sm" href="#" target="_blank" rel="noopener">Mở tab mới</a>
+          <a id="viewerDownload" class="btn sm" href="#" download>Tải xuống</a>
+          <button class="btn danger sm" onclick="closeDocViewer()">Đóng</button>
+        </div>
+      </div>
+      <div id="viewerBody" class="viewer-body"></div>
+    </div>
+  </div>
 
   <!-- AUTH MODAL -->
   <div id="authModal" class="modal-backdrop hidden">
@@ -944,6 +945,7 @@
     let allQuizzes = [];
     let allDocs = [];
     let parsedQuestions = [];
+    let viewerBlobUrl = "";
 
     let activeQuiz = null;
     let activeMode = "practice";
@@ -968,9 +970,7 @@
       }[c]));
     }
 
-    function toggleEl(id) {
-      document.getElementById(id).classList.toggle("hidden");
-    }
+    function toggleEl(id) { document.getElementById(id).classList.toggle("hidden"); }
 
     function formatDuration(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -993,9 +993,7 @@
     }
 
     function switchTab(tab) {
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
       ["quizzes", "docs", "leaderboard", "history"].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
       });
@@ -1005,9 +1003,7 @@
       if (tab === "history") loadHistory();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
+    document.querySelectorAll(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
     async function checkHealth() {
       const dot = document.getElementById("serverDot");
@@ -1129,7 +1125,7 @@
       }
     }
 
-    /* ====== CREATE QUIZ (2 SOURCES: LOCAL FILE OR CLOUD DOC) ====== */
+    /* ====== CREATE QUIZ ====== */
     function openCreateQuiz() {
       if (!currentUser) { openAuthModal("login"); return; }
       document.getElementById("createQuizCard").classList.remove("hidden");
@@ -1148,9 +1144,9 @@
     function populateCloudDocSelect() {
       const sel = document.getElementById("qCloudDocSelect");
       if (!sel) return;
-      const supported = allDocs.filter((d) => /\.(docx|txt|md|json)$/i.test(d.filename || ""));
+      const supported = allDocs.filter((d) => /\.(pdf|docx|txt|md|json)$/i.test(d.filename || ""));
       if (!supported.length) {
-        sel.innerHTML = `<option value="">Chưa có file .docx / .txt / .md / .json nào trong Kho tài liệu</option>`;
+        sel.innerHTML = `<option value="">Chưa có file .pdf / .docx / .txt / .md / .json nào trong Kho tài liệu</option>`;
         return;
       }
       sel.innerHTML = `<option value="">-- Chọn 1 file trong Kho tài liệu --</option>` +
@@ -1171,18 +1167,18 @@
       if (!parsedQuestions.length) {
         preview.classList.add("hidden");
         btn.disabled = true;
-        setParseStatus("Không tìm thấy câu hỏi trắc nghiệm hợp lệ trong file. Hãy kiểm tra định dạng Câu / A. / B. / Đáp án: ...", false);
+        setParseStatus("Không tìm thấy câu hỏi trắc nghiệm hợp lệ (nếu là PDF scan ảnh, cần OCR trước).", false);
         return;
       }
 
       if (defaultTitle && !document.getElementById("qTitle").value.trim()) {
-        document.getElementById("qTitle").value = defaultTitle.replace(/\.(docx|txt|md|json)$/i, "");
+        document.getElementById("qTitle").value = defaultTitle.replace(/\.(pdf|docx|txt|md|json)$/i, "");
       }
       if (defaultSubject && !document.getElementById("qSubject").value.trim()) {
         document.getElementById("qSubject").value = defaultSubject;
       }
 
-      setParseStatus(`Đã tự động chuyển thành ${parsedQuestions.length} câu hỏi trắc nghiệm! Xem trước bên dưới rồi bấm "Đăng đề thi".`, true);
+      setParseStatus(`Đã tự động chuyển thành ${parsedQuestions.length} câu hỏi trắc nghiệm! Xem trước rồi bấm "Đăng đề thi".`, true);
       preview.classList.remove("hidden");
       preview.innerHTML = parsedQuestions.slice(0, 5).map((q, i) => `
         <div class="preview-item">
@@ -1227,8 +1223,26 @@
       return questions;
     }
 
+    async function extractPdfText(blob) {
+      if (!window.pdfjsLib) throw new Error("Thư viện PDF.js chưa tải xong.");
+      const buf = await blob.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pages = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const lineText = content.items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim();
+        if (lineText) pages.push(lineText);
+      }
+      return pages.join("\n\n");
+    }
+
     async function extractQuestionsFromBlob(blob, filename) {
       const lower = (filename || "").toLowerCase();
+      if (lower.endsWith(".pdf")) {
+        const text = await extractPdfText(blob);
+        return { questions: parsePlainTextQuiz(text), title: filename, subject: "" };
+      }
       if (lower.endsWith(".json")) {
         const text = await blob.text();
         const parsed = JSON.parse(text);
@@ -1236,7 +1250,7 @@
         return { questions: list, title: parsed.title || filename, subject: parsed.subject || "" };
       }
       if (lower.endsWith(".docx")) {
-        if (!window.mammoth) throw new Error("Thư viện đọc file Word chưa tải xong, hãy tải lại trang.");
+        if (!window.mammoth) throw new Error("Thư viện đọc file Word chưa tải xong.");
         const ab = await blob.arrayBuffer();
         const result = await window.mammoth.extractRawText({ arrayBuffer: ab });
         return { questions: parsePlainTextQuiz(result.value || ""), title: filename, subject: "" };
@@ -1298,7 +1312,6 @@
       const durationMinutes = Number(document.getElementById("qDuration").value) || 30;
       if (!title) { toast("Vui lòng nhập tên đề thi.", "err"); return; }
       if (!parsedQuestions.length) { toast("Chưa có câu hỏi nào để đăng.", "err"); return; }
-
       try {
         await api("/api/quizzes", { method: "POST", body: { title, subject, durationMinutes, questions: parsedQuestions } });
         toast(`Đăng thành công đề "${title}" (${parsedQuestions.length} câu)!`, "ok");
@@ -1563,7 +1576,7 @@
       document.getElementById("quizListView").classList.remove("hidden");
     }
 
-    /* DOCUMENTS */
+    /* DOCUMENTS & INLINE VIEWER */
     function openUploadDoc() {
       if (!currentUser) { openAuthModal("login"); return; }
       document.getElementById("uploadDocCard").classList.remove("hidden");
@@ -1574,7 +1587,7 @@
       if (ext === "PDF") return `<span class="badge">PDF</span>`;
       if (["DOC", "DOCX"].includes(ext)) return `<span class="badge blue">${ext}</span>`;
       if (["PPT", "PPTX"].includes(ext)) return `<span class="badge amber">${ext}</span>`;
-      if (["PNG", "JPG", "JPEG", "WEBP"].includes(ext)) return `<span class="badge green">${ext}</span>`;
+      if (["PNG", "JPG", "JPEG", "WEBP", "GIF", "SVG"].includes(ext)) return `<span class="badge green">${ext}</span>`;
       return `<span class="badge blue">${escapeHtml(ext.slice(0, 6))}</span>`;
     }
 
@@ -1613,7 +1626,7 @@
       }
       grid.innerHTML = list.map((d) => {
         const sizeStr = d.size > 1024 * 1024 ? `${(d.size / (1024 * 1024)).toFixed(2)} MB` : `${(d.size / 1024).toFixed(1)} KB`;
-        const canConvert = /\.(docx|txt|md|json)$/i.test(d.filename || "");
+        const canConvert = /\.(pdf|docx|txt|md|json)$/i.test(d.filename || "");
         const canDel = currentUser && (String(currentUser.id) === String(d.uploadedBy) || currentUser.role === "admin");
         return `
           <div class="item-card">
@@ -1627,13 +1640,101 @@
               <div class="item-meta" style="margin-top:6px;">${sizeStr} • Đăng bởi <b>${escapeHtml(d.uploaderName || "Thành viên")}</b></div>
             </div>
             <div class="row">
-              <a class="btn sm" style="flex:1;" href="${API_URL}/api/documents/${d._id}/download" target="_blank">Tải xuống</a>
-              ${canConvert ? `<button class="btn blue sm" onclick="createQuizFromDocShortcut('${d._id}')">Tạo đề thi</button>` : ""}
+              <button class="btn teal sm" style="flex:1;" onclick="openDocViewer('${d._id}')">Xem ngay</button>
+              <a class="btn secondary sm" href="${API_URL}/api/documents/${d._id}/download" target="_blank">Tải</a>
+              ${canConvert ? `<button class="btn blue sm" onclick="createQuizFromDocShortcut('${d._id}')">Tạo đề</button>` : ""}
               ${canDel ? `<button class="btn danger sm" onclick="deleteDoc('${d._id}')">Xóa</button>` : ""}
             </div>
           </div>
         `;
       }).join("");
+    }
+
+    function releaseViewerBlobUrl() {
+      if (viewerBlobUrl) {
+        URL.revokeObjectURL(viewerBlobUrl);
+        viewerBlobUrl = "";
+      }
+    }
+
+    function closeDocViewer() {
+      document.getElementById("docViewerModal").classList.add("hidden");
+      document.getElementById("viewerBody").innerHTML = "";
+      releaseViewerBlobUrl();
+    }
+
+    async function openDocViewer(docId) {
+      const doc = allDocs.find((d) => d._id === docId);
+      if (!doc) return;
+      releaseViewerBlobUrl();
+
+      const dlUrl = `${API_URL}/api/documents/${doc._id}/download`;
+      document.getElementById("viewerTitle").textContent = doc.title || doc.filename;
+      document.getElementById("viewerMeta").textContent = `${doc.filename} • Đăng bởi ${doc.uploaderName || "Thành viên"}`;
+      document.getElementById("viewerOpenTab").href = dlUrl;
+      document.getElementById("viewerDownload").href = dlUrl;
+
+      const body = document.getElementById("viewerBody");
+      body.innerHTML = `<div class="viewer-fallback"><div style="font-weight:700;">Đang tải tài liệu để xem trực tiếp...</div></div>`;
+      document.getElementById("docViewerModal").classList.remove("hidden");
+
+      const lower = (doc.filename || "").toLowerCase();
+      try {
+        if (lower.endsWith(".pdf")) {
+          const res = await fetch(dlUrl);
+          if (!res.ok) throw new Error("Không tải được tệp PDF.");
+          const rawBlob = await res.blob();
+          const pdfBlob = rawBlob.type === "application/pdf"
+            ? rawBlob
+            : new Blob([await rawBlob.arrayBuffer()], { type: "application/pdf" });
+          viewerBlobUrl = URL.createObjectURL(pdfBlob);
+          body.innerHTML = `<iframe class="viewer-frame" src="${viewerBlobUrl}" title="${escapeHtml(doc.filename)}"></iframe>`;
+          return;
+        }
+
+        if (/\.(png|jpg|jpeg|webp|gif|svg)$/.test(lower)) {
+          const res = await fetch(dlUrl);
+          if (!res.ok) throw new Error("Không tải được ảnh.");
+          const blob = await res.blob();
+          viewerBlobUrl = URL.createObjectURL(blob);
+          body.innerHTML = `<img class="viewer-img" src="${viewerBlobUrl}" alt="${escapeHtml(doc.filename)}" />`;
+          return;
+        }
+
+        if (lower.endsWith(".docx")) {
+          if (!window.mammoth) throw new Error("Thư viện đọc Word chưa tải xong.");
+          const res = await fetch(dlUrl);
+          if (!res.ok) throw new Error("Không tải được file Word.");
+          const ab = await res.arrayBuffer();
+          const result = await window.mammoth.convertToHtml({ arrayBuffer: ab });
+          body.innerHTML = `<div class="viewer-doc">${result.value || "<p class='muted'>Không có nội dung văn bản.</p>"}</div>`;
+          return;
+        }
+
+        if (/\.(txt|md|json|csv|log)$/.test(lower)) {
+          const res = await fetch(dlUrl);
+          if (!res.ok) throw new Error("Không tải được tệp văn bản.");
+          const text = await res.text();
+          body.innerHTML = `<pre class="viewer-text">${escapeHtml(text)}</pre>`;
+          return;
+        }
+
+        body.innerHTML = `
+          <div class="viewer-fallback">
+            <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">Chưa hỗ trợ xem trực tiếp định dạng này</div>
+            <div class="muted" style="margin-bottom:16px;">Bạn có thể tải tệp xuống hoặc mở ở tab mới để xem bằng ứng dụng tương thích.</div>
+            <a class="btn" href="${dlUrl}" target="_blank" rel="noopener">Mở / Tải tài liệu</a>
+          </div>
+        `;
+      } catch (err) {
+        body.innerHTML = `
+          <div class="viewer-fallback">
+            <div style="font-size:1.05rem;font-weight:800;color:#b91c1c;margin-bottom:8px;">Không xem trực tiếp được</div>
+            <div class="muted" style="margin-bottom:16px;">${escapeHtml(err.message)}</div>
+            <a class="btn" href="${dlUrl}" target="_blank" rel="noopener">Mở ở tab mới</a>
+          </div>
+        `;
+      }
     }
 
     async function submitNewDoc() {
@@ -1754,3 +1855,4 @@
   </script>
 </body>
 </html>
+
