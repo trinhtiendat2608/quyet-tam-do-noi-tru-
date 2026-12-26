@@ -1223,19 +1223,49 @@
       return questions;
     }
 
-    async function extractPdfText(blob) {
-      if (!window.pdfjsLib) throw new Error("Thư viện PDF.js chưa tải xong.");
-      const buf = await blob.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-      const pages = [];
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        const lineText = content.items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim();
-        if (lineText) pages.push(lineText);
+  async function extractPdfText(blob) {
+  if (!window.pdfjsLib) throw new Error("Thư viện PDF.js chưa tải xong.");
+  const buf = await blob.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const pages = [];
+
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    let lines = [];
+    let currentLine = "";
+    let lastY = null;
+
+    for (const item of content.items) {
+      const y = item.transform ? Math.round(item.transform[5]) : null;
+      if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+        if (currentLine.trim()) lines.push(currentLine.trim());
+        currentLine = "";
       }
-      return pages.join("\n\n");
+      currentLine += item.str + (item.hasEOL ? "\n" : " ");
+      if (item.hasEOL) {
+        if (currentLine.trim()) lines.push(currentLine.trim());
+        currentLine = "";
+        lastY = null;
+      } else if (y !== null) {
+        lastY = y;
+      }
     }
+    if (currentLine.trim()) lines.push(currentLine.trim());
+
+    let pageText = lines.join("\n").replace(/[ \t]+/g, " ");
+    pageText = pageText
+      .replace(/\s+(?=Câu\s+\d+[\.\:\)]?\s+)/gi, "\n\n")
+      .replace(/\s+(?=[A-D][\.\)\:\-]\s+)/g, "\n")
+      .replace(/\s+(?=(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*[A-D])/gi, "\n")
+      .replace(/\s+(?=(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-])/gi, "\n");
+
+    if (pageText.trim()) pages.push(pageText.trim());
+  }
+
+  return pages.join("\n\n");
+}
+
 
     async function extractQuestionsFromBlob(blob, filename) {
       const lower = (filename || "").toLowerCase();
