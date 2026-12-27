@@ -2444,8 +2444,7 @@
               (q.explanationImage ? '<img src="' + q.explanationImage + '" style="max-width:100%; max-height:360px; border-radius:12px; border:1px solid var(--border); margin-top:10px; display:block; cursor:zoom-in;" onclick="window.open(this.src, \'_blank\')" />' : '') +
             '</div>'
           : "";
-          ? '<div class="explain-box">' + (q.explanation ? '<b>Giải thích:</b> ' + escapeHtml(q.explanation).replace(/\n/g, "<br/>") : '<span class="muted">Chưa có giải thích.</span>') + '</div>'
-          : "";
+         
 
         const editBtnHtml = canEditQuiz
           ? '<button class="comment-toggle-btn" type="button" onclick="toggleInlineEditQuestion(' + qi + ')">&#9998; Sửa câu &amp; giải thích</button>'
