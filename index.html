@@ -2165,6 +2165,25 @@
       editorQuiz.questions[qi].image = "";
       renderEditorQuestions();
     }
+    async function handleEditorExpImageFile(ev, qi) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file || !editorQuiz || !editorQuiz.questions[qi]) return;
+      try {
+        toast("Đang nén ảnh giải thích...", "info");
+        const dataUrl = await compressImageToDataUrl(file, 1000, 0.78);
+        editorQuiz.questions[qi].explanationImage = dataUrl;
+        renderEditorQuestions();
+        toast("Đã thêm ảnh giải thích! Nhớ bấm 'Lưu thay đổi'.", "ok");
+      } catch (err) {
+        toast(err.message || "Không thể đọc file ảnh.", "err");
+      }
+    }
+
+    function removeEditorExpImage(qi) {
+      if (!editorQuiz || !editorQuiz.questions[qi]) return;
+      editorQuiz.questions[qi].explanationImage = "";
+      renderEditorQuestions();
+    }
 
     function renderEditorQuestions() {
       if (!editorQuiz) return;
@@ -2185,8 +2204,17 @@
 
           opts.map(function (opt, oi) { return '<div class="editor-opt-row"><div class="editor-opt-badge">' + String.fromCharCode(65 + oi) + '</div><input type="text" value="' + escapeHtml(opt) + '" oninput="editorQuiz.questions[' + qi + '].options[' + oi + '] = this.value" /></div>'; }).join("") +
           '<div class="form-grid" style="margin-top:8px;"><div class="field" style="margin-bottom:0;"><select onchange="editorQuiz.questions[' + qi + '].correctIndex = Number(this.value)">' + opts.map(function (_, oi) { return '<option value="' + oi + '" ' + (oi === (q.correctIndex || 0) ? "selected" : "") + '>Đáp án ' + String.fromCharCode(65 + oi) + '</option>'; }).join("") + '</select></div>' +
-          '<div class="field" style="margin-bottom:0;"><textarea style="min-height:42px;" placeholder="Giải thích..." oninput="editorQuiz.questions[' + qi + '].explanation = this.value">' + escapeHtml(q.explanation || "") + '</textarea></div></div></div>';
-      }).join("");
+          '<div class="field" style="margin-bottom:0;"><textarea style="min-height:42px;" placeholder="Giải thích..." oninput="editorQuiz.questions[' + qi + '].explanation = this.value">' + escapeHtml(q.explanation || "") + '</textarea></div></div></div>'+
+             '<div class="field" style="margin-top:8px;">' +
+          '<label class="lbl">Ảnh cho giải thích / chú thích (tùy chọn)</label>' +
+          '<div class="row" style="margin-bottom:8px; gap:8px; align-items:center; flex-wrap:wrap;">' +
+            '<input type="file" accept="image/*" style="max-width:260px;" onchange="handleEditorExpImageFile(event, ' + qi + ')" />' +
+            (q.explanationImage ? '<button class="btn danger sm" type="button" onclick="removeEditorExpImage(' + qi + ')">Xóa ảnh</button>' : '') +
+          '</div>' +
+          (q.explanationImage ? '<img src="' + q.explanationImage + '" style="max-width:100%; max-height:260px; border-radius:12px; border:1px solid var(--border); display:block;" />' : '') +
+        '</div>';
+
+          }).join("");
     }
     function removeEditorQuestion(qi) { if (editorQuiz.questions.length <= 1) return; editorQuiz.questions.splice(qi, 1); renderEditorQuestions(); }
     async function saveQuizEditor() {
@@ -2411,6 +2439,11 @@
         }).join("");
 
         const expHtml = showAnswer
+          ? '<div class="explain-box">' +
+              (q.explanation ? '<b>Giải thích:</b> ' + escapeHtml(q.explanation).replace(/\n/g, "<br/>") : (!q.explanationImage ? '<span class="muted">Chưa có giải thích.</span>' : '<b>Giải thích:</b>')) +
+              (q.explanationImage ? '<img src="' + q.explanationImage + '" style="max-width:100%; max-height:360px; border-radius:12px; border:1px solid var(--border); margin-top:10px; display:block; cursor:zoom-in;" onclick="window.open(this.src, \'_blank\')" />' : '') +
+            '</div>'
+          : "";
           ? '<div class="explain-box">' + (q.explanation ? '<b>Giải thích:</b> ' + escapeHtml(q.explanation).replace(/\n/g, "<br/>") : '<span class="muted">Chưa có giải thích.</span>') + '</div>'
           : "";
 
