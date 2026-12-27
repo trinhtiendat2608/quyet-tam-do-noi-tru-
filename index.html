@@ -620,10 +620,8 @@
         <div class="logo-nt">NT</div>
         <div class="brand-text">
           <h1>QUYẾT TÂM ĐỖ NỘI TRÚ</h1>
-          <div class="brand-status">
-            <span id="serverDot" class="status-dot"></span>
-            <span id="serverText">Đang kết nối máy chủ...</span>
-          </div>
+                 <div class="brand-status" id="siteBioText"></div>
+
         </div>
       </div>
 
@@ -664,7 +662,7 @@
 
         <div class="hero">
           <div>
-            <h2>Phòng Thi Trắc Nghiệm Trực Tuyến</h2>
+<h2>Phòng thi</h2>
             <p>Tải file từ máy hoặc chọn trực tiếp file trong kho tài liệu để tự động tạo đề thi làm online.</p>
           </div>
           <div class="row">
@@ -1710,6 +1708,8 @@
     async function checkHealth() {
       const dot = document.getElementById("serverDot");
       const txt = document.getElementById("serverText");
+       if (!dot || !txt) return;
+
       try {
         const data = await api("/api/health");
         if (data.dbState === 1) { dot.className = "status-dot online"; txt.textContent = "Đã kết nối trực tuyến"; }
@@ -1725,7 +1725,8 @@
         const badgeHtml = unreadNotifCount > 0 ? '<span class="notif-badge">' + unreadNotifCount + '</span>' : "";
         const adminCoverMenu = isSiteAdmin()
           ? '<div class="user-dropdown-divider"></div>' +
-            '<button type="button" class="user-dropdown-item" onclick="triggerCoverUpload()"><span>&#128444; Đổi ảnh bìa web</span></button>' +
+         '<button type="button" class="user-dropdown-item" onclick="editSiteBio()"><span>&#9998; Sửa mô tả web</span></button>' +
+         '<button type="button" class="user-dropdown-item" onclick="triggerCoverUpload()"><span>&#128444; Đổi ảnh bìa web</span></button>' +
             '<button type="button" class="user-dropdown-item danger" onclick="removeSiteCover()"><span>&#128465; Gỡ ảnh bìa</span></button>'
           : "";
         bar.innerHTML =
@@ -2359,11 +2360,43 @@
       } catch (err) {}
     }
 
+       let currentSiteBio = "";
+    async function loadSiteBio() {
+      const el = document.getElementById("siteBioText");
+      if (!el) return;
+      try {
+        const res = await api("/api/app-data/site_bio");
+        currentSiteBio = (res && res.data && res.data.text) ? String(res.data.text) : "";
+      } catch (e) {
+        currentSiteBio = "";
+      }
+      el.textContent = currentSiteBio;
+    }
+
+    async function editSiteBio() {
+      userMenuOpen = false;
+      renderAuthBar();
+      if (!isSiteAdmin()) { toast("Chỉ quản trị viên mới sửa được mô tả.", "err"); return; }
+      const text = prompt("Nhập mô tả hiển thị dưới tên web (để trống nếu muốn ẩn):", currentSiteBio);
+      if (text === null) return;
+      const clean = text.trim();
+      try {
+        await api("/api/app-data/site_bio", { method: "PUT", body: { data: { text: clean } } });
+        currentSiteBio = clean;
+        const el = document.getElementById("siteBioText");
+        if (el) el.textContent = clean;
+        toast("Đã cập nhật mô tả web!", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
     /* INIT */
     renderAuthBar();
     (async function init() {
       checkHealth();
-      loadSiteCover();
+ loadSiteCover();
+ loadSiteBio();
       loadCountdown();
       await loadMe();
       await Promise.all([loadFolders(), loadQuizzes(), loadSharedPlan(), refreshStats()]);
