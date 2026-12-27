@@ -2021,7 +2021,8 @@
       const lower = (filename || "").toLowerCase();
       if (lower.endsWith(".pdf")) return { questions: parseQuestionsSmart(await extractPdfText(blob)), title: filename, subject: "" };
       if (lower.endsWith(".json")) { const p = JSON.parse(await blob.text()); return { questions: Array.isArray(p) ? p : (p.questions || []), title: p.title || filename, subject: p.subject || "" }; }
-      if (lower.endsWith(".docx")) { const r = await window.mammoth.extractRawText({ arrayBuffer: await blob.arrayBuffer() });return { questions: parseQuestionsSmart(r.value || ""), title: filename, subject: "" };
+      if (lower.endsWith(".docx")) { const r = await window.mammoth.extractRawText({ arrayBuffer: await blob.arrayBuffer() });return { questions: parseQuestionsSmart(r.value || ""), title: filename, subject: "" }; }
+
 
       return { questions: parseQuestionsSmart(await blob.text()), title: filename, subject: "" };
     }
