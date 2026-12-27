@@ -1415,9 +1415,17 @@
       } catch (err) { toast(err.message, "err"); }
     }
 
-    function openMoveFolderModal(type, itemId, itemTitle) {
+      function openMoveFolderModal(type, itemId, itemTitle) {
       if (!currentUser) { openAuthModal("login"); return; }
+      if (type === "quizzes") {
+        const q = allQuizzes.find(function (x) { return String(x._id) === String(itemId); });
+        if (!isQuizOwner(q)) { toast("Chỉ người đăng đề này mới gom được vào thư mục.", "err"); return; }
+      } else {
+        const d = allDocs.find(function (x) { return String(x._id) === String(itemId); });
+        if (!isDocOwner(d)) { toast("Chỉ người đăng tài liệu này mới gom được vào thư mục.", "err"); return; }
+      }
       openMenuQuizId = null;
+
       moveFolderContext = { type: type, itemId: itemId };
       const state = type === "quizzes" ? quizFoldersState : docFoldersState;
       const curFolder = state.map[itemId] || "";
@@ -2094,13 +2102,19 @@
         const folderBadge = fObj ? '<span class="badge gray">&#128193; ' + escapeHtml(fObj.name) + '</span>' : "";
         const menuOpen = openMenuQuizId === q._id;
         const safeTitle = escapeHtml(q.title).replace(/'/g, "\\'");
-        const menuHtml = '<div class="card-menu-wrap">' +
-          '<button class="kebab-btn" type="button" onclick="toggleQuizCardMenu(event, \'' + q._id + '\')">&#8942;</button>' +
-          '<div class="card-dropdown ' + (menuOpen ? "" : "hidden") + '" data-quiz-id="' + q._id + '">' +
-            '<div class="card-dropdown-header">Tùy chọn đề thi</div>' +
-            '<button class="card-dropdown-item" type="button" onclick="openMoveFolderModal(\'quizzes\', \'' + q._id + '\', \'' + safeTitle + '\')">&#128193; Gom vào thư mục...</button>' +
-            (canManage ? '<button class="card-dropdown-item" type="button" onclick="openQuizEditor(\'' + q._id + '\')">Sửa câu hỏi &amp; đáp án</button><div class="card-dropdown-divider"></div><button class="card-dropdown-item danger" type="button" onclick="deleteQuiz(\'' + q._id + '\')">Xóa bài thi</button>' : '') +
-          '</div></div>';
+               const menuHtml = canManage ? (
+          '<div class="card-menu-wrap">' +
+            '<button class="kebab-btn" type="button" onclick="toggleQuizCardMenu(event, \'' + q._id + '\')">&#8942;</button>' +
+            '<div class="card-dropdown ' + (menuOpen ? "" : "hidden") + '" data-quiz-id="' + q._id + '">' +
+              '<div class="card-dropdown-header">Tùy chọn đề thi</div>' +
+              '<button class="card-dropdown-item" type="button" onclick="openMoveFolderModal(\'quizzes\', \'' + q._id + '\', \'' + safeTitle + '\')">&#128193; Gom vào thư mục...</button>' +
+              '<button class="card-dropdown-item" type="button" onclick="openQuizEditor(\'' + q._id + '\')">Sửa câu hỏi &amp; đáp án</button>' +
+              '<div class="card-dropdown-divider"></div>' +
+              '<button class="card-dropdown-item danger" type="button" onclick="deleteQuiz(\'' + q._id + '\')">Xóa bài thi</button>' +
+            '</div>' +
+          '</div>'
+        ) : "";
+
         return '<div class="item-card">' + menuHtml +
           '<div><div class="row" style="gap:6px;"><span class="badge">' + escapeHtml(q.subject || "Chung") + '</span>' + folderBadge + '</div>' +
           '<div class="item-title">' + escapeHtml(q.title) + '</div>' +
@@ -2386,7 +2400,7 @@
           '<div class="item-meta">' + escapeHtml(d.description || d.filename) + '</div>' +
           '<div class="item-meta" style="margin-top:6px;">' + sizeStr + ' • Đăng bởi <b>' + escapeHtml(d.uploaderName || "Thành viên") + '</b></div></div>' +
           '<div class="row"><button class="btn teal sm" type="button" style="flex:1;" onclick="openDocViewer(\'' + d._id + '\')">Xem ngay</button>' +
-          '<button class="btn secondary sm" type="button" onclick="openMoveFolderModal(\'docs\', \'' + d._id + '\', \'' + safeTitle + '\')">&#128193;</button>' +
+          (canDel ? '<button class="btn secondary sm" type="button" onclick="openMoveFolderModal(\'docs\', \'' + d._id + '\', \'' + safeTitle + '\')">&#128193;</button>' : '') +
           '<a class="btn secondary sm" href="' + API_URL + '/api/documents/' + d._id + '/download" target="_blank">Tải</a>' +
           (canConvert ? '<button class="btn blue sm" type="button" onclick="createQuizFromDocShortcut(\'' + d._id + '\')">Tạo đề</button>' : '') +
           (canDel ? '<button class="btn danger sm" type="button" onclick="deleteDoc(\'' + d._id + '\')">Xóa</button>' : '') +
