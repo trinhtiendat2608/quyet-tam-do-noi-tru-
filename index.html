@@ -2375,117 +2375,147 @@
         }
       }
       }
-          function parseQuestionsSmart(rawText) {
-      const text = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-      const lines = text.split("\n");
-      const questions = [];
+        function parseQuestionsSmart(rawText) {
+  const text = String(rawText || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/([A-D][\.\)\:\-]\s*(?:Đúng|Sai))\s+(?=[A-D][\.\)\:\-]\s*(?:Đúng|Sai))/gi, "$1\n")
+    .replace(/\s+(?=(?:PHẦN\s+\d+|Câu\s+\d+[\.\)\:])\s)/gi, "\n");
 
-      let currentStem = "";
-      let stemRange = null;
-      let cur = null;
+  const lines = text.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+  const questions = [];
 
-      function pushCurrent() {
-        if (!cur) return;
-        const ansMatch = cur.question.match(/(?:Đáp án|DA|Key)\s*[:\-]\s*([A-D]|Đúng|Sai|Đ|S)/i);
-        if (ansMatch) {
-          const val = ansMatch[1].toUpperCase();
-          if (val === "ĐÚNG" || val === "Đ") cur.correctIndex = 0;
-          else if (val === "SAI" || val === "S") cur.correctIndex = 1;
-          else cur.correctIndex = val.charCodeAt(0) - 65;
-          cur.question = cur.question.replace(ansMatch[0], "").trim();
-        }
+  let cur = null;
+  let sharedGroup = null;
+  let tfStem = "";
+  let tfMode = false;
+  let pendingText = "";
 
-        const joinedOpts = cur.options.map(function (o) { return o.trim().toLowerCase(); });
-        const isTF = cur.questionType === "tf" ||
-          (cur.options.length === 2 && joinedOpts[0].startsWith("đúng") && joinedOpts[1].startsWith("sai")) ||
-          (cur.options.length === 0 && /(\(\s*đ\s*\/\s*s\s*\)|đúng\s*\/\s*sai|đúng hay sai)/i.test(cur.question));
-
-        if (isTF) {
-          cur.questionType = "tf";
-          cur.options = ["Đúng", "Sai"];
-          if (cur.correctIndex !== 0 && cur.correctIndex !== 1) cur.correctIndex = 0;
-        }
-
-        if (cur.question && cur.options.length >= 2) {
-          questions.push(cur);
-        }
-        cur = null;
-      }
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-
-        const stemMatch = line.match(
-          /^(?:\[?\s*(?:tình huống\vert{}thân chung\vert{}dữ kiện\vert{}bài đọc\vert{}case)\s*(?:câu\s*)?(\d+)\s*[-–đến,]+\s*(\d+)\s*\]?[:.\s]*|câu\s*(\d+)\s*[-–đến]+\s*(\d+)\s*[:.]\s*|dựa vào .*?câu\s*(?:từ\s*)?(\d+)\s*(?:đến|-|–)\s*(\d+)\s*[:.]\s*)/i
-        );
-        if (stemMatch) {
-          pushCurrent();
-          const s = Number(stemMatch[1] || stemMatch[3] || stemMatch[5]);
-          const e = Number(stemMatch[2] || stemMatch[4] || stemMatch[6]);
-          stemRange = (Number.isFinite(s) && Number.isFinite(e)) ? { start: s, end: e } : null;
-          currentStem = line;
-          continue;
-        }
-
-        const qMatch = line.match(/^Câu\s+(\d+)\s*[:.)\-]\s*(.*)$/i);
-        if (qMatch) {
-          pushCurrent();
-          const qNum = Number(qMatch[1]);
-          let stemForQ = "";
-          if (currentStem && stemRange && qNum >= stemRange.start && qNum <= stemRange.end) {
-            stemForQ = currentStem;
-          } else if (stemRange && qNum > stemRange.end) {
-            currentStem = "";
-            stemRange = null;
-          }
-          cur = {
-            question: qMatch[2].trim(),
-            options: [],
-            correctIndex: 0,
-            explanation: "",
-            image: "",
-            explanationImage: "",
-            stemGroup: stemForQ,
-            questionType: "mcq"
-          };
-          continue;
-        }
-
-        if (!cur && currentStem) {
-          currentStem += "\n" + line;
-          continue;
-        }
-
-        if (!cur) continue;
-
-        const expMatch = line.match(/^(?:Giải thích|GT|Chú thích)\s*[:\-]\s*(.*)$/i);
-        if (expMatch) {
-          cur.explanation = expMatch[1].trim();
-          continue;
-        }
-        const keyLineMatch = line.match(/^(?:Đáp án|DA|Key)\s*[:\-]\s*([A-D]|Đúng|Sai|Đ|S)\b/i);
-        if (keyLineMatch) {
-          const val = keyLineMatch[1].toUpperCase();
-          if (val === "ĐÚNG" || val === "Đ") { cur.correctIndex = 0; cur.questionType = "tf"; }
-          else if (val === "SAI" || val === "S") { cur.correctIndex = 1; cur.questionType = "tf"; }
-          else cur.correctIndex = val.charCodeAt(0) - 65;
-          continue;
-        }
-
-        const optMatch = line.match(/^([A-D])\s*[.):]\s*(.*)$/i);
-        if (optMatch) {
-          cur.options.push(optMatch[2].trim());
-          continue;
-        }
-        if (cur.explanation) cur.explanation += "\n" + line;
-        else if (cur.options.length > 0) cur.options[cur.options.length - 1] += " " + line;
-        else cur.question += "\n" + line;
-      }
-
-      pushCurrent();
-      return questions;
+  function pushCur() {
+    if (!cur || !cur.question || cur.options.length < 2) { cur = null; return; }
+    if (cur.correctIndex < 0 || cur.correctIndex >= cur.options.length) cur.correctIndex = 0;
+    const isTF = cur.options.length === 2 &&
+      /^đúng$/i.test(cur.options[0].trim()) &&
+      /^sai$/i.test(cur.options[1].trim());
+    if (sharedGroup && cur.num >= sharedGroup.start && cur.num <= sharedGroup.end) {
+      cur.stemGroup = sharedGroup.text;
     }
+    questions.push({
+      question: cur.question,
+      options: isTF ? ["Đúng", "Sai"] : cur.options,
+      correctIndex: cur.correctIndex,
+      explanation: cur.explanation || "",
+      questionType: isTF ? "tf" : "mcq",
+      stemGroup: cur.stemGroup || ""
+    });
+    cur = null;
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    // Nhận diện tiêu đề PHẦN ĐÚNG - SAI
+    if (/^PHẦN\s+\d+.*ĐÚNG\s*[-–]\s*SAI/i.test(line)) {
+      pushCur();
+      tfMode = true;
+      tfStem = "";
+      pendingText = "";
+      continue;
+    }
+    if (/^PHẦN\s+\d+/i.test(line)) {
+      pushCur();
+      tfMode = false;
+      tfStem = "";
+      pendingText = "";
+      continue;
+    }
+
+    const groupMatch = line.match(/^__GROUP_(\d+)_(\d+)__:\s*(.+)$/);
+    const qStart = line.match(/^(?:Câu\s+)?(\d+)[\.\)\:]\s*(.+)$/i);
+    const optMatch = line.match(/^([A-D])[\.\)\:\-]\s*(.+)$/i);
+    const ansMatch = line.match(/^(?:Đáp án|Dap an|Answer|Key)\s*[\:\-]?\s*([A-D])\b/i);
+    const expMatch = line.match(/^(?:Giải thích|Giai thich|Note|Explanation)\s*[\:\-]\s*(.+)$/i);
+
+    if (groupMatch) {
+      pushCur();
+      sharedGroup = { start: parseInt(groupMatch[1], 10), end: parseInt(groupMatch[2], 10), text: groupMatch[3].trim() };
+      continue;
+    }
+
+    if (ansMatch && cur) {
+      cur.correctIndex = ansMatch[1].toUpperCase().charCodeAt(0) - 65;
+      continue;
+    }
+    if (expMatch && cur) {
+      cur.explanation = expMatch[1].trim();
+      continue;
+    }
+
+    if (optMatch) {
+      const li = optMatch[1].toUpperCase().charCodeAt(0) - 65;
+      const val = optMatch[2].trim();
+
+      // Nếu đang trong chế độ Đúng/Sai và gặp A. Đúng sau khi đã hoàn thành 1 ý (đã có B. Sai)
+      if (li === 0 && /^đúng$/i.test(val) && (!cur || cur.options.length >= 2)) {
+        if (cur) pushCur();
+        const stmt = pendingText || (tfStem ? tfStem : "");
+        if (stmt) {
+          const fullQ = (tfStem && pendingText && pendingText !== tfStem)
+            ? (tfStem + "\n" + pendingText)
+            : stmt;
+          cur = { num: 0, question: fullQ, options: ["Đúng"], correctIndex: 0, explanation: "", stemGroup: "" };
+          pendingText = "";
+          continue;
+        }
+      }
+
+      if (cur) {
+        if (li === 0 && cur.options.length >= 2) { pushCur(); continue; }
+        cur.options.push(val);
+        continue;
+      }
+    }
+
+    if (qStart) {
+      pushCur();
+      const num = parseInt(qStart[1], 10);
+      const body = qStart[2].trim();
+      if (tfMode) {
+        tfStem = body;
+        pendingText = "";
+      } else {
+        cur = { num: num, question: body, options: [], correctIndex: 0, explanation: "", stemGroup: "" };
+      }
+      continue;
+    }
+
+    // Các dòng nội dung bình thường
+    if (tfMode) {
+      // Nếu vừa kết thúc câu Đúng/Sai (đủ A. Đúng và B. Sai), dòng mới chính là ý hỏi tiếp theo!
+      if (cur && cur.options.length >= 2) {
+        pushCur();
+        pendingText = line;
+      } else if (!cur) {
+        pendingText = pendingText ? (pendingText + " " + line) : line;
+      } else {
+        cur.question += " " + line;
+      }
+    } else if (cur) {
+      if (cur.options.length === 0) cur.question += " " + line;
+      else if (cur.options.length < 4 && !(/^đúng$/i.test(cur.options[0]) && cur.options.length === 2)) {
+        cur.options[cur.options.length - 1] += " " + line;
+      } else {
+        cur.explanation = cur.explanation ? (cur.explanation + " " + line) : line;
+      }
+    } else if (sharedGroup) {
+      sharedGroup.text += " " + line;
+    }
+  }
+
+  pushCur();
+  return questions;
+}
+
 
 
     function renderExamQuestions() {
