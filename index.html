@@ -2208,7 +2208,7 @@
     }
     function resetQuizState() { quizAnswers = {}; quizFlags = {}; quizSubmitted = false; quizSecondsElapsed = 0; editingQuestionIndex = null; quizCommentsByQ = {}; openCommentPanels = {}; document.getElementById("quizResultBanner").classList.add("hidden"); document.getElementById("submitQuizBtn").classList.remove("hidden"); document.getElementById("retakeQuizBtn").classList.add("hidden"); }
     function retakeActiveQuiz() { if (activeQuiz) startQuiz(activeQuiz._id, activeMode); }
-           let draftQuestionImages = {};
+         let draftQuestionImages = {};
 
     async function handleInlineQImageFile(ev, qi) {
       const file = ev.target.files && ev.target.files[0];
@@ -2226,21 +2226,34 @@
         if (delBtn) delBtn.classList.remove("hidden");
         toast("Đã chọn ảnh. Nhớ bấm 'Lưu câu này'!", "ok");
       } catch (err) {
-        toast(err.message, "err");
+        toast(err.message || "Không thể đọc file ảnh.", "err");
       }
     }
 
     function removeInlineQImage(qi) {
       draftQuestionImages[qi] = "";
       const prev = document.getElementById("ieQImgPreview_" + qi);
-      if (prev) { prev.src = ""; prev.classList.add("hidden"); }
+      if (prev) {
+        prev.src = "";
+        prev.classList.add("hidden");
+      }
       const delBtn = document.getElementById("ieQImgDel_" + qi);
       if (delBtn) delBtn.classList.add("hidden");
+      const fileInput = document.getElementById("ieQImgFile_" + qi);
+      if (fileInput) fileInput.value = "";
     }
 
     function toggleInlineEditQuestion(qi) {
-      if (!isQuizOwner(activeQuiz)) { toast("Chỉ người đăng đề hoặc quản trị viên mới sửa được.", "err"); return; }
-      editingQuestionIndex = editingQuestionIndex === qi ? null : qi;
+      if (!isQuizOwner(activeQuiz)) {
+        toast("Chỉ người đăng đề hoặc quản trị viên mới sửa được.", "err");
+        return;
+      }
+      if (editingQuestionIndex === qi) {
+        delete draftQuestionImages[qi];
+        editingQuestionIndex = null;
+      } else {
+        editingQuestionIndex = qi;
+      }
       renderExamQuestions();
     }
 
@@ -2248,6 +2261,7 @@
       if (!activeQuiz || !isQuizOwner(activeQuiz)) return;
       const q = activeQuiz.questions[qi];
       if (!q) return;
+
       const newText = (document.getElementById("ieQText_" + qi).value || "").trim();
       const newExp = (document.getElementById("ieQExp_" + qi).value || "").trim();
       const newCorrect = Number(document.getElementById("ieQCorrect_" + qi).value);
@@ -2255,12 +2269,16 @@
         const el = document.getElementById("ieQOpt_" + qi + "_" + oi);
         return el ? el.value.trim() : oldOpt;
       });
-      if (!newText) { toast("Nội dung câu hỏi không được để trống.", "err"); return; }
+      if (!newText) {
+        toast("Nội dung câu hỏi không được để trống.", "err");
+        return;
+      }
 
       const updatedQuestions = JSON.parse(JSON.stringify(activeQuiz.questions));
-           const newImage = draftQuestionImages.hasOwnProperty(qi)
+      const newImage = Object.prototype.hasOwnProperty.call(draftQuestionImages, qi)
         ? draftQuestionImages[qi]
         : (updatedQuestions[qi].image || "");
+
       updatedQuestions[qi] = Object.assign({}, updatedQuestions[qi], {
         question: newText,
         options: newOpts,
@@ -2269,9 +2287,11 @@
         image: newImage
       });
 
-
       const btn = document.getElementById("ieSaveBtn_" + qi);
-      if (btn) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Đang lưu...";
+      }
       try {
         await api("/api/quizzes/" + activeQuiz._id, {
           method: "PUT",
@@ -2283,15 +2303,17 @@
           }
         });
         activeQuiz.questions = updatedQuestions;
-                delete draftQuestionImages[qi];
-
+        delete draftQuestionImages[qi];
         editingQuestionIndex = null;
         renderExamQuestions();
         renderQuestionNav();
-        toast("Đã lưu câu hỏi & giải thích!", "ok");
+        toast("Đã lưu câu hỏi, ảnh & giải thích!", "ok");
       } catch (err) {
-        toast(err.message, "err");
-        if (btn) { btn.disabled = false; btn.textContent = "Lưu câu này"; }
+        toast(err.message || "Lỗi khi lưu câu hỏi.", "err");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Lưu câu này";
+        }
       }
     }
 
@@ -2306,26 +2328,34 @@
         const isEditing = canEditQuiz && editingQuestionIndex === qi;
 
         if (isEditing) {
+          const currentImg = Object.prototype.hasOwnProperty.call(draftQuestionImages, qi)
+            ? draftQuestionImages[qi]
+            : (q.image || "");
+
           const optsEditHtml = (q.options || []).map(function (opt, oi) {
             return '<div class="editor-opt-row">' +
               '<div class="editor-opt-badge">' + String.fromCharCode(65 + oi) + '</div>' +
               '<input type="text" id="ieQOpt_' + qi + '_' + oi + '" value="' + escapeHtml(opt) + '" />' +
             '</div>';
           }).join("");
+
           const correctSelectHtml = (q.options || []).map(function (_, oi) {
             return '<option value="' + oi + '" ' + (oi === (q.correctIndex || 0) ? "selected" : "") + '>Đáp án đúng: ' + String.fromCharCode(65 + oi) + '</option>';
           }).join("");
+
           return '<div class="q-card" id="qCard_' + qi + '">' +
             '<div class="q-head"><span class="q-num">Đang sửa Câu ' + (qi + 1) + '</span>' +
             '<button class="btn secondary sm" type="button" onclick="toggleInlineEditQuestion(' + qi + ')">Hủy</button></div>' +
+
             '<div class="field"><label class="lbl">Nội dung câu hỏi</label><textarea id="ieQText_' + qi + '">' + escapeHtml(q.question || "") + '</textarea></div>' +
-                        '<div class="field">' +
+
+            '<div class="field">' +
               '<label class="lbl">Hình ảnh câu hỏi (tùy chọn)</label>' +
-              '<div class="row" style="margin-bottom:8px;">' +
-                '<input type="file" accept="image/*" style="max-width:260px;" onchange="handleInlineQImageFile(event, ' + qi + ')" />' +
-                '<button id="ieQImgDel_' + qi + '" class="btn danger sm ' + (q.image ? "" : "hidden") + '" type="button" onclick="removeInlineQImage(' + qi + ')">Xóa ảnh</button>' +
+              '<div class="row" style="margin-bottom:8px; gap:8px; align-items:center; flex-wrap:wrap;">' +
+                '<input id="ieQImgFile_' + qi + '" type="file" accept="image/*" style="max-width:260px;" onchange="handleInlineQImageFile(event, ' + qi + ')" />' +
+                '<button id="ieQImgDel_' + qi + '" class="btn danger sm ' + (currentImg ? "" : "hidden") + '" type="button" onclick="removeInlineQImage(' + qi + ')">Xóa ảnh</button>' +
               '</div>' +
-              '<img id="ieQImgPreview_' + qi + '" src="' + (q.image ? q.image : "") + '" class="' + (q.image ? "" : "hidden") + '" style="max-width:100%; max-height:280px; border-radius:12px; border:1px solid var(--border); display:block;" />' +
+              '<img id="ieQImgPreview_' + qi + '" src="' + (currentImg ? currentImg : "") + '" class="' + (currentImg ? "" : "hidden") + '" style="max-width:100%; max-height:280px; border-radius:12px; border:1px solid var(--border); display:block;" />' +
             '</div>' +
 
             '<div class="field"><label class="lbl">Các phương án</label>' + optsEditHtml + '</div>' +
@@ -2342,19 +2372,37 @@
 
         const optsHtml = (q.options || []).map(function (opt, oi) {
           let cls = "opt-item";
-          if (showAnswer) { if (oi === q.correctIndex) cls += " correct"; else if (chosen === oi) cls += " wrong"; } else if (chosen === oi) cls += " selected";
+          if (showAnswer) {
+            if (oi === q.correctIndex) cls += " correct";
+            else if (chosen === oi) cls += " wrong";
+          } else if (chosen === oi) {
+            cls += " selected";
+          }
           return '<div class="' + cls + '" onclick="selectAnswer(' + qi + ', ' + oi + ')"><div class="opt-key">' + String.fromCharCode(65 + oi) + '</div><div>' + escapeHtml(opt) + '</div></div>';
         }).join("");
-        const expHtml = showAnswer ? '<div class="explain-box">' + (q.explanation ? '<b>Giải thích:</b> ' + escapeHtml(q.explanation).replace(/\n/g, "<br/>") : '<span class="muted">Chưa có giải thích.</span>') + '</div>' : "";
-        const editBtnHtml = canEditQuiz ? '<button class="comment-toggle-btn" type="button" onclick="toggleInlineEditQuestion(' + qi + ')">&#9998; Sửa câu &amp; giải thích</button>' : "";
-        const commentsHtml = commentOpen ? '<div class="comments-panel">' + (qComments.map(function (c) {
-          const canDelC = currentUser && (String(currentUser.id) === String(c.userId) || canEditQuiz);
-          return '<div class="comment-item"><div class="comment-item-head"><div><span class="comment-author">' + escapeHtml(c.displayName || "Thành viên") + '</span></div>' + (canDelC ? '<button class="comment-del" type="button" onclick="deleteQuestionComment(\'' + c._id + '\', ' + qi + ')">Xóa</button>' : '') + '</div><div>' + escapeHtml(c.content) + '</div></div>';
-        }).join("")) + '<div class="comment-form"><textarea id="commentInput_' + qi + '" placeholder="Góp ý đáp án..."></textarea><button class="btn blue sm" type="button" onclick="submitQuestionComment(' + qi + ')">Gửi</button></div></div>' : "";
+
+        const expHtml = showAnswer
+          ? '<div class="explain-box">' + (q.explanation ? '<b>Giải thích:</b> ' + escapeHtml(q.explanation).replace(/\n/g, "<br/>") : '<span class="muted">Chưa có giải thích.</span>') + '</div>'
+          : "";
+
+        const editBtnHtml = canEditQuiz
+          ? '<button class="comment-toggle-btn" type="button" onclick="toggleInlineEditQuestion(' + qi + ')">&#9998; Sửa câu &amp; giải thích</button>'
+          : "";
+
+        const commentsHtml = commentOpen
+          ? '<div class="comments-panel">' +
+              qComments.map(function (c) {
+                const canDelC = currentUser && (String(currentUser.id) === String(c.userId) || canEditQuiz);
+                return '<div class="comment-item"><div class="comment-item-head"><div><span class="comment-author">' + escapeHtml(c.displayName || "Thành viên") + '</span></div>' + (canDelC ? '<button class="comment-del" type="button" onclick="deleteQuestionComment(\'' + c._id + '\', ' + qi + ')">Xóa</button>' : '') + '</div><div>' + escapeHtml(c.content) + '</div></div>';
+              }).join("") +
+              '<div class="comment-form"><textarea id="commentInput_' + qi + '" placeholder="Góp ý đáp án..."></textarea><button class="btn blue sm" type="button" onclick="submitQuestionComment(' + qi + ')">Gửi</button></div>' +
+            '</div>'
+          : "";
 
         return '<div class="q-card" id="qCard_' + qi + '">' +
-          '<div class="q-head"><div><span class="q-num">Câu ' + (qi + 1) + '</span><div class="q-text">' + escapeHtml(q.question).replace(/\n/g, "<br/>") + '</div>' +
-          (q.image ? '<img src="' + q.image + '" style="max-width:100%; max-height:360px; border-radius:14px; border:1px solid var(--border); margin-top:12px; display:block; cursor:zoom-in;" onclick="window.open(this.src, \'_blank\')" />' : '') +
+          '<div class="q-head"><div><span class="q-num">Câu ' + (qi + 1) + '</span>' +
+            '<div class="q-text">' + escapeHtml(q.question).replace(/\n/g, "<br/>") + '</div>' +
+            (q.image ? '<img src="' + q.image + '" style="max-width:100%; max-height:360px; border-radius:14px; border:1px solid var(--border); margin-top:12px; display:block; cursor:zoom-in;" onclick="window.open(this.src, \'_blank\')" />' : '') +
           '</div>' +
           '<button class="flag-btn ' + (flagged ? "active" : "") + '" type="button" onclick="toggleFlag(' + qi + ')">' + (flagged ? "Đã đánh dấu" : "Đánh dấu") + '</button></div>' +
           optsHtml + expHtml +
@@ -2364,6 +2412,7 @@
           '</div>' + commentsHtml + '</div>';
       }).join("");
     }
+
 
     function renderQuestionNav() {
       const total = activeQuiz.questions.length; const done = Object.keys(quizAnswers).length;
