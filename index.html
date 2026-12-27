@@ -2208,7 +2208,37 @@
     }
     function resetQuizState() { quizAnswers = {}; quizFlags = {}; quizSubmitted = false; quizSecondsElapsed = 0; editingQuestionIndex = null; quizCommentsByQ = {}; openCommentPanels = {}; document.getElementById("quizResultBanner").classList.add("hidden"); document.getElementById("submitQuizBtn").classList.remove("hidden"); document.getElementById("retakeQuizBtn").classList.add("hidden"); }
     function retakeActiveQuiz() { if (activeQuiz) startQuiz(activeQuiz._id, activeMode); }
-       function toggleInlineEditQuestion(qi) {
+           let draftQuestionImages = {};
+
+    async function handleInlineQImageFile(ev, qi) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        toast("Đang nén ảnh...", "info");
+        const dataUrl = await compressImageToDataUrl(file, 1000, 0.78);
+        draftQuestionImages[qi] = dataUrl;
+        const prev = document.getElementById("ieQImgPreview_" + qi);
+        if (prev) {
+          prev.src = dataUrl;
+          prev.classList.remove("hidden");
+        }
+        const delBtn = document.getElementById("ieQImgDel_" + qi);
+        if (delBtn) delBtn.classList.remove("hidden");
+        toast("Đã chọn ảnh. Nhớ bấm 'Lưu câu này'!", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function removeInlineQImage(qi) {
+      draftQuestionImages[qi] = "";
+      const prev = document.getElementById("ieQImgPreview_" + qi);
+      if (prev) { prev.src = ""; prev.classList.add("hidden"); }
+      const delBtn = document.getElementById("ieQImgDel_" + qi);
+      if (delBtn) delBtn.classList.add("hidden");
+    }
+
+    function toggleInlineEditQuestion(qi) {
       if (!isQuizOwner(activeQuiz)) { toast("Chỉ người đăng đề hoặc quản trị viên mới sửa được.", "err"); return; }
       editingQuestionIndex = editingQuestionIndex === qi ? null : qi;
       renderExamQuestions();
@@ -2228,12 +2258,17 @@
       if (!newText) { toast("Nội dung câu hỏi không được để trống.", "err"); return; }
 
       const updatedQuestions = JSON.parse(JSON.stringify(activeQuiz.questions));
+           const newImage = draftQuestionImages.hasOwnProperty(qi)
+        ? draftQuestionImages[qi]
+        : (updatedQuestions[qi].image || "");
       updatedQuestions[qi] = Object.assign({}, updatedQuestions[qi], {
         question: newText,
         options: newOpts,
         correctIndex: newCorrect,
-        explanation: newExp
+        explanation: newExp,
+        image: newImage
       });
+
 
       const btn = document.getElementById("ieSaveBtn_" + qi);
       if (btn) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
@@ -2248,6 +2283,8 @@
           }
         });
         activeQuiz.questions = updatedQuestions;
+                delete draftQuestionImages[qi];
+
         editingQuestionIndex = null;
         renderExamQuestions();
         renderQuestionNav();
@@ -2282,6 +2319,15 @@
             '<div class="q-head"><span class="q-num">Đang sửa Câu ' + (qi + 1) + '</span>' +
             '<button class="btn secondary sm" type="button" onclick="toggleInlineEditQuestion(' + qi + ')">Hủy</button></div>' +
             '<div class="field"><label class="lbl">Nội dung câu hỏi</label><textarea id="ieQText_' + qi + '">' + escapeHtml(q.question || "") + '</textarea></div>' +
+                        '<div class="field">' +
+              '<label class="lbl">Hình ảnh câu hỏi (tùy chọn)</label>' +
+              '<div class="row" style="margin-bottom:8px;">' +
+                '<input type="file" accept="image/*" style="max-width:260px;" onchange="handleInlineQImageFile(event, ' + qi + ')" />' +
+                '<button id="ieQImgDel_' + qi + '" class="btn danger sm ' + (q.image ? "" : "hidden") + '" type="button" onclick="removeInlineQImage(' + qi + ')">Xóa ảnh</button>' +
+              '</div>' +
+              '<img id="ieQImgPreview_' + qi + '" src="' + (q.image ? q.image : "") + '" class="' + (q.image ? "" : "hidden") + '" style="max-width:100%; max-height:280px; border-radius:12px; border:1px solid var(--border); display:block;" />' +
+            '</div>' +
+
             '<div class="field"><label class="lbl">Các phương án</label>' + optsEditHtml + '</div>' +
             '<div class="form-grid">' +
               '<div class="field"><label class="lbl">Đáp án đúng</label><select id="ieQCorrect_' + qi + '">' + correctSelectHtml + '</select></div>' +
@@ -2307,7 +2353,9 @@
         }).join("")) + '<div class="comment-form"><textarea id="commentInput_' + qi + '" placeholder="Góp ý đáp án..."></textarea><button class="btn blue sm" type="button" onclick="submitQuestionComment(' + qi + ')">Gửi</button></div></div>' : "";
 
         return '<div class="q-card" id="qCard_' + qi + '">' +
-          '<div class="q-head"><div><span class="q-num">Câu ' + (qi + 1) + '</span><div class="q-text">' + escapeHtml(q.question).replace(/\n/g, "<br/>") + '</div></div>' +
+          '<div class="q-head"><div><span class="q-num">Câu ' + (qi + 1) + '</span><div class="q-text">' + escapeHtml(q.question).replace(/\n/g, "<br/>") + '</div>' +
+          (q.image ? '<img src="' + q.image + '" style="max-width:100%; max-height:360px; border-radius:14px; border:1px solid var(--border); margin-top:12px; display:block; cursor:zoom-in;" onclick="window.open(this.src, \'_blank\')" />' : '') +
+          '</div>' +
           '<button class="flag-btn ' + (flagged ? "active" : "") + '" type="button" onclick="toggleFlag(' + qi + ')">' + (flagged ? "Đã đánh dấu" : "Đánh dấu") + '</button></div>' +
           optsHtml + expHtml +
           '<div class="q-foot-bar">' +
