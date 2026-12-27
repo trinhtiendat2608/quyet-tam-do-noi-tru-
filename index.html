@@ -2146,6 +2146,26 @@
       } catch (err) { toast(err.message, "err"); }
     }
     function closeQuizEditor() { editorQuiz = null; document.getElementById("quizEditorModal").classList.add("hidden"); }
+        async function handleEditorQImageFile(ev, qi) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file || !editorQuiz || !editorQuiz.questions[qi]) return;
+      try {
+        toast("Đang nén ảnh...", "info");
+        const dataUrl = await compressImageToDataUrl(file, 1000, 0.78);
+        editorQuiz.questions[qi].image = dataUrl;
+        renderEditorQuestions();
+        toast("Đã thêm ảnh! Nhớ bấm 'Lưu thay đổi' ở góc dưới phải.", "ok");
+      } catch (err) {
+        toast(err.message || "Không thể đọc file ảnh.", "err");
+      }
+    }
+
+    function removeEditorQImage(qi) {
+      if (!editorQuiz || !editorQuiz.questions[qi]) return;
+      editorQuiz.questions[qi].image = "";
+      renderEditorQuestions();
+    }
+
     function renderEditorQuestions() {
       if (!editorQuiz) return;
       const qs = editorQuiz.questions || [];
@@ -2154,6 +2174,15 @@
         const opts = q.options || [];
         return '<div class="editor-q-card"><div class="editor-q-head"><span class="q-num" style="margin:0;">Câu ' + (qi + 1) + '</span><button class="btn danger sm" type="button" onclick="removeEditorQuestion(' + qi + ')">Xóa câu này</button></div>' +
           '<div class="field"><textarea oninput="editorQuiz.questions[' + qi + '].question = this.value">' + escapeHtml(q.question || "") + '</textarea></div>' +
+                 '<div class="field" style="margin-top:8px;">' +
+          '<label class="lbl">Hình ảnh câu hỏi (tùy chọn)</label>' +
+          '<div class="row" style="margin-bottom:8px; gap:8px; align-items:center; flex-wrap:wrap;">' +
+            '<input type="file" accept="image/*" style="max-width:260px;" onchange="handleEditorQImageFile(event, ' + qi + ')" />' +
+            (q.image ? '<button class="btn danger sm" type="button" onclick="removeEditorQImage(' + qi + ')">Xóa ảnh</button>' : '') +
+          '</div>' +
+          (q.image ? '<img src="' + q.image + '" style="max-width:100%; max-height:260px; border-radius:12px; border:1px solid var(--border); display:block;" />' : '') +
+        '</div>' +
+
           opts.map(function (opt, oi) { return '<div class="editor-opt-row"><div class="editor-opt-badge">' + String.fromCharCode(65 + oi) + '</div><input type="text" value="' + escapeHtml(opt) + '" oninput="editorQuiz.questions[' + qi + '].options[' + oi + '] = this.value" /></div>'; }).join("") +
           '<div class="form-grid" style="margin-top:8px;"><div class="field" style="margin-bottom:0;"><select onchange="editorQuiz.questions[' + qi + '].correctIndex = Number(this.value)">' + opts.map(function (_, oi) { return '<option value="' + oi + '" ' + (oi === (q.correctIndex || 0) ? "selected" : "") + '>Đáp án ' + String.fromCharCode(65 + oi) + '</option>'; }).join("") + '</select></div>' +
           '<div class="field" style="margin-bottom:0;"><textarea style="min-height:42px;" placeholder="Giải thích..." oninput="editorQuiz.questions[' + qi + '].explanation = this.value">' + escapeHtml(q.explanation || "") + '</textarea></div></div></div>';
