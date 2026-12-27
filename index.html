@@ -75,6 +75,30 @@
       top: 0;
       z-index: 40;
     }
+    .topbar.has-cover {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-bottom-color: rgba(255, 255, 255, 0.25);
+    }
+    .topbar.has-cover .brand-text h1 {
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+    .topbar.has-cover .brand-status {
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    .topbar.has-cover .nav-links {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .topbar.has-cover .btn.outline-white {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.7);
+      background: rgba(0, 0, 0, 0.22);
+    }
     .topbar-inner {
       max-width: 1180px;
       margin: 0 auto;
@@ -852,6 +876,7 @@
       </div>
 
       <div class="auth-area" id="authBar"></div>
+      <input id="coverFileInput" type="file" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" />
     </div>
   </header>
 
@@ -1334,6 +1359,93 @@
       );
     }
 
+    function isSiteAdmin() {
+      if (!currentUser) return false;
+      return (
+        currentUser.role === "admin" ||
+        String(currentUser.username || "").toLowerCase() === "trinhtiendat"
+      );
+    }
+
+    function applySiteCover(url) {
+      const topbar = document.querySelector(".topbar");
+      if (!topbar) return;
+      if (url) {
+        topbar.style.backgroundImage =
+          'linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28)), url("' + url + '")';
+        topbar.classList.add("has-cover");
+      } else {
+        topbar.style.backgroundImage = "";
+        topbar.classList.remove("has-cover");
+      }
+    }
+
+    async function loadSiteCover() {
+      try {
+        const data = await api("/api/settings/cover");
+        applySiteCover(data.coverUrl || "");
+      } catch (e) {}
+    }
+
+    function triggerCoverUpload() {
+      userMenuOpen = false;
+      renderAuthBar();
+      const input = document.getElementById("coverFileInput");
+      if (input) {
+        input.value = "";
+        input.click();
+      }
+    }
+
+    function compressImageToDataUrl(file, maxWidth, quality) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onerror = function () { reject(new Error("Không đọc được file ảnh.")); };
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onerror = function () { reject(new Error("File không phải ảnh hợp lệ.")); };
+          img.onload = function () {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleCoverUpload(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (!isSiteAdmin()) { toast("Chỉ quản trị viên mới có quyền đổi ảnh bìa.", "err"); return; }
+      try {
+        toast("Đang xử lý và lưu ảnh bìa...", "info");
+        const dataUrl = await compressImageToDataUrl(file, 1600, 0.82);
+        await api("/api/settings/cover", { method: "PUT", body: { coverUrl: dataUrl } });
+        applySiteCover(dataUrl);
+        toast("Đã cập nhật ảnh bìa thành công!", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function removeSiteCover() {
+      if (!isSiteAdmin()) return;
+      if (!confirm("Gỡ ảnh bìa và quay về nền mặc định?")) return;
+      try {
+        await api("/api/settings/cover", { method: "PUT", body: { coverUrl: "" } });
+        applySiteCover("");
+        toast("Đã gỡ ảnh bìa.", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
     function toast(msg, type) {
       const area = document.getElementById("toastArea");
       if (!area) return;
@@ -1466,6 +1578,15 @@
       if (currentUser) {
         const init = (currentUser.displayName || "U").trim().charAt(0).toUpperCase();
         const badgeHtml = unreadNotifCount > 0 ? '<span class="notif-badge">' + unreadNotifCount + '</span>' : "";
+        const adminCoverMenu = isSiteAdmin()
+          ? '<div class="user-dropdown-divider"></div>' +
+            '<button type="button" class="user-dropdown-item" onclick="triggerCoverUpload()">' +
+              '<span>&#128444; Đổi ảnh bìa web</span>' +
+            '</button>' +
+            '<button type="button" class="user-dropdown-item danger" onclick="removeSiteCover()">' +
+              '<span>&#128465; Gỡ ảnh bìa</span>' +
+            '</button>'
+          : "";
         bar.innerHTML =
           '<div class="user-menu-wrap">' +
             '<button type="button" class="user-chip" onclick="toggleUserMenu(event)">' +
@@ -1485,6 +1606,7 @@
               '<button type="button" class="user-dropdown-item" onclick="switchTab(\'profile\')">' +
                 '<span>&#128100; Trang cá nhân</span>' +
               '</button>' +
+              adminCoverMenu +
               '<div class="user-dropdown-divider"></div>' +
               '<button type="button" class="user-dropdown-item danger" onclick="logout()">' +
                 '<span>&#128682; Đăng xuất</span>' +
@@ -2768,6 +2890,7 @@
     renderAuthBar();
     (async function init() {
       checkHealth();
+      loadSiteCover();
       await loadMe();
       await Promise.all([loadQuizzes(), refreshStats()]);
     })();
