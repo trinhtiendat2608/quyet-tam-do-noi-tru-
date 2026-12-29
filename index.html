@@ -2019,13 +2019,28 @@
 
     async function extractQuestionsFromBlob(blob, filename) {
       const lower = (filename || "").toLowerCase();
-      if (lower.endsWith(".pdf")) return { questions: parseQuestionsSmart(await extractPdfText(blob)), title: filename, subject: "" };
+if (lower.endsWith(".pdf")) return { questions: await parseQuestionsWithAI(await extractPdfText(blob)), title: filename, subject: "" };
       if (lower.endsWith(".json")) { const p = JSON.parse(await blob.text()); return { questions: Array.isArray(p) ? p : (p.questions || []), title: p.title || filename, subject: p.subject || "" }; }
-      if (lower.endsWith(".docx")) { const r = await window.mammoth.extractRawText({ arrayBuffer: await blob.arrayBuffer() });return { questions: parseQuestionsSmart(r.value || ""), title: filename, subject: "" }; }
+      if (lower.endsWith(".docx")) { const r = await window.mammoth.extractRawText({ arrayBuffer: await blob.arrayBuffer() });return { questions: await parseQuestionsWithAI(r.value || ""), title: filename, subject: "" }; }
 
 
-      return { questions: parseQuestionsSmart(await blob.text()), title: filename, subject: "" };
+      return { questions: await parseQuestionsWithAI(await blob.text()), title: filename, subject: "" };
     }
+async function parseQuestionsWithAI(rawText) {
+  try {
+    setParseStatus("AI đang đọc và tách đề...", true);
+    const res = await api("/api/ai/parse-quiz", {
+      method: "POST",
+      body: { rawText: rawText }
+    });
+    if (res && Array.isArray(res.questions) && res.questions.length > 0) {
+      return res.questions;
+    }
+  } catch (err) {
+    console.warn("AI parse fallback:", err);
+  }
+  return parseQuestionsSmart(rawText);
+}
 
     async function handleLocalQuizFile(ev) {
       const file = ev.target.files[0]; if (!file) return;
