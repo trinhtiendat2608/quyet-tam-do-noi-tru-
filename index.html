@@ -2330,9 +2330,9 @@ function parseQuestionsWithCasesLocal(rawText) {
           '<div class="item-meta"><b>' + (q.questions || []).length + '</b> câu hỏi • <b>' + (q.durationMinutes || 30) + '</b> phút</div>' +
           '<div class="item-meta" style="margin-top:4px;">Người đăng: ' + escapeHtml(q.creatorName || "Thành viên") + '</div></div>' +
           '<div class="row auth-only"><button class="btn sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'exam\')">Thi thật</button><button class="btn secondary sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'practice\')">Luyện tập</button></div>' +
-          '<button             '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button>' +
+                   '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button>' +
             getAccessBtnHtml() + '</div>';
-class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button></div>';
+
       }).join("");
     }
 
