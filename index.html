@@ -2027,19 +2027,21 @@ if (lower.endsWith(".pdf")) return { questions: await parseQuestionsWithAI(await
       return { questions: await parseQuestionsWithAI(await blob.text()), title: filename, subject: "" };
     }
 async function parseQuestionsWithAI(rawText) {
-  // 1. Tự tách Case bằng code local trước (0 giây, không phụ thuộc API)
-  const localCaseQuestions = parseQuestionsWithCasesLocal(rawText);
-  if (localCaseQuestions.length > 0 && localCaseQuestions.some(q => q.stemGroup)) {
-    setParseStatus(`Đã tách ${localCaseQuestions.length} câu (có gom Case)!`, true);
-    return localCaseQuestions;
+  const cleanedText = String(rawText || "").replace(/\u00A0/g, " ");
+  console.log("TEXT TỪ PDF (500 ký tự đầu):", cleanedText.slice(0, 500));
+
+  const localCaseQuestions = parseQuestionsWithCasesLocal(cleanedText);
+  const validLocal = localCaseQuestions.filter(q => Array.isArray(q.options) && q.options.length >= 2);
+  if (validLocal.length > 0 && validLocal.some(q => q.stemGroup)) {
+    setParseStatus(`Đã tách ${validLocal.length} câu (có gom Case)!`, true);
+    return validLocal;
   }
 
-  // 2. Nếu file không có chữ "Case" thì mới gọi AI
   try {
     setParseStatus("AI đang đọc và tách đề...", true);
     const res = await api("/api/ai/parse-quiz", {
       method: "POST",
-      body: { rawText: rawText }
+      body: { rawText: cleanedText }
     });
     if (res && Array.isArray(res.questions) && res.questions.length > 0) {
       return res.questions;
@@ -2047,11 +2049,18 @@ async function parseQuestionsWithAI(rawText) {
   } catch (err) {
     console.warn("AI parse fallback:", err);
   }
-  return localCaseQuestions.length > 0 ? localCaseQuestions : parseQuestionsSmart(rawText);
+
+  return parseQuestionsSmart(cleanedText);
 }
 
 function parseQuestionsWithCasesLocal(rawText) {
-  const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const normalized = String(rawText || "")
+    .replace(/\u00A0/g, " ")
+    .replace(/([.?!:])\s*(?=(?:Case|Ca lâm sàng|Tình huống)\s*\d*\s*[:.\-–])/gi, "$1\n")
+    .replace(/\s+(?=Câu\s*\d+\s*[:.\-–])/gi, "\n")
+    .replace(/\s+(?=[A-D]\s*[:.\)]\s+)/g, "\n");
+
+  const lines = normalized.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const questions = [];
   let currentStem = "";
   let currentQ = null;
@@ -2088,11 +2097,14 @@ function parseQuestionsWithCasesLocal(rawText) {
       currentStem += "\n" + line;
     } else if (currentQ && currentQ.options.length === 0) {
       currentQ.question += " " + line;
+    } else if (currentQ && currentQ.options.length > 0) {
+      currentQ.options[currentQ.options.length - 1] += " " + line;
     }
   }
   if (currentQ) questions.push(currentQ);
   return questions;
 }
+
 
 
     async function handleLocalQuizFile(ev) {
