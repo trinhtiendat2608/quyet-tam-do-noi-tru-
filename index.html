@@ -2027,6 +2027,14 @@ if (lower.endsWith(".pdf")) return { questions: await parseQuestionsWithAI(await
       return { questions: await parseQuestionsWithAI(await blob.text()), title: filename, subject: "" };
     }
 async function parseQuestionsWithAI(rawText) {
+  // 1. Tự tách Case bằng code local trước (0 giây, không phụ thuộc API)
+  const localCaseQuestions = parseQuestionsWithCasesLocal(rawText);
+  if (localCaseQuestions.length > 0 && localCaseQuestions.some(q => q.stemGroup)) {
+    setParseStatus(`Đã tách ${localCaseQuestions.length} câu (có gom Case)!`, true);
+    return localCaseQuestions;
+  }
+
+  // 2. Nếu file không có chữ "Case" thì mới gọi AI
   try {
     setParseStatus("AI đang đọc và tách đề...", true);
     const res = await api("/api/ai/parse-quiz", {
@@ -2039,8 +2047,53 @@ async function parseQuestionsWithAI(rawText) {
   } catch (err) {
     console.warn("AI parse fallback:", err);
   }
-  return parseQuestionsSmart(rawText);
+  return localCaseQuestions.length > 0 ? localCaseQuestions : parseQuestionsSmart(rawText);
 }
+
+function parseQuestionsWithCasesLocal(rawText) {
+  const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const questions = [];
+  let currentStem = "";
+  let currentQ = null;
+
+  const caseRegex = /^(Case|Ca lâm sàng|Tình huống)\s*\d*\s*[:.\-–]/i;
+  const qRegex = /^(?:Câu\s*)?(\d+)\s*[:.\-–]\s*(.+)/i;
+  const optRegex = /^([A-D])\s*[:.\)]\s*(.+)/i;
+
+  for (const line of lines) {
+    if (caseRegex.test(line)) {
+      if (currentQ) { questions.push(currentQ); currentQ = null; }
+      currentStem = line;
+      continue;
+    }
+    const qMatch = line.match(qRegex);
+    if (qMatch && !optRegex.test(line)) {
+      if (currentQ) questions.push(currentQ);
+      currentQ = {
+        stemGroup: currentStem,
+        questionType: "mcq",
+        question: qMatch[2].trim(),
+        options: [],
+        correctIndex: 0,
+        explanation: ""
+      };
+      continue;
+    }
+    const optMatch = line.match(optRegex);
+    if (optMatch && currentQ) {
+      currentQ.options.push(optMatch[2].trim());
+      continue;
+    }
+    if (!currentQ && currentStem) {
+      currentStem += "\n" + line;
+    } else if (currentQ && currentQ.options.length === 0) {
+      currentQ.question += " " + line;
+    }
+  }
+  if (currentQ) questions.push(currentQ);
+  return questions;
+}
+
 
     async function handleLocalQuizFile(ev) {
       const file = ev.target.files[0]; if (!file) return;
