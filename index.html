@@ -2330,7 +2330,9 @@ function parseQuestionsWithCasesLocal(rawText) {
           '<div class="item-meta"><b>' + (q.questions || []).length + '</b> câu hỏi • <b>' + (q.durationMinutes || 30) + '</b> phút</div>' +
           '<div class="item-meta" style="margin-top:4px;">Người đăng: ' + escapeHtml(q.creatorName || "Thành viên") + '</div></div>' +
           '<div class="row auth-only"><button class="btn sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'exam\')">Thi thật</button><button class="btn secondary sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'practice\')">Luyện tập</button></div>' +
-          '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button></div>';
+          '<button             '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button>' +
+            getAccessBtnHtml() + '</div>';
+class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button></div>';
       }).join("");
     }
 
@@ -2935,7 +2937,8 @@ function parseQuestionsWithCasesLocal(rawText) {
           '<div class="item-title">' + escapeHtml(d.title) + '</div>' +
           '<div class="item-meta">' + escapeHtml(d.description || d.filename) + '</div>' +
           '<div class="item-meta" style="margin-top:6px;">' + sizeStr + ' • Đăng bởi <b>' + escapeHtml(d.uploaderName || "Thành viên") + '</b></div></div>' +
-          '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button>' +
+         '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button>' +
+         getAccessBtnHtml() +
           '<div class="row auth-only"><button class="btn teal sm" type="button" style="flex:1;" onclick="openDocViewer(\'' + d._id + '\')">Xem ngay</button>' +
           (canDel ? '<button class="btn secondary sm" type="button" onclick="openMoveFolderModal(\'docs\', \'' + d._id + '\', \'' + safeTitle + '\')">&#128193;</button>' : '') +
           '<a class="btn secondary sm" href="' + API_URL + '/api/documents/' + d._id + '/download" target="_blank">Tải</a>' +
