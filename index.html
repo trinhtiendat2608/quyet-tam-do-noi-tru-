@@ -1880,7 +1880,7 @@ async function decideAccessRequest(targetId, action) {
   try {
     const res = await api("/api/admin/access-requests/" + targetId, {
       method: "POST",
-      body: JSON.stringify({ action: action })
+      body: { action: action }
     });
     toast(res.message || "Đã cập nhật.", "ok");
     openAdminAccessModal();
