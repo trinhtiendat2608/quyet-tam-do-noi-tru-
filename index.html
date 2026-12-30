@@ -611,6 +611,21 @@
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.86rem; }
     .empty { background: rgba(255, 255, 255, 0.8); border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 42px 24px; text-align: center; color: var(--muted); grid-column: 1 / -1; }
+ /* Khách chưa đăng nhập: ẩn nút tác vụ thật, hiện nút nhắc đăng nhập */
+body.guest-mode .auth-only { display: none !important; }
+body:not(.guest-mode) .guest-only { display: none !important; }
+
+.guest-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff5f5;
+  color: #b42318;
+  border: 1px dashed #fda29b;
+  font-weight: 600;
+  cursor: pointer;
+}
+
   </style>
 </head>
 <body>
@@ -1735,6 +1750,7 @@
     }
 
     function renderAuthBar() {
+        document.body.classList.toggle("guest-mode", !currentUser);
       const bar = document.getElementById("authBar");
       if (!bar) return;
       if (currentUser) {
@@ -2213,7 +2229,8 @@ function parseQuestionsWithCasesLocal(rawText) {
           '<div class="item-title">' + escapeHtml(q.title) + '</div>' +
           '<div class="item-meta"><b>' + (q.questions || []).length + '</b> câu hỏi • <b>' + (q.durationMinutes || 30) + '</b> phút</div>' +
           '<div class="item-meta" style="margin-top:4px;">Người đăng: ' + escapeHtml(q.creatorName || "Thành viên") + '</div></div>' +
-          '<div class="row"><button class="btn sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'exam\')">Thi thật</button><button class="btn secondary sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'practice\')">Luyện tập</button></div></div>';
+          '<div class="row auth-only"><button class="btn sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'exam\')">Thi thật</button><button class="btn secondary sm" type="button" style="flex:1;" onclick="startQuiz(\'' + q._id + '\', \'practice\')">Luyện tập</button></div>' +
+          '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button></div>';
       }).join("");
     }
 
@@ -2818,7 +2835,8 @@ function parseQuestionsWithCasesLocal(rawText) {
           '<div class="item-title">' + escapeHtml(d.title) + '</div>' +
           '<div class="item-meta">' + escapeHtml(d.description || d.filename) + '</div>' +
           '<div class="item-meta" style="margin-top:6px;">' + sizeStr + ' • Đăng bởi <b>' + escapeHtml(d.uploaderName || "Thành viên") + '</b></div></div>' +
-          '<div class="row"><button class="btn teal sm" type="button" style="flex:1;" onclick="openDocViewer(\'' + d._id + '\')">Xem ngay</button>' +
+          '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button>' +
+          '<div class="row auth-only"><button class="btn teal sm" type="button" style="flex:1;" onclick="openDocViewer(\'' + d._id + '\')">Xem ngay</button>' +
           (canDel ? '<button class="btn secondary sm" type="button" onclick="openMoveFolderModal(\'docs\', \'' + d._id + '\', \'' + safeTitle + '\')">&#128193;</button>' : '') +
           '<a class="btn secondary sm" href="' + API_URL + '/api/documents/' + d._id + '/download" target="_blank">Tải</a>' +
           (canConvert ? '<button class="btn blue sm" type="button" onclick="createQuizFromDocShortcut(\'' + d._id + '\')">Tạo đề</button>' : '') +
