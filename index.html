@@ -2055,8 +2055,9 @@ async function parseQuestionsWithAI(rawText) {
 
 function parseQuestionsWithCasesLocal(rawText) {
   const normalized = String(rawText || "")
+    .replace(/^\uFEFF/, "")
     .replace(/\u00A0/g, " ")
-    .replace(/([.?!:])\s*(?=(?:Case|Ca lâm sàng|Tình huống)\s*\d*\s*[:.\-–])/gi, "$1\n")
+    .replace(/([.?!:])\s*(?=(?:(?:Case|Ca)(?:\s+lâm\s+sàng)?(?:\s+số)?|Tình\s+huống)\s*\d*)/gi, "$1\n")
     .replace(/\s+(?=Câu\s*\d+\s*[:.\-–])/gi, "\n")
     .replace(/\s+(?=[A-D]\s*[:.\)]\s+)/g, "\n");
 
@@ -2065,7 +2066,8 @@ function parseQuestionsWithCasesLocal(rawText) {
   let currentStem = "";
   let currentQ = null;
 
-  const caseRegex = /^(Case|Ca lâm sàng|Tình huống)\s*\d*\s*[:.\-–]/i;
+  const caseRegex = /^(?:(?:Case|Ca)(?:\s+lâm\s+sàng)?(?:\s+số)?|Tình\s+huống)\s*\d*\s*(?:[:.\-–]|$)/i;
+
   const qRegex = /^(?:Câu\s*)?(\d+)\s*[:.\-–]\s*(.+)/i;
   const optRegex = /^([A-D])\s*[:.\)]\s*(.+)/i;
 
