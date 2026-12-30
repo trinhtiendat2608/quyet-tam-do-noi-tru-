@@ -1093,6 +1093,15 @@
     let token = localStorage.getItem("qtdnt_token") || "";
     let currentUser = null;
     let authMode = "login";
+    function requireLoginClient(actionText = "thực hiện thao tác này") {
+  if (!token || !currentUser) {
+    toast("Bạn cần đăng nhập hoặc tạo tài khoản để " + actionText + ".", "err");
+    if (typeof openAuthModal === "function") openAuthModal("login");
+    return false;
+  }
+  return true;
+}
+
 
     let allQuizzes = [];
     let allDocs = [];
@@ -2334,6 +2343,7 @@ function parseQuestionsWithCasesLocal(rawText) {
 
     /* EXAM ROOM */
     async function startQuiz(id, mode, focusQIdx) {
+        if (!requireLoginClient("làm bài thi")) return;
       try {
         const data = await api("/api/quizzes/" + id);
         activeQuiz = data.quiz; activeMode = mode; resetQuizState(); await loadQuizComments(id);
