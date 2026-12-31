@@ -647,6 +647,28 @@ body:not(.need-access) .access-only { display: none !important; }
   border-color: #d0d5dd;
   cursor: default;
 }
+/* ===== GIAO DIỆN GÓC VUÔNG (SHARP / FLAT) ===== */
+:root {
+  --radius-sm: 0px !important;
+  --radius-md: 0px !important;
+  --radius-lg: 0px !important;
+  --radius-xl: 0px !important;
+  --radius-full: 0px !important;
+}
+
+/* Ép toàn bộ thẻ, nút, thanh menu, tab, ô nhập liệu về góc vuông */
+*,
+*::before,
+*::after {
+  border-radius: 0px !important;
+}
+
+/* (Tùy chọn) Giữ lại ảnh đại diện / chữ cái tròn nếu muốn */
+.avatar,
+.user-avatar,
+img[class*="avatar"] {
+  border-radius: 50% !important;
+}
 
   </style>
 </head>
