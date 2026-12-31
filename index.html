@@ -647,61 +647,48 @@ body:not(.need-access) .access-only { display: none !important; }
   border-color: #d0d5dd;
   cursor: default;
 }
-/* ===== GIAO DIỆN GÓC VUÔNG (SHARP / FLAT) ===== */
+/* ===== SOFT SLATE DARK (DỊU MẮT, HÀI HÒA, KHÔNG CHÓI) ===== */
 :root {
   --radius-sm: 0px !important;
   --radius-md: 0px !important;
   --radius-lg: 0px !important;
   --radius-xl: 0px !important;
   --radius-full: 0px !important;
+
+  /* Bảng màu dịu mắt */
+  --bg: #1E2024 !important;            /* Nền chính xám than dịu */
+  --card: #26292E !important;          /* Khối nội dung nổi nhẹ */
+  --surface-soft: #2F333A !important;  /* Ô đáp án, ô nhập, tab phụ */
+  --surface-hover: #373C44 !important; /* Khi di chuột */
+  --text: #DCDEE2 !important;          /* Chữ chính trắng ngà */
+  --ink: #DCDEE2 !important;
+  --muted: #9BA1A8 !important;         /* Chữ phụ xám mềm */
+  --line: #343840 !important;          /* Viền mảnh dịu */
+  --border: #343840 !important;
+  --accent: #A44A56 !important;        /* Đỏ rượu trầm */
+  --accent-hover: #B85663 !important;
+  --red-900: #6E3139 !important;
+  --red-800: #873C46 !important;
+  --red-700: #A44A56 !important;
+  --red-600: #B85663 !important;
+  --red-100: rgba(164, 74, 86, 0.22) !important;
+  --red-50: rgba(164, 74, 86, 0.14) !important;
 }
 
-/* Ép toàn bộ thẻ, nút, thanh menu, tab, ô nhập liệu về góc vuông */
-*,
-*::before,
-*::after {
-  border-radius: 0px !important;
-}
-
-/* (Tùy chọn) Giữ lại ảnh đại diện / chữ cái tròn nếu muốn */
-.avatar,
-.user-avatar,
-img[class*="avatar"] {
-  border-radius: 50% !important;
-}
-/* ===== DARK ARCHITECTURAL BLOCK - BẢN FIX ĐỒNG BỘ ===== */
-:root {
-  --radius-sm: 0px !important;
-  --radius-md: 0px !important;
-  --radius-lg: 0px !important;
-  --radius-xl: 0px !important;
-  --radius-full: 0px !important;
-  --bg: #0E0E10 !important;
-  --card: #18181B !important;
-  --surface-soft: #242429 !important;
-  --text: #F4F4F5 !important;
-  --ink: #F4F4F5 !important;
-  --muted: #A1A1AA !important;
-  --line: #2E2E34 !important;
-  --border: #2E2E34 !important;
-  --red-700: #C82333 !important;
-  --red-600: #D93040 !important;
-  --red-100: rgba(200, 35, 51, 0.22) !important;
-  --red-50: rgba(200, 35, 51, 0.14) !important;
-}
-
-/* 1. Nền trang & ép vuông sắc nét */
+/* 1. Nền tổng thể & ép góc vuông */
 body {
-  background-color: #0E0E10 !important;
-  color: #F4F4F5 !important;
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
 }
 
 *, *::before, *::after {
   border-radius: 0px !important;
 }
 
-/* 2. Ép tất cả các khối trắng cũ (Phòng thi, thanh tab, card, thống kê) về đen chì */
+/* 2. Xóa toàn bộ mảng trắng còn sót (Phòng thi, cột phải 1-28, thẻ, modal) */
 section,
+aside,
+article,
 main > div,
 .card,
 .hero,
@@ -711,96 +698,134 @@ main > div,
 .quiz-card,
 .folder-bar,
 .toolbar,
+.sidebar,
+.modal-content,
 [class*="card"],
 [class*="panel"],
+[class*="hero"],
+[class*="banner"],
+[class*="sidebar"],
 [class*="toolbar"],
 [class*="folder-bar"],
+[class*="question"],
+[class*="exam"],
 [class*="stats"] > div {
-  background-color: #18181B !important;
-  color: #F4F4F5 !important;
-  border: 1px solid #27272A !important;
+  background-color: var(--card) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
   box-shadow: none !important;
 }
 
-/* 3. Khối header menu & tài khoản: tối bán trong suốt thay vì trắng chói */
+/* 3. Ô chọn đáp án A/B/C/D & các mục con: tối mềm, rõ chữ */
+.option,
+.choice,
+.answer,
+[class*="option"],
+[class*="choice"],
+[class*="answer"],
+label[class*="opt"] {
+  background-color: var(--surface-soft) !important;
+  color: var(--text) !important;
+  border: 1px solid #3D424B !important;
+}
+
+.option:hover,
+.choice:hover,
+.answer:hover,
+[class*="option"]:hover,
+[class*="choice"]:hover,
+[class*="answer"]:hover {
+  background-color: var(--surface-hover) !important;
+  border-color: #555C68 !important;
+}
+
+/* 4. Header menu dịu mắt */
 header nav,
 header .nav,
 header [class*="menu"],
 header [class*="user"],
 header [class*="profile"] {
-  background-color: rgba(20, 20, 24, 0.88) !important;
-  color: #F4F4F5 !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background-color: rgba(30, 32, 36, 0.88) !important;
+  color: var(--text) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-header a,
-header button {
-  color: #F4F4F5 !important;
-}
-
-/* 4. Sửa dứt điểm số thống kê & tiêu đề bị chìm đen */
+/* 5. Màu chữ đồng bộ, độ tương phản vừa phải dễ đọc */
 h1, h2, h3, h4, h5, h6,
 strong, b,
 [class*="stat"] div,
 [class*="stat"] span,
 [class*="count"],
 [class*="value"],
-[class*="num"] {
-  color: #F4F4F5 !important;
+[class*="num"],
+[class*="title"] {
+  color: var(--text) !important;
 }
 
-p, small, label, [class*="meta"], [class*="desc"], [class*="sub"] {
-  color: #A1A1AA !important;
+p, small, label,
+[class*="meta"],
+[class*="desc"],
+[class*="sub"] {
+  color: var(--muted) !important;
 }
 
-/* 5. Nút bấm & thanh tab thư mục: đồng bộ tông tối, nút chính đỏ đô */
+/* 6. Nút bấm & tab thư mục: hài hòa với nền */
 button,
 .btn,
 [class*="tab"],
 [class*="chip"] {
-  background-color: #242429 !important;
-  color: #F4F4F5 !important;
-  border: 1px solid #323238 !important;
+  background-color: var(--surface-soft) !important;
+  color: var(--text) !important;
+  border: 1px solid #3D424B !important;
 }
 
 button:hover,
 .btn:hover,
 [class*="tab"]:hover {
-  background-color: #2E2E36 !important;
+  background-color: var(--surface-hover) !important;
 }
 
 button.primary,
 .btn-primary,
 [class*="active"] {
-  background-color: #B8293D !important;
-  color: #FFFFFF !important;
-  border-color: #B8293D !important;
+  background-color: var(--accent) !important;
+  color: #F5F5F7 !important;
+  border-color: var(--accent) !important;
 }
 
-/* 6. Nhãn tag trên thẻ đề thi (Chung, Test Sinh lý, Test Nhi...) */
+/* 7. Nhãn tag & ô tìm kiếm */
 [class*="badge"],
 [class*="tag"],
 [class*="pill"] {
-  background-color: #27272A !important;
-  color: #E4E4E7 !important;
-  border: 1px solid #3F3F46 !important;
+  background-color: var(--surface-soft) !important;
+  color: #CFD3DA !important;
+  border: 1px solid #3D424B !important;
 }
 
-/* 7. Ô tìm kiếm & dropdown */
 input, select, textarea {
-  background-color: #18181B !important;
-  color: #F4F4F5 !important;
-  border: 1px solid #323238 !important;
+  background-color: var(--surface-soft) !important;
+  color: var(--text) !important;
+  border: 1px solid #3D424B !important;
 }
 
 input::placeholder, textarea::placeholder {
-  color: #71717A !important;
+  color: #7D848E !important;
 }
 
 input:focus, select:focus, textarea:focus {
   outline: none !important;
-  border-color: #B8293D !important;
+  border-color: var(--accent) !important;
 }
+
+/* 8. Khối đếm ngược dịu hơn, không gắt */
+.countdown,
+[class*="countdown"] {
+  background-color: #2B2226 !important;
+  color: var(--text) !important;
+  border: 1px solid #4A3338 !important;
+  border-left: 4px solid var(--accent) !important;
+}
+
 
 
 
