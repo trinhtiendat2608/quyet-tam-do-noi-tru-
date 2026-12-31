@@ -827,6 +827,60 @@ input:focus, select:focus, textarea:focus {
 }
 
 
+/* ===== FIX NHANH: ĐÈ MÀU CHỮ & NỀN TRẮNG CÒN SÓT ===== */
+/* 1. Ô đáp án A/B/C/D: ép cả chữ lẫn nền về tông tối dịu, chữ sáng rõ */
+input[type="radio"] + *,
+input[type="checkbox"] + *,
+label:has(input[type="radio"]),
+label:has(input[type="checkbox"]),
+[class*="opt"],
+[class*="ans"],
+[class*="choice"] {
+  background-color: #2F333A !important;
+  color: #F4F4F5 !important;
+  border: 1px solid #454B54 !important;
+}
+
+/* Chữ cái A, B, C, D nhỏ bên trong */
+label:has(input[type="radio"]) *,
+label:has(input[type="checkbox"]) * {
+  color: #F4F4F5 !important;
+}
+
+/* 2. Bất kỳ khung nào đang có nền trắng tinh hoặc xám rất nhạt còn sót (như khối Phòng thi) */
+div[style*="background:#fff"],
+div[style*="background: #fff"],
+div[style*="background:#ffffff"],
+div[style*="background: #ffffff"],
+div[style*="background:white"],
+div[style*="background-color:#fff"],
+div[style*="background-color: #fff"],
+.hero-card,
+.room-card,
+.welcome-card,
+.page-header,
+.section-header,
+[class*="welcome"],
+[class*="room"],
+[class*="header-card"],
+[class*="intro"] {
+  background-color: #26292E !important;
+  color: #F4F4F5 !important;
+  border-color: #3A3F47 !important;
+}
+
+/* Tăng độ sáng chữ tiêu đề & nội dung câu hỏi cho dễ đọc */
+h1, h2, h3, h4,
+p, span, div, li {
+  --tw-text-opacity: 1;
+}
+
+.question-text,
+[class*="question"] p,
+[class*="question"] h3,
+[class*="question"] h4 {
+  color: #F4F4F5 !important;
+}
 
 
   </style>
