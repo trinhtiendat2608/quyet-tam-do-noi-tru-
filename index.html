@@ -881,6 +881,79 @@ p, span, div, li {
 [class*="question"] h4 {
   color: #F4F4F5 !important;
 }
+/* ===== FIX THANH THƯ MỤC TRÀN ĐỀU & LÀM RÕ VIỀN CÁC Ô ===== */
+
+/* 1. Khử nền trắng của thanh thư mục, giãn các nút lấp gần đầy chiều ngang */
+.folder-bar,
+.folders-bar,
+.folder-tabs,
+[class*="folder-bar"],
+[class*="folder-list"],
+[class*="folder-tabs"],
+[class*="folders"] {
+  background-color: #26292E !important;
+  border: 1px solid #4A515C !important;
+  padding: 6px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  align-items: stretch !important;
+}
+
+/* Giãn đều từng nút thư mục để lấp đầy thanh ngang */
+.folder-bar > button,
+.folders-bar > button,
+.folder-tabs > button,
+[class*="folder-bar"] > button,
+[class*="folder-list"] > button,
+[class*="folder-tabs"] > button,
+[class*="folders"] > button,
+[class*="folder-btn"],
+[class*="folder-chip"],
+[class*="folder-item"] {
+  flex: 1 1 auto !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  min-height: 40px !important;
+  padding: 8px 14px !important;
+  border: 1px solid #525965 !important;
+}
+
+/* 2. Tăng độ rõ của viền các ô (Thống kê, Thẻ đề thi, Phòng thi, Thanh tìm kiếm) */
+.hero,
+.card,
+.stat-card,
+.quiz-card,
+.panel,
+.box,
+.toolbar,
+[class*="card"],
+[class*="stat"],
+[class*="quiz-item"],
+[class*="toolbar"],
+input,
+select,
+textarea {
+  border: 1px solid #4A515C !important;
+}
+
+/* Khi di chuột vào thẻ đề thi hoặc ô thống kê thì viền sáng rõ hơn */
+.card:hover,
+.quiz-card:hover,
+.stat-card:hover,
+[class*="quiz-item"]:hover,
+[class*="folder-chip"]:hover,
+button:hover {
+  border-color: #7A8291 !important;
+}
+
+/* 3. Nổi rõ nút "Tất cả" đang được chọn */
+button.active,
+[class*="folder"] .active,
+[class*="tab"].active {
+  border-color: #C96B77 !important;
+}
 
 
   </style>
