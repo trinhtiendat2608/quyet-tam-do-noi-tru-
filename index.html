@@ -954,6 +954,102 @@ button.active,
 [class*="tab"].active {
   border-color: #C96B77 !important;
 }
+/* ===== VIỀN KHUNG SÁNG NỔI BẬT ĐỒNG BỘ (GIỐNG THANH MENU) ===== */
+
+/* 1. Khung chính lớn: viền xám sáng dày 4px giống khung bao thanh menu */
+.hero,
+.card,
+.stat-card,
+.quiz-card,
+.panel,
+.box,
+.toolbar,
+.folder-bar,
+.folders-bar,
+.folder-tabs,
+[class*="stat-card"],
+[class*="quiz-item"],
+[class*="quiz-card"],
+[class*="folder-bar"],
+[class*="folder-list"],
+[class*="folder-tabs"],
+[class*="folders"],
+[class*="toolbar"],
+.countdown,
+[class*="countdown"],
+[class*="sidebar"],
+[class*="question"],
+.modal-content {
+  border: 4px solid #D9D9D9 !important;
+  box-shadow: none !important;
+}
+
+/* Giữ thanh thư mục giãn đều các nút & nền tối bên trong viền sáng */
+.folder-bar,
+.folders-bar,
+.folder-tabs,
+[class*="folder-bar"],
+[class*="folder-list"],
+[class*="folder-tabs"],
+[class*="folders"] {
+  background-color: #D9D9D9 !important;
+  padding: 4px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+
+/* Nút thư mục bên trong lấp gần kín thanh ngang */
+.folder-bar > button,
+.folders-bar > button,
+.folder-tabs > button,
+[class*="folder-bar"] > button,
+[class*="folder-list"] > button,
+[class*="folder-tabs"] > button,
+[class*="folders"] > button,
+[class*="folder-btn"],
+[class*="folder-chip"],
+[class*="folder-item"] {
+  flex: 1 1 auto !important;
+  background-color: #26292E !important;
+  color: #F4F4F5 !important;
+  border: 1px solid #D9D9D9 !important;
+  min-height: 40px !important;
+  padding: 8px 14px !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* Nút thư mục đang chọn (màu đỏ rượu trầm giống "Ngân hàng đề") */
+.folder-bar > button.active,
+[class*="folder"] .active,
+[class*="tab"].active {
+  background-color: #A44A56 !important;
+  color: #FFFFFF !important;
+  border-color: #D9D9D9 !important;
+}
+
+/* 2. Các ô nhỏ hơn (nút bấm, ô nhập, ô đáp án A/B/C/D): viền sáng 2px cho cân đối */
+button,
+.btn,
+input,
+select,
+textarea,
+[class*="opt"],
+[class*="ans"],
+[class*="choice"] {
+  border: 2px solid #D9D9D9 !important;
+}
+
+/* Hiệu ứng khi di chuột: viền sáng trắng hẳn lên */
+.card:hover,
+.quiz-card:hover,
+.stat-card:hover,
+button:hover,
+[class*="opt"]:hover,
+[class*="choice"]:hover {
+  border-color: #FFFFFF !important;
+}
 
 
   </style>
