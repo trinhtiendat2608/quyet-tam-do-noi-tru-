@@ -669,20 +669,21 @@ body:not(.need-access) .access-only { display: none !important; }
 img[class*="avatar"] {
   border-radius: 50% !important;
 }
-/* ===== CONCEPT: SWISS MEDICAL EDITORIAL (VUÔNG SẮC NÉT, ĐỎ ĐÔ - GIẤY NGÀ) ===== */
+/* ===== CONCEPT: ARCHITECTURAL BLOCK (HÌNH KHỐI KHÔNG VIỀN, PHẲNG SẮC NÉT) ===== */
 :root {
   --radius-sm: 0px !important;
   --radius-md: 0px !important;
   --radius-lg: 0px !important;
   --radius-xl: 0px !important;
   --radius-full: 0px !important;
-  --bg-page: #F7F6F2;
-  --ink: #141414;
-  --border-hairline: #D8D5CD;
-  --accent-crimson: #8B1E2D;
+  --bg-page: #EBE9E4;        /* Nền xám ấm trầm để các khối trắng nổi rõ */
+  --surface: #FFFFFF;        /* Khối nội dung trắng đặc */
+  --surface-muted: #DFDCD4;  /* Khối phụ (tab chưa chọn, nút phụ) */
+  --ink: #141414;            /* Khối đen than / chữ chính */
+  --accent-crimson: #8B1E2D; /* Khối nhấn đỏ đô */
 }
 
-/* 1. Nền giấy ngà dịu mắt + ép góc vuông phẳng toàn bộ */
+/* 1. Nền tổng thể + ép vuông sắc nét, xóa sạch viền */
 body {
   background-color: var(--bg-page) !important;
   color: var(--ink) !important;
@@ -692,51 +693,81 @@ body {
 *::before,
 *::after {
   border-radius: 0px !important;
-  box-shadow: none !important;
 }
 
-/* 2. Thẻ nội dung / Card: viền mảnh sắc nét + hiệu ứng hover tinh tế */
+/* 2. Các thẻ nội dung, thống kê, đề thi: khối trắng đặc, KHÔNG VIỀN */
 .card,
 .quiz-card,
 .stat-card,
 [class*="card"] {
-  background: #FFFFFF !important;
-  border: 1px solid var(--border-hairline) !important;
-  transition: border-color 0.15s ease, transform 0.15s ease !important;
+  background: var(--surface) !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(20, 20, 20, 0.06) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
 }
 
 .quiz-card:hover {
-  border-color: var(--ink) !important;
-  border-left: 4px solid var(--accent-crimson) !important;
-  transform: translateX(2px) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(20, 20, 20, 0.12) !important;
 }
 
-/* 3. Nút bấm vuông sắc nét */
+/* 3. Nút bấm: khối đặc sắc nét, không kẻ viền */
 button,
 .btn,
 [class*="btn"] {
-  border: 1px solid var(--ink) !important;
+  border: none !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em !important;
+  transition: opacity 0.15s ease, transform 0.1s ease !important;
 }
 
-/* 4. Thanh tab / thư mục: gạch chân dày kiểu tạp chí */
+button:hover,
+.btn:hover {
+  opacity: 0.9 !important;
+}
+
+/* 4. Thanh tab / thư mục: dạng khối chữ nhật đặc nối nhau */
+.tab,
+.folder-tab,
+[class*="tab"] {
+  border: none !important;
+  background: var(--surface-muted) !important;
+  color: var(--ink) !important;
+}
+
 .tab.active,
 .folder-tab.active,
 [class*="tab"].active {
-  background: transparent !important;
-  color: var(--accent-crimson) !important;
+  background: var(--accent-crimson) !important;
+  color: #FFFFFF !important;
   border: none !important;
-  border-bottom: 3px solid var(--accent-crimson) !important;
 }
 
-/* 5. Giữ lại chữ số đếm ngược nổi bật, sắc nét */
+/* 5. Ô nhập liệu: khối phẳng chìm nhẹ thay vì viền cứng */
+input,
+select,
+textarea {
+  border: none !important;
+  background-color: var(--surface) !important;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.08) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  box-shadow: inset 0 -2px 0 0 var(--accent-crimson) !important;
+}
+
+/* 6. Khối đếm ngược: mảng đen than nguyên khối nổi bật */
 .countdown,
 [class*="countdown"] {
   background: var(--ink) !important;
   color: #FFFFFF !important;
-  border-left: 6px solid var(--accent-crimson) !important;
+  border: none !important;
+  box-shadow: 0 6px 18px rgba(20, 20, 20, 0.18) !important;
 }
+
 
   </style>
 </head>
