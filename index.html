@@ -3641,7 +3641,7 @@ function parseQuestionsWithCasesLocal(rawText) {
 <script>
   (function () {
     // 1. Link nhạc mặc định cho TẤT CẢ mọi người (thay bằng link bạn thích)
-    const DEFAULT_YT_URL = "https://www.youtube.com/watch?v=jfKfPfyJRdk";
+const DEFAULT_YT_URL = "DAN_LINK_VIDEO_THUONG_VAO_DAY";
 
     // 2. Chỉ hiện ô dán link khi đúng tên quản trị viên (hoặc bấm 5 lần vào tiêu đề "Nhạc học bài")
     const ADMIN_USERNAME = "TrTDatt";
@@ -3684,12 +3684,21 @@ function parseQuestionsWithCasesLocal(rawText) {
 
     // Tự động nhận diện tài khoản admin đang hiển thị trên thanh trên cùng
     function checkAdmin() {
-      const text = document.body ? document.body.innerText : "";
-      if (text.includes(ADMIN_USERNAME)) {
-        document.getElementById("yt-admin-controls").classList.add("show");
+      const ctrl = document.getElementById("yt-admin-controls");
+      if (!ctrl) return false;
+      const text = (document.body ? document.body.innerText : "").toLowerCase();
+      if (text.includes(ADMIN_USERNAME.toLowerCase())) {
+        ctrl.classList.add("show");
+        return true;
       }
+      return false;
     }
-    setTimeout(checkAdmin, 1500);
+    let tries = 0;
+    const adminTimer = setInterval(() => {
+      tries++;
+      if (checkAdmin() || tries > 20) clearInterval(adminTimer);
+    }, 500);
+
   })();
 </script>
 
