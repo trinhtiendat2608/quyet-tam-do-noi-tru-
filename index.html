@@ -3889,6 +3889,248 @@ function parseQuestionsWithCasesLocal(rawText) {
 
   })();
 </script>
+<!-- ===== CHIA ĐÔI Ô ĐẾM NGƯỢC: TRÁI = ĐẾM NGƯỢC | PHẢI = VIDEO TỰ ĐỘNG (ADMIN ĐỔI) ===== -->
+<style>
+  #countdown-video-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 900px) {
+    #countdown-video-split {
+      grid-template-columns: 1fr;
+    }
+  }
+  #countdown-video-split > .countdown-half {
+    margin: 0 !important;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  #banner-video-card {
+    position: relative;
+    background: rgba(34, 37, 43, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    overflow: hidden;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ECEEF2;
+  }
+  #banner-video-iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    border: 0;
+    display: block;
+    background: #141619;
+  }
+  #banner-video-empty {
+    font-size: 13px;
+    color: #A0A6B2;
+    padding: 16px;
+    text-align: center;
+  }
+
+  /* Nút & ô đổi video — chỉ hiện với Admin */
+  #banner-video-admin-btn {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    background: rgba(14, 165, 233, 0.35) !important;
+    backdrop-filter: blur(6px);
+    color: #FFFFFF !important;
+    border: 1px solid rgba(125, 211, 252, 0.65) !important;
+    cursor: pointer;
+  }
+  #banner-video-admin-btn.show {
+    display: inline-flex;
+  }
+  #banner-video-admin-box {
+    display: none;
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 11;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 10px;
+    background: rgba(20, 22, 25, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  #banner-video-admin-box.open {
+    display: flex;
+  }
+  #banner-video-url-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 12px;
+    background: #2C3038 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #4A5160 !important;
+    border-radius: 6px !important;
+  }
+  #banner-video-save-btn {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    background: #0EA5E9 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 6px !important;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  (function () {
+    let currentBannerVideoId = "";
+
+    function extractYtId(url) {
+      if (!url) return "";
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : (url.trim().length === 11 ? url.trim() : "");
+    }
+
+    function findCountdownCard() {
+      const candidates = document.querySelectorAll("section, div");
+      for (const el of candidates) {
+        if (el.id === "countdown-video-split" || el.id === "banner-video-card") continue;
+        const txt = el.textContent || "";
+        if (txt.includes("ĐẾM NGƯỢC ĐẾN NGÀY THI") && el.children.length > 0 && el.offsetHeight > 60 && el.offsetHeight < 360) {
+          // Chọn khối ngoài cùng gọn nhất chứa toàn bộ banner đếm ngược
+          if (el.parentElement && !(el.parentElement.textContent || "").includes("Phòng thi")) {
+            continue;
+          }
+          return el;
+        }
+      }
+      return null;
+    }
+
+    function mountSplitBanner() {
+      if (document.getElementById("countdown-video-split")) return;
+      const cdCard = findCountdownCard();
+      if (!cdCard || !cdCard.parentElement) return;
+
+      const splitWrap = document.createElement("div");
+      splitWrap.id = "countdown-video-split";
+
+      cdCard.parentElement.insertBefore(splitWrap, cdCard);
+      cdCard.classList.add("countdown-half");
+      splitWrap.appendChild(cdCard);
+
+      const videoCard = document.createElement("div");
+      videoCard.id = "banner-video-card";
+      videoCard.innerHTML = `
+        <div id="banner-video-empty">Chưa có video giới thiệu</div>
+        <iframe
+          id="banner-video-iframe"
+          style="display:none;"
+          title="Video tự động"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+        <button type="button" id="banner-video-admin-btn" onclick="toggleBannerVideoAdminBox()">Đổi video</button>
+        <div id="banner-video-admin-box">
+          <input id="banner-video-url-input" type="text" placeholder="Dán link YouTube muốn tự phát...">
+          <button type="button" id="banner-video-save-btn" onclick="saveBannerVideoUrl()">Lưu</button>
+        </div>
+      `;
+      splitWrap.appendChild(videoCard);
+    }
+
+    function renderBannerVideo(id) {
+      const iframe = document.getElementById("banner-video-iframe");
+      const empty = document.getElementById("banner-video-empty");
+      if (!iframe || !empty) return;
+      if (id) {
+        iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&rel=0&modestbranding=1&playsinline=1`;
+        iframe.style.display = "block";
+        empty.style.display = "none";
+      } else {
+        iframe.src = "";
+        iframe.style.display = "none";
+        empty.style.display = "block";
+      }
+    }
+
+    window.toggleBannerVideoAdminBox = function () {
+      if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
+      const box = document.getElementById("banner-video-admin-box");
+      if (box) box.classList.toggle("open");
+    };
+
+    window.saveBannerVideoUrl = async function () {
+      if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
+      const input = document.getElementById("banner-video-url-input");
+      const url = input.value.trim();
+      const id = extractYtId(url);
+      if (!id) {
+        alert("Link YouTube chưa hợp lệ.");
+        return;
+      }
+      try {
+        await api("/api/app-data/site_video", {
+          method: "PUT",
+          body: { data: { url } }
+        });
+        currentBannerVideoId = id;
+        renderBannerVideo(id);
+        input.value = "";
+        document.getElementById("banner-video-admin-box").classList.remove("open");
+        if (typeof toast === "function") toast("Đã cập nhật video trang chủ!", "ok");
+        else alert("Đã cập nhật video trang chủ!");
+      } catch (err) {
+        alert("Không lưu được lên server. Hãy kiểm tra lại bước thêm 'site_video' trong server.js.");
+      }
+    };
+
+    async function loadSharedBannerVideo() {
+      try {
+        const res = await api("/api/app-data/site_video");
+        const url = (res && res.data && res.data.url) ? String(res.data.url).trim() : "";
+        const id = extractYtId(url);
+        if (id) {
+          currentBannerVideoId = id;
+          renderBannerVideo(id);
+        }
+      } catch (e) {}
+    }
+
+    function syncVideoAdminBtn() {
+      const btn = document.getElementById("banner-video-admin-btn");
+      const box = document.getElementById("banner-video-admin-box");
+      if (!btn) return;
+      const isAdmin = (typeof isSiteAdmin === "function" && isSiteAdmin());
+      if (isAdmin) {
+        btn.classList.add("show");
+      } else {
+        btn.classList.remove("show");
+        if (box) box.classList.remove("open");
+      }
+    }
+
+    mountSplitBanner();
+    loadSharedBannerVideo();
+    syncVideoAdminBtn();
+    setInterval(syncVideoAdminBtn, 500);
+  })();
+</script>
 
 
 
