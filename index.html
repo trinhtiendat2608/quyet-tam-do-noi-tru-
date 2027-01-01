@@ -3094,7 +3094,6 @@ function parseQuestionsWithCasesLocal(rawText) {
              const prevStem = qi > 0 ? (activeQuiz.questions[qi - 1].stemGroup || "") : "";
      const stemHtml = (q.stemGroup && q.stemGroup !== prevStem)
        ? '<div class="q-card" style="background:rgba(139,0,0,0.04); border:1.5px dashed rgba(139,0,0,0.35); margin-bottom:10px;">' +
-           '<div class="lbl" style="color:var(--primary,#8b0000); font-weight:700; margin-bottom:6px;">📌 THÂN CHUNG / TÌNH HUỐNG LÂM SÀNG</div>' +
            '<div style="line-height:1.55; white-space:pre-line;">' + escapeHtml(q.stemGroup) + '</div>' +
          '</div>'
        : "";
