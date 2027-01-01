@@ -1594,7 +1594,7 @@ header nav a.active,
         <button class="subtab" type="button" id="tabRegBtn" onclick="setAuthMode('register')">Tạo tài khoản mới</button>
       </div>
       <div id="authErr" class="err-box hidden"></div>
-      <div class="field"><label class="lbl">Tên đăng nhập</label><input id="authUsername" type="text" autocomplete="username" placeholder="vd: trinhtiendat" /></div>
+      <div class="field"><label class="lbl">Tên đăng nhập</label><input id="authUsername" type="text" autocomplete="username" placeholder="vd: onthinoitru" /></div>
       <div class="field hidden" id="displayNameWrap"><label class="lbl">Tên hiển thị trên bảng xếp hạng</label><input id="authDisplayName" type="text" placeholder="vd: Trịnh Tiến Đạt" /></div>
       <div class="field"><label class="lbl">Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Tối thiểu 4 ký tự" onkeydown="if(event.key==='Enter') submitAuth()" /></div>
       <div class="row" style="justify-content:flex-end; margin-top:16px;">
@@ -3667,6 +3667,51 @@ function parseQuestionsWithCasesLocal(rawText) {
   #music-admin-open-btn.show {
     display: inline-flex;
   }
+
+  /* ===== FIX NỀN HỘP THOẠI ĐĂNG NHẬP (MODAL) BỊ MỜ ===== */
+.modal-card,
+.modal-box,
+.modal-content,
+.modal > div,
+[class*="modal-card"],
+[class*="modal-box"],
+[class*="modal-content"] {
+  background-color: #22252B !important;
+  background-image: none !important;
+  color: #ECEEF2 !important;
+  border: 1px solid #3A3F4A !important;
+  border-radius: 12px !important;
+}
+
+.modal-card h2,
+.modal-card h3,
+.modal-card label,
+.modal-box h2,
+.modal-box h3,
+.modal-box label,
+.modal > div h2,
+.modal > div h3,
+.modal > div label {
+  color: #F3F4F6 !important;
+}
+
+/* Chỉnh lại độ tương phản nút trong hộp thoại đăng nhập */
+.modal button,
+.modal-card button,
+.modal-box button,
+[class*="modal"] button {
+  color: #FFFFFF !important;
+}
+
+.modal input,
+.modal-card input,
+.modal-box input,
+[class*="modal"] input {
+  background-color: #2C3038 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #4A5160 !important;
+}
+
 </style>
 
 <div id="music-fab-wrap">
