@@ -3823,22 +3823,30 @@ function parseQuestionsWithCasesLocal(rawText) {
       }
     };
 
-    function checkAdmin() {
+        function checkAdmin() {
       const adminBtn = document.getElementById("music-admin-open-btn");
-      if (!adminBtn) return false;
-      if (typeof isSiteAdmin === "function" && isSiteAdmin()) {
+      const panel = document.getElementById("yt-admin-panel");
+      const holder = document.getElementById("yt-frame-holder");
+      if (!adminBtn) return;
+
+      const isAdmin = (typeof isSiteAdmin === "function" && isSiteAdmin());
+      if (isAdmin) {
         adminBtn.classList.add("show");
-        return true;
+      } else {
+        adminBtn.classList.remove("show");
+        // Nếu đang mở cửa sổ đổi nhạc mà đăng xuất thì tự đóng lại
+        if (panel && panel.classList.contains("open")) {
+          panel.classList.remove("open");
+          if (holder) document.body.appendChild(holder);
+        }
       }
-      return false;
     }
 
     loadSharedMusic();
-    let tries = 0;
-    const adminTimer = setInterval(() => {
-      tries++;
-      if (checkAdmin() || tries > 20) clearInterval(adminTimer);
-    }, 500);
+    checkAdmin();
+    // Kiểm tra liên tục để cập nhật ngay khi đăng nhập / đăng xuất mà không cần F5
+    setInterval(checkAdmin, 500);
+
   })();
 </script>
 
