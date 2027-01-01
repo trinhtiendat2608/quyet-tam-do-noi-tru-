@@ -3923,14 +3923,22 @@ function parseQuestionsWithCasesLocal(rawText) {
     justify-content: center;
     color: #ECEEF2;
   }
-  #banner-video-iframe {
-    width: 100%;
-    height: 100%;
-    min-height: 180px;
-    border: 0;
-    display: block;
-    background: #141619;
-  }
+ #banner-video-iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  min-height: 100%;
+  min-width: 100%;
+  transform: translate(-50%, -50%);
+  border: 0;
+  display: block;
+  background: #141619;
+  pointer-events: none;
+}
+
   #banner-video-empty {
     font-size: 13px;
     color: #A0A6B2;
@@ -4071,7 +4079,7 @@ function parseQuestionsWithCasesLocal(rawText) {
       const empty = document.getElementById("banner-video-empty");
       if (!iframe || !empty) return;
       if (id) {
-        iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&rel=0&modestbranding=1&playsinline=1`;
+     iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1`;
         iframe.style.display = "block";
         empty.style.display = "none";
       } else {
