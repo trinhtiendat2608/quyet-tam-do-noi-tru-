@@ -647,45 +647,32 @@ body:not(.need-access) .access-only { display: none !important; }
   border-color: #d0d5dd;
   cursor: default;
 }
-/* ===== SOFT SLATE DARK — BO GÓC MỀM & TRÀN VIỀN ===== */
+/* ===== CLEAN BLOCK DARK (GỌN GÀNG, RÕ KHỐI NÚT, HIỆN RÕ ĐÁP ÁN CHỌN) ===== */
 :root {
-  --radius-sm: 6px !important;
-  --radius-md: 8px !important;
-  --radius-lg: 10px !important;
-  --radius-xl: 12px !important;
-  --radius-full: 999px !important;
-
-  --bg: #1E2024 !important;
-  --card: #26292E !important;
-  --surface-soft: #2F333A !important;
-  --surface-hover: #373C44 !important;
-  --text: #DCDEE2 !important;
-  --ink: #DCDEE2 !important;
-  --muted: #9BA1A8 !important;
-  --line: #C8CCD4 !important;
-  --border: #C8CCD4 !important;
-  --accent: #A44A56 !important;
-  --accent-hover: #B85663 !important;
+  --bg: #181A1F !important;           /* Nền ngoài tối dịu */
+  --card: #22252B !important;         /* Khối chính nổi rõ */
+  --btn-bg: #2C3038 !important;       /* Nền nút / ô đáp án */
+  --btn-hover: #363B45 !important;    /* Hover nút */
+  --border-subtle: #3A3F4A !important;/* Viền mảnh gọn, không rối */
+  --border-strong: #565D6D !important;/* Viền nhấn khối */
+  --text: #ECEEF2 !important;
+  --muted: #9BA3B0 !important;
+  --accent: #B04A58 !important;       /* Đỏ rượu trầm */
+  --selected: #2563EB !important;     /* Xanh dương nổi bật cho đáp án đang chọn */
+  --selected-bg: rgba(37, 99, 235, 0.24) !important;
+  --flag: #D97706 !important;         /* Vàng cam cho câu đánh dấu */
 }
 
-/* 1. Nền & Tràn viền ngang toàn màn hình */
+/* 1. Nền tổng thể & tràn viền gọn */
 html, body {
   background-color: var(--bg) !important;
   color: var(--text) !important;
   margin: 0 !important;
   padding: 0 !important;
-  min-height: 100vh !important;
 }
 
-main,
-.container,
-.wrap,
-.wrapper,
-.app,
-.content,
-.page,
-[class*="container"],
-[class*="wrapper"] {
+main, .container, .wrap, .wrapper, .app, .content, .page,
+[class*="container"], [class*="wrapper"] {
   max-width: 100% !important;
   width: 100% !important;
   padding-left: 16px !important;
@@ -693,178 +680,190 @@ main,
   box-sizing: border-box !important;
 }
 
-/* 2. Bo góc mềm & xóa hết viền thừa chồng chéo bên trong */
-*, *::before, *::after {
-  box-sizing: border-box !important;
-}
-
-h1, h2, h3, h4, h5, h6,
-p, span, label, small, strong, b,
-[class*="lbl"], [class*="num"], [class*="desc"], [class*="sub"] {
+/* Xóa viền thừa chồng chéo bên trong */
+h1, h2, h3, h4, h5, h6, p, span, label, small, strong, b {
   border: none !important;
   box-shadow: none !important;
 }
 
-/* 3. Khung chính lớn: bo góc 10px, viền sáng gọn mắt */
-.hero,
-.card,
-.stat-card,
-.quiz-card,
-.panel,
-.box,
-.toolbar,
-.sidebar,
-.countdown,
-.modal-content,
-[class*="stat-card"],
-[class*="quiz-card"],
-[class*="quiz-item"],
-[class*="countdown"],
-[class*="sidebar"] {
+/* 2. Hình khối chính (Phòng thi, 4 ô thống kê, thẻ đề, khung câu hỏi, sidebar) */
+.hero, .stat-card, .quiz-card, .card, .panel, .box, .sidebar, .modal-content,
+[class*="stat-card"], [class*="quiz-card"], [class*="quiz-item"], [class*="sidebar"] {
   background-color: var(--card) !important;
   color: var(--text) !important;
-  border: 2px solid #5B6270 !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-bottom: 3px solid #121418 !important; /* Đổ bóng đáy tạo cảm giác khối nổi */
   border-radius: 10px !important;
   box-shadow: none !important;
 }
 
-/* Riêng khung đếm ngược giữ tông đỏ trầm, không đóng khung con quanh chữ */
-.countdown,
-[class*="countdown"] {
+.toolbar, [class*="toolbar"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Khung đếm ngược */
+.countdown, [class*="countdown"] {
   background: #6E1B26 !important;
-  border: 2px solid #D9D9D9 !important;
+  border: 1px solid #963341 !important;
+  border-bottom: 3px solid #4A1018 !important;
   border-radius: 10px !important;
 }
-.countdown *,
-[class*="countdown"] * {
-  border: none !important;
-}
-.countdown [class*="cd-unit"],
-[class*="cd-unit"] {
-  background-color: rgba(30, 32, 36, 0.55) !important;
-  border: 1.5px solid #D9D9D9 !important;
+.countdown [class*="cd-unit"], [class*="cd-unit"] {
+  background-color: rgba(24, 26, 31, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
   border-radius: 8px !important;
 }
 
-/* 4. Thanh thư mục tràn đều, bo góc đồng bộ */
-.folder-bar,
-.folders-bar,
-.folder-tabs,
-[class*="folder-bar"],
-[class*="folder-list"],
-[class*="folder-tabs"],
-[class*="folders"] {
+/* 3. Thanh thư mục gọn, không bị kéo giãn nút "+ Tạo thư mục" */
+.folder-bar, .folders-bar, .folder-tabs,
+[class*="folder-bar"], [class*="folder-list"], [class*="folder-tabs"], [class*="folders"] {
   background-color: var(--card) !important;
-  border: 2px solid #D9D9D9 !important;
+  border: 1px solid var(--border-subtle) !important;
   border-radius: 10px !important;
-  padding: 6px !important;
+  padding: 8px !important;
   display: flex !important;
   flex-wrap: wrap !important;
-  gap: 6px !important;
-  width: 100% !important;
+  align-items: center !important;
+  gap: 8px !important;
 }
 
-.folder-bar > button,
-.folders-bar > button,
-.folder-tabs > button,
-[class*="folder-bar"] > button,
-[class*="folder-list"] > button,
-[class*="folder-tabs"] > button,
-[class*="folders"] > button,
+[class*="folder"] button,
 [class*="folder-btn"],
 [class*="folder-chip"],
 [class*="folder-item"] {
-  flex: 1 1 auto !important;
-  background-color: var(--surface-soft) !important;
+  flex: 0 0 auto !important; /* Giữ kích thước nút vừa vặn, không giãn tràn */
+  background-color: var(--btn-bg) !important;
   color: var(--text) !important;
-  border: 1.5px solid #6E7685 !important;
-  border-radius: 6px !important;
-  min-height: 38px !important;
+  border: 1px solid var(--border-strong) !important;
+  border-bottom: 3px solid #16181D !important;
+  border-radius: 8px !important;
   padding: 8px 14px !important;
-  justify-content: center !important;
-  text-align: center !important;
+  font-weight: 500 !important;
+  width: auto !important;
 }
 
-/* 5. Nút bấm, tab, ô tìm kiếm, ô đáp án A/B/C/D */
-button,
-.btn,
-[class*="tab"],
-[class*="chip"] {
-  background-color: var(--surface-soft) !important;
+/* 4. Nút bấm & Ô nhập liệu kiểu nút nổi */
+button, .btn, [class*="tab"], [class*="chip"] {
+  background-color: var(--btn-bg) !important;
   color: var(--text) !important;
-  border: 1.5px solid #C8CCD4 !important;
-  border-radius: 6px !important;
+  border: 1px solid var(--border-strong) !important;
+  border-bottom: 3px solid #16181D !important;
+  border-radius: 8px !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
 }
 
-button:hover,
-.btn:hover,
-[class*="tab"]:hover {
-  background-color: var(--surface-hover) !important;
-  border-color: #FFFFFF !important;
+button:hover, .btn:hover, [class*="tab"]:hover {
+  background-color: var(--btn-hover) !important;
+  border-color: #8C95A6 !important;
 }
 
-button.primary,
-.btn-primary,
-[class*="active"] {
+button.primary, .btn-primary, [class*="active"] {
   background-color: var(--accent) !important;
   color: #FFFFFF !important;
-  border: 1.5px solid #D9D9D9 !important;
-  border-radius: 6px !important;
+  border: 1px solid #D46C7B !important;
+  border-bottom: 3px solid #752B36 !important;
 }
 
 input, select, textarea {
-  background-color: var(--surface-soft) !important;
+  background-color: var(--btn-bg) !important;
   color: var(--text) !important;
-  border: 1.5px solid #5B6270 !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 8px !important;
+}
+
+/* 5. Nhãn tag (Câu 1, Test Sinh lý, Test Nhi Sơn Hải...) hết nền trắng chói */
+[class*="badge"], [class*="tag"], [class*="pill"], [class*="label"] {
+  background-color: #323742 !important;
+  color: #E5E7EB !important;
+  border: 1px solid #4A5160 !important;
   border-radius: 6px !important;
 }
 
-input:focus, select:focus, textarea:focus {
-  outline: none !important;
-  border-color: #D9D9D9 !important;
-}
-
-input[type="radio"] + *,
-input[type="checkbox"] + *,
+/* 6. Ô đáp án A/B/C/D: dạng nút khối rõ ràng */
 label:has(input[type="radio"]),
 label:has(input[type="checkbox"]),
 [class*="opt"],
-[class*="ans"],
 [class*="choice"] {
-  background-color: var(--surface-soft) !important;
-  color: #F4F4F5 !important;
-  border: 1.5px solid #5B6270 !important;
-  border-radius: 8px !important;
-}
-
-/* 6. Khối tiêu đề Phòng thi & kéo dài chiều cao phần nội dung xuống cuối trang */
-.hero {
-  width: 100% !important;
-  border: 2px solid #D9D9D9 !important;
-  border-radius: 10px !important;
-  background-color: var(--card) !important;
-}
-
-header nav,
-header .nav,
-header [class*="menu"],
-header [class*="user"],
-header [class*="profile"] {
-  background-color: rgba(30, 32, 36, 0.88) !important;
+  background-color: var(--btn-bg) !important;
   color: var(--text) !important;
-  border: 1.5px solid rgba(217, 217, 217, 0.65) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-bottom: 3px solid #16181D !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+}
+
+label:has(input[type="radio"]):hover,
+label:has(input[type="checkbox"]):hover,
+[class*="opt"]:hover,
+[class*="choice"]:hover {
+  background-color: var(--btn-hover) !important;
+  border-color: #7D879A !important;
+}
+
+/* QUAN TRỌNG: Hiện sáng rõ đáp án BẠN ĐÃ CHỌN */
+label:has(input[type="radio"]:checked),
+label:has(input[type="checkbox"]:checked),
+[class*="opt"].selected,
+[class*="opt"].active,
+[class*="choice"].selected,
+[class*="choice"].active,
+[class*="ans"].selected,
+[class*="answer"].selected,
+.option.selected,
+.selected {
+  background-color: var(--selected-bg) !important;
+  border: 2px solid var(--selected) !important;
+  border-bottom: 3px solid #1D4ED8 !important;
+  color: #FFFFFF !important;
+}
+
+label:has(input[type="radio"]:checked) *,
+label:has(input[type="checkbox"]:checked) *,
+.selected * {
+  color: #FFFFFF !important;
+}
+
+/* Cột số câu hỏi 1–59 bên phải: rõ câu ĐÃ LÀM & ĐÁNH DẤU */
+button.answered,
+button.done,
+[class*="answered"],
+[class*="done"],
+[class*="q-nav"] .selected,
+[class*="grid"] button.active {
+  background-color: var(--selected) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #60A5FA !important;
+  border-bottom: 3px solid #1D4ED8 !important;
+}
+
+button.flagged,
+button.marked,
+[class*="flagged"],
+[class*="marked"] {
+  background-color: var(--flag) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #FBBF24 !important;
+  border-bottom: 3px solid #B45309 !important;
+}
+
+/* 7. Header menu & màu chữ dễ đọc */
+header nav, header .nav, header [class*="menu"], header [class*="user"] {
+  background-color: rgba(24, 26, 31, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
   border-radius: 8px !important;
 }
 
-/* 7. Màu chữ dịu mắt, dễ đọc */
 h1, h2, h3, h4, h5, h6, strong, b,
 [class*="count"], [class*="value"], [class*="num"], [class*="title"] {
-  color: #F0F2F5 !important;
+  color: #F3F4F6 !important;
 }
-
-p, small, label, [class*="meta"], [class*="desc"], [class*="sub"] {
+p, small, [class*="meta"], [class*="desc"], [class*="sub"] {
   color: var(--muted) !important;
 }
+
 
 
 
