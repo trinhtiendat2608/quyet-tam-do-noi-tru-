@@ -3751,7 +3751,7 @@ function parseQuestionsWithCasesLocal(rawText) {
   background: #B91C1C !important;
 }
 /* ===== SỬA TƯƠNG PHẢN: HỘP THÔNG BÁO ===== */
-#notificationsModal .modal {
+#notificationsModal > div {
   background: #141619 !important;
   border: 1px solid #2D333B !important;
   color: #E2E8F0 !important;
@@ -3761,6 +3761,9 @@ function parseQuestionsWithCasesLocal(rawText) {
 }
 #notificationsModal #notifSummary {
   color: #94A3B8 !important;
+}
+#notificationsModal .editor-body {
+  background: #141619 !important;
 }
 #notificationsModal .btn.secondary.sm {
   background: #2D333B !important;
@@ -3782,7 +3785,12 @@ function parseQuestionsWithCasesLocal(rawText) {
 #notificationsList > * {
   background: #1B1F26 !important;
   border: 1px solid #2D333B !important;
-  color: #E2E8F0 !important;
+  color: #CBD5E1 !important;
+}
+#notificationsList > * div,
+#notificationsList > * p,
+#notificationsList > * span {
+  color: #CBD5E1 !important;
 }
 #notificationsList > * b,
 #notificationsList > * strong {
@@ -3791,6 +3799,7 @@ function parseQuestionsWithCasesLocal(rawText) {
 #notificationsList .muted {
   color: #94A3B8 !important;
 }
+
 /* ===== SỬA TƯƠNG PHẢN: NHÃN SỐ CÂU ===== */
 .q-num {
   background: #991B1B !important;
