@@ -3640,11 +3640,8 @@ function parseQuestionsWithCasesLocal(rawText) {
 
 <script>
   (function () {
-    // 1. Link nhạc mặc định cho TẤT CẢ mọi người (thay bằng link bạn thích)
-const DEFAULT_YT_URL = "DAN_LINK_VIDEO_THUONG_VAO_DAY";
-
-    // 2. Chỉ hiện ô dán link khi đúng tên quản trị viên (hoặc bấm 5 lần vào tiêu đề "Nhạc học bài")
-    const ADMIN_USERNAME = "TrTDatt";
+    // Link dự phòng khi server chưa lưu bài nào (hãy dùng link video thường, không phải LIVE)
+    const DEFAULT_YT_URL = "";
 
     function extractYtId(url) {
       if (!url) return "";
@@ -3656,7 +3653,10 @@ const DEFAULT_YT_URL = "DAN_LINK_VIDEO_THUONG_VAO_DAY";
       const id = extractYtId(url);
       if (!id) return false;
       const iframe = document.getElementById("yt-music-iframe");
-      iframe.src = `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1`;
+      const newSrc = `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1`;
+      if (iframe && iframe.src !== newSrc) {
+        iframe.src = newSrc;
+      }
       return true;
     }
 
@@ -3667,40 +3667,64 @@ const DEFAULT_YT_URL = "DAN_LINK_VIDEO_THUONG_VAO_DAY";
       btn.textContent = w.classList.contains("minimized") ? "Mở" : "Thu nhỏ";
     };
 
-    window.saveAdminYtLink = function () {
+    // 1. Tải link nhạc chung từ server cho TẤT CẢ mọi người
+    async function loadSharedMusic() {
+      try {
+        const res = await api("/api/app-data/site_music");
+        const url = (res && res.data && res.data.url) ? String(res.data.url).trim() : "";
+        if (url && loadYtVideo(url)) return;
+      } catch (e) {}
+      if (DEFAULT_YT_URL) loadYtVideo(DEFAULT_YT_URL);
+    }
+
+    // 2. Chỉ Admin mới lưu được link nhạc mới lên server
+    window.saveAdminYtLink = async function () {
+      if (typeof isSiteAdmin === "function" && !isSiteAdmin()) {
+        if (typeof toast === "function") toast("Chỉ quản trị viên mới đổi được nhạc.", "err");
+        else alert("Chỉ quản trị viên mới đổi được nhạc.");
+        return;
+      }
       const input = document.getElementById("yt-url-input");
       const url = input.value.trim();
-      if (!loadYtVideo(url)) {
+      if (!extractYtId(url)) {
         alert("Link YouTube chưa hợp lệ. Hãy dán link dạng youtube.com/watch?v=... hoặc youtu.be/...");
         return;
       }
-      localStorage.setItem("admin_yt_music_url", url);
-      input.value = "";
+      try {
+        await api("/api/app-data/site_music", {
+          method: "PUT",
+          body: { data: { url } }
+        });
+        loadYtVideo(url);
+        input.value = "";
+        if (typeof toast === "function") toast("Đã đổi nhạc cho toàn bộ thành viên!", "ok");
+        else alert("Đã đổi nhạc cho toàn bộ thành viên!");
+      } catch (err) {
+        alert("Không lưu được lên server. Kiểm tra lại quyền admin hoặc kết nối.");
+      }
     };
 
-    // Tải video đã lưu hoặc video mặc định
-    const saved = localStorage.getItem("admin_yt_music_url") || DEFAULT_YT_URL;
-    loadYtVideo(saved);
-
-    // Tự động nhận diện tài khoản admin đang hiển thị trên thanh trên cùng
+    // 3. Hiện ô dán link chuẩn xác bằng hàm isSiteAdmin() có sẵn của web
     function checkAdmin() {
       const ctrl = document.getElementById("yt-admin-controls");
       if (!ctrl) return false;
-      const text = (document.body ? document.body.innerText : "").toLowerCase();
-      if (text.includes(ADMIN_USERNAME.toLowerCase())) {
+      if (typeof isSiteAdmin === "function" && isSiteAdmin()) {
         ctrl.classList.add("show");
         return true;
       }
       return false;
     }
+
+    loadSharedMusic();
+
     let tries = 0;
     const adminTimer = setInterval(() => {
       tries++;
       if (checkAdmin() || tries > 20) clearInterval(adminTimer);
     }, 500);
-
   })();
 </script>
+
 
 </body>
 </html>
