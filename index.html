@@ -3941,6 +3941,19 @@ function parseQuestionsWithCasesLocal(rawText) {
   transition: opacity 0.6s ease;
 
 }
+#banner-video-iframe.pos-top {
+  top: 0;
+  transform: translate(-50%, 0);
+}
+#banner-video-iframe.pos-center {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#banner-video-iframe.pos-bottom {
+  top: auto;
+  bottom: 0;
+  transform: translate(-50%, 0);
+}
 
   #banner-video-empty {
     font-size: 13px;
@@ -4079,6 +4092,12 @@ function parseQuestionsWithCasesLocal(rawText) {
         <button type="button" id="banner-video-admin-btn" onclick="toggleBannerVideoAdminBox()">Đổi video</button>
         <div id="banner-video-admin-box">
           <input id="banner-video-url-input" type="text" placeholder="Dán link YouTube muốn tự phát...">
+               <select id="banner-video-pos" style="padding:6px 8px;border-radius:6px;background:#22252B;color:#ECEEF2;border:1px solid rgba(255,255,255,0.18);font-size:12px;">
+       <option value="top">Hiện phần trên</option>
+       <option value="center" selected>Căn giữa</option>
+       <option value="bottom">Hiện phần dưới</option>
+     </select>
+
           <button type="button" id="banner-video-save-btn" onclick="saveBannerVideoUrl()">Lưu</button>
         </div>
       `;
@@ -4119,6 +4138,9 @@ function parseQuestionsWithCasesLocal(rawText) {
       const input = document.getElementById("banner-video-url-input");
       const url = input.value.trim();
       const id = extractYtId(url);
+      const pos = document.getElementById("banner-video-pos")?.value || "center";
+const valueToSave = id ? `${id}|${pos}` : "";
+
       if (!id) {
         alert("Link YouTube chưa hợp lệ.");
         return;
@@ -4126,10 +4148,11 @@ function parseQuestionsWithCasesLocal(rawText) {
       try {
         await api("/api/app-data/site_video", {
           method: "PUT",
-          body: { data: { url } }
+body: { data: { url, pos } }
         });
-        currentBannerVideoId = id;
-        renderBannerVideo(id);
+       currentBannerVideoId = valueToSave;
+renderBannerVideo(valueToSave);
+
         input.value = "";
         document.getElementById("banner-video-admin-box").classList.remove("open");
         if (typeof toast === "function") toast("Đã cập nhật video trang chủ!", "ok");
@@ -4139,17 +4162,20 @@ function parseQuestionsWithCasesLocal(rawText) {
       }
     };
 
-    async function loadSharedBannerVideo() {
-      try {
-        const res = await api("/api/app-data/site_video");
-        const url = (res && res.data && res.data.url) ? String(res.data.url).trim() : "";
-        const id = extractYtId(url);
-        if (id) {
-          currentBannerVideoId = id;
-          renderBannerVideo(id);
-        }
-      } catch (e) {}
+   async function loadSharedBannerVideo() {
+  try {
+    const res = await api("/api/app-data/site_video");
+    const url = (res && res.data && res.data.url) ? String(res.data.url).trim() : "";
+    const pos = (res && res.data && res.data.pos) ? String(res.data.pos).trim() : "center";
+    const id = extractYtId(url);
+    if (id) {
+      const value = `${id}|${pos}`;
+      currentBannerVideoId = value;
+      renderBannerVideo(value);
     }
+  } catch (e) {}
+}
+
 
     function syncVideoAdminBtn() {
       const btn = document.getElementById("banner-video-admin-btn");
