@@ -905,14 +905,7 @@ p, small, [class*="meta"], [class*="desc"], [class*="sub"] {
   border-radius: 8px !important;
 }
 
-/* ===== ĐỔI MÀU NỀN CÁC NÚT BẤM SANG XANH DA TRỜI ===== */
-:root {
-  --btn-bg: #1D6FA5 !important;       /* Xanh da trời dịu */
-  --btn-hover: #2589C8 !important;    /* Sáng hơn khi di chuột */
-  --btn-border: #4FA8E0 !important;
-  --btn-bottom: #124E78 !important;   /* Viền đáy tạo khối nổi */
-}
-
+/* ===== NÚT BẤM MÀU ĐỎ THỦY TINH TRONG SUỐT (RED GLASSMORPHISM) ===== */
 button,
 .btn,
 [class*="tab"],
@@ -921,11 +914,57 @@ button,
 [class*="folder-btn"],
 [class*="folder-chip"],
 [class*="folder-item"] {
-  background-color: var(--btn-bg) !important;
-  color: #FFFFFF !important;
-  border-color: var(--btn-border) !important;
-  border-bottom-color: var(--btn-bottom) !important;
+  background: rgba(220, 38, 38, 0.22) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  color: #FFE4E6 !important;
+  border: 1px solid rgba(252, 165, 165, 0.42) !important;
+  border-bottom: 1px solid rgba(220, 38, 38, 0.55) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  transition: all 0.2s ease !important;
 }
+
+button:hover,
+.btn:hover,
+[class*="tab"]:hover,
+[class*="chip"]:hover,
+[class*="folder"] button:hover {
+  background: rgba(239, 68, 68, 0.36) !important;
+  border-color: rgba(254, 202, 202, 0.72) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px rgba(220, 38, 38, 0.28) !important;
+}
+
+/* Nút đang chọn (active) hoặc nút chính: đỏ thủy tinh đậm hơn để nổi bật */
+button.primary,
+.btn-primary,
+button.active,
+[class*="tab"].active {
+  background: rgba(220, 38, 38, 0.48) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(254, 202, 202, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(220, 38, 38, 0.35) !important;
+}
+
+/* Trả ô tìm kiếm & ô lọc chuyên khoa về nền xám tối dịu mắt */
+input,
+select,
+textarea {
+  background-color: #2C3038 !important;
+  color: #ECEEF2 !important;
+  border: 1px solid #4A5160 !important;
+  box-shadow: none !important;
+}
+
+/* Giữ các ô đáp án trắc nghiệm (.opt-item) nền tối để dễ đọc */
+.opt-item {
+  background-color: #2C3038 !important;
+  border-color: #565D6D !important;
+  border-bottom-color: #16181D !important;
+  box-shadow: none !important;
+}
+
 
 button:hover,
 .btn:hover,
