@@ -905,6 +905,54 @@ p, small, [class*="meta"], [class*="desc"], [class*="sub"] {
   border-radius: 8px !important;
 }
 
+/* ===== ĐỔI MÀU NỀN CÁC NÚT BẤM SANG XANH DA TRỜI ===== */
+:root {
+  --btn-bg: #1D6FA5 !important;       /* Xanh da trời dịu */
+  --btn-hover: #2589C8 !important;    /* Sáng hơn khi di chuột */
+  --btn-border: #4FA8E0 !important;
+  --btn-bottom: #124E78 !important;   /* Viền đáy tạo khối nổi */
+}
+
+button,
+.btn,
+[class*="tab"],
+[class*="chip"],
+[class*="folder"] button,
+[class*="folder-btn"],
+[class*="folder-chip"],
+[class*="folder-item"] {
+  background-color: var(--btn-bg) !important;
+  color: #FFFFFF !important;
+  border-color: var(--btn-border) !important;
+  border-bottom-color: var(--btn-bottom) !important;
+}
+
+button:hover,
+.btn:hover,
+[class*="tab"]:hover,
+[class*="chip"]:hover,
+[class*="folder"] button:hover {
+  background-color: var(--btn-hover) !important;
+  border-color: #7CC4F0 !important;
+}
+
+/* Giữ nút đang chọn (active) nổi bật hơn */
+button.primary,
+.btn-primary,
+button.active,
+[class*="tab"].active {
+  background-color: #0EA5E9 !important;
+  color: #FFFFFF !important;
+  border-color: #7DD3FC !important;
+  border-bottom-color: #0369A1 !important;
+}
+
+/* Giữ các ô đáp án trắc nghiệm (.opt-item) nền tối để dễ đọc */
+.opt-item {
+  background-color: #2C3038 !important;
+  border-color: #565D6D !important;
+  border-bottom-color: #16181D !important;
+}
 
 
   </style>
