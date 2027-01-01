@@ -3959,7 +3959,7 @@ function parseQuestionsWithCasesLocal(rawText) {
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 8px !important;
-  z-index: 6 !important;
+ z-index: 20 !important;
   box-sizing: border-box !important;
 }
 
@@ -3978,16 +3978,18 @@ function parseQuestionsWithCasesLocal(rawText) {
 }
 
 #banner-video-drag-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 15 !important;
   display: none;
   cursor: grab;
   touch-action: none;
-  background: transparent;
-  border: 2px dashed rgba(56, 189, 248, 0.85);
+  background: rgba(14, 165, 233, 0.08);
+  border: 2px dashed rgba(56, 189, 248, 0.95) !important;
   border-radius: inherit;
+  box-sizing: border-box !important;
 }
+
 
 #banner-video-drag-overlay.active {
   display: block;
