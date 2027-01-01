@@ -3941,19 +3941,41 @@ function parseQuestionsWithCasesLocal(rawText) {
   transition: opacity 0.6s ease;
 
 }
-#banner-video-iframe.pos-top {
-  top: 0;
-  transform: translate(-50%, 0);
+#banner-video-admin-box {
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  width: calc(100% - 24px) !important;
+  max-width: 460px !important;
+  box-sizing: border-box !important;
 }
-#banner-video-iframe.pos-center {
-  top: 50%;
-  transform: translate(-50%, -50%);
+
+#banner-video-url-input {
+  flex: 1 1 100% !important;
+  min-width: 200px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
-#banner-video-iframe.pos-bottom {
-  top: auto;
-  bottom: 0;
-  transform: translate(-50%, 0);
+
+#banner-video-drag-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  cursor: grab;
+  touch-action: none;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1.5px dashed rgba(56, 189, 248, 0.8);
+  border-radius: inherit;
 }
+
+#banner-video-drag-overlay.active {
+  display: block;
+}
+
+#banner-video-drag-overlay:active {
+  cursor: grabbing;
+}
+
 
   #banner-video-empty {
     font-size: 13px;
@@ -4090,91 +4112,175 @@ function parseQuestionsWithCasesLocal(rawText) {
           allowfullscreen>
         </iframe>
         <button type="button" id="banner-video-admin-btn" onclick="toggleBannerVideoAdminBox()">Đổi video</button>
-        <div id="banner-video-admin-box">
-          <input id="banner-video-url-input" type="text" placeholder="Dán link YouTube muốn tự phát...">
-               <select id="banner-video-pos" style="padding:6px 8px;border-radius:6px;background:#22252B;color:#ECEEF2;border:1px solid rgba(255,255,255,0.18);font-size:12px;">
-       <option value="top">Hiện phần trên</option>
-       <option value="center" selected>Căn giữa</option>
-       <option value="bottom">Hiện phần dưới</option>
-     </select>
+        <div id="banner-video-drag-overlay" title="Kéo thả để căn góc video"></div>
+<div id="banner-video-admin-box">
+  <input id="banner-video-url-input" type="text" placeholder="Dán link YouTube muốn tự phát..." />
+  <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:170px;color:#ECEEF2;font-size:12px;">
+    <span>Zoom</span>
+    <input id="banner-video-zoom" type="range" min="1" max="2" step="0.05" value="1" oninput="updateBannerVideoTransform()" style="flex:1;" />
+  </div>
+  <button type="button" onclick="resetBannerVideoPos()" style="padding:6px 10px;font-size:12px;background:rgba(255,255,255,0.12);color:#ECEEF2;border:1px solid rgba(255,255,255,0.2);border-radius:6px;cursor:pointer;">Giữa</button>
+  <button type="button" id="banner-video-save-btn" onclick="saveBannerVideoUrl()">Lưu</button>
+</div>
 
-          <button type="button" id="banner-video-save-btn" onclick="saveBannerVideoUrl()">Lưu</button>
-        </div>
       `;
       splitWrap.appendChild(videoCard);
     }
 
-    function renderBannerVideo(id) {
-      const iframe = document.getElementById("banner-video-iframe");
-      const empty = document.getElementById("banner-video-empty");
-      if (!iframe || !empty) return;
-      if (id) {
-     iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1`;
-        iframe.style.display = "block";
-        empty.style.display = "none";
-            iframe.style.opacity = "0";
-     iframe.onload = function () {
-       setTimeout(() => {
-         if (iframe.style.display !== "none") iframe.style.opacity = "1";
-       }, 2500);
-     };
+   let bannerVideoState = { id: "", url: "", x: 50, y: 50, zoom: 1 };
 
+function applyBannerVideoTransform() {
+  const iframe = document.getElementById("banner-video-iframe");
+  if (!iframe) return;
+  iframe.style.left = `${bannerVideoState.x}%`;
+  iframe.style.top = `${bannerVideoState.y}%`;
+  iframe.style.transform = `translate(-50%, -50%) scale(${bannerVideoState.zoom})`;
+}
 
-      } else {
-        iframe.src = "";
-        iframe.style.display = "none";
-        empty.style.display = "block";
-      }
+window.updateBannerVideoTransform = function () {
+  const zoomInput = document.getElementById("banner-video-zoom");
+  if (zoomInput) bannerVideoState.zoom = parseFloat(zoomInput.value) || 1;
+  applyBannerVideoTransform();
+};
+
+window.resetBannerVideoPos = function () {
+  bannerVideoState.x = 50;
+  bannerVideoState.y = 50;
+  bannerVideoState.zoom = 1;
+  const zoomInput = document.getElementById("banner-video-zoom");
+  if (zoomInput) zoomInput.value = "1";
+  applyBannerVideoTransform();
+};
+
+function renderBannerVideo(id, opts) {
+  const iframe = document.getElementById("banner-video-iframe");
+  const empty = document.getElementById("banner-video-empty");
+  if (!iframe || !empty) return;
+
+  const cleanId = String(id || "").split("|")[0].trim();
+  if (opts) {
+    bannerVideoState.x = typeof opts.x === "number" ? opts.x : 50;
+    bannerVideoState.y = typeof opts.y === "number" ? opts.y : 50;
+    bannerVideoState.zoom = typeof opts.zoom === "number" ? opts.zoom : 1;
+  }
+  bannerVideoState.id = cleanId;
+
+  const zoomInput = document.getElementById("banner-video-zoom");
+  if (zoomInput) zoomInput.value = String(bannerVideoState.zoom);
+
+  if (cleanId) {
+    iframe.src = `https://www.youtube.com/embed/${cleanId}?autoplay=1&mute=1&loop=1&playlist=${cleanId}&controls=0&rel=0&modestbranding=1&iv_load_policy=3`;
+    iframe.style.display = "block";
+    empty.style.display = "none";
+    iframe.style.opacity = "0";
+    applyBannerVideoTransform();
+    iframe.onload = function () {
+      setTimeout(() => {
+        if (iframe.style.display !== "none") iframe.style.opacity = "1";
+      }, 2500);
+    };
+  } else {
+    iframe.src = "";
+    iframe.style.display = "none";
+    empty.style.display = "block";
+  }
+}
+
+(function bindBannerVideoDrag() {
+  const overlay = document.getElementById("banner-video-drag-overlay");
+  if (!overlay) return;
+  let dragging = false;
+  let startX = 0, startY = 0, origX = 50, origY = 50;
+
+  overlay.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    origX = bannerVideoState.x;
+    origY = bannerVideoState.y;
+    overlay.setPointerCapture(e.pointerId);
+  });
+
+  overlay.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const rect = overlay.getBoundingClientRect();
+    const dx = ((e.clientX - startX) / rect.width) * 100;
+    const dy = ((e.clientY - startY) / rect.height) * 100;
+    bannerVideoState.x = Math.max(-50, Math.min(150, Math.round((origX + dx) * 10) / 10));
+    bannerVideoState.y = Math.max(-50, Math.min(150, Math.round((origY + dy) * 10) / 10));
+    applyBannerVideoTransform();
+  });
+
+  const endDrag = () => { dragging = false; };
+  overlay.addEventListener("pointerup", endDrag);
+  overlay.addEventListener("pointercancel", endDrag);
+})();
+
+window.toggleBannerVideoAdminBox = function () {
+  if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
+  const box = document.getElementById("banner-video-admin-box");
+  const overlay = document.getElementById("banner-video-drag-overlay");
+  if (!box) return;
+  const open = box.classList.toggle("open");
+  if (overlay) overlay.classList.toggle("active", open);
+  const input = document.getElementById("banner-video-url-input");
+  if (open && input && !input.value) input.value = bannerVideoState.url || "";
+};
+
+window.saveBannerVideoUrl = async function () {
+  if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
+  const input = document.getElementById("banner-video-url-input");
+  const url = (input.value || bannerVideoState.url || "").trim();
+  const id = extractYtId(url);
+  if (!id) {
+    alert("Link YouTube chưa hợp lệ.");
+    return;
+  }
+  const payload = {
+    url,
+    x: bannerVideoState.x,
+    y: bannerVideoState.y,
+    zoom: bannerVideoState.zoom
+  };
+  try {
+    await api("/api/app-data/site_video", {
+      method: "PUT",
+      body: { data: payload }
+    });
+    const isNewVideo = id !== bannerVideoState.id;
+    bannerVideoState.url = url;
+    if (isNewVideo) {
+      renderBannerVideo(id, payload);
+    } else {
+      applyBannerVideoTransform();
     }
+    document.getElementById("banner-video-admin-box").classList.remove("open");
+    const overlay = document.getElementById("banner-video-drag-overlay");
+    if (overlay) overlay.classList.remove("active");
+    if (typeof toast === "function") toast("Đã lưu video và góc hiển thị!", "ok");
+    else alert("Đã lưu video và góc hiển thị!");
+  } catch (err) {
+    alert("Không lưu được lên server. Hãy kiểm tra lại bước thêm 'site_video' trong server.js.");
+  }
+};
 
-    window.toggleBannerVideoAdminBox = function () {
-      if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
-      const box = document.getElementById("banner-video-admin-box");
-      if (box) box.classList.toggle("open");
-    };
-
-    window.saveBannerVideoUrl = async function () {
-      if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
-      const input = document.getElementById("banner-video-url-input");
-      const url = input.value.trim();
-      const id = extractYtId(url);
-      const pos = document.getElementById("banner-video-pos")?.value || "center";
-const valueToSave = id ? `${id}|${pos}` : "";
-
-      if (!id) {
-        alert("Link YouTube chưa hợp lệ.");
-        return;
-      }
-      try {
-        await api("/api/app-data/site_video", {
-          method: "PUT",
-body: { data: { url, pos } }
-        });
-       currentBannerVideoId = valueToSave;
-renderBannerVideo(valueToSave);
-
-        input.value = "";
-        document.getElementById("banner-video-admin-box").classList.remove("open");
-        if (typeof toast === "function") toast("Đã cập nhật video trang chủ!", "ok");
-        else alert("Đã cập nhật video trang chủ!");
-      } catch (err) {
-        alert("Không lưu được lên server. Hãy kiểm tra lại bước thêm 'site_video' trong server.js.");
-      }
-    };
-
-   async function loadSharedBannerVideo() {
+async function loadSharedBannerVideo() {
   try {
     const res = await api("/api/app-data/site_video");
-    const url = (res && res.data && res.data.url) ? String(res.data.url).trim() : "";
-    const pos = (res && res.data && res.data.pos) ? String(res.data.pos).trim() : "center";
+    const data = (res && res.data) || {};
+    const url = data.url ? String(data.url).trim() : "";
     const id = extractYtId(url);
     if (id) {
-      const value = `${id}|${pos}`;
-      currentBannerVideoId = value;
-      renderBannerVideo(value);
+      bannerVideoState.url = url;
+      renderBannerVideo(id, {
+        x: typeof data.x === "number" ? data.x : 50,
+        y: typeof data.y === "number" ? data.y : 50,
+        zoom: typeof data.zoom === "number" ? data.zoom : 1
+      });
     }
   } catch (e) {}
 }
+
 
 
     function syncVideoAdminBtn() {
