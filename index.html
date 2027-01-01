@@ -4210,40 +4210,43 @@ function renderBannerVideo(id, opts) {
 }
 
 (function bindBannerVideoDrag() {
-  const overlay = document.getElementById("banner-video-drag-overlay");
-  if (!overlay) return;
+  let dragging = false;
+  let startX = 0, startY = 0, origX = 50, origY = 50;
 
-  // Hỗ trợ 2 ngón trên touchpad (kéo để dịch vị trí, chụm/mở để zoom)
-  overlay.addEventListener("wheel", (e) => {
+  // Bắt thao tác 2 ngón trên touchpad (kéo để dịch vị trí, chụm/mở để zoom)
+  document.addEventListener("wheel", (e) => {
+    const overlay = e.target.closest("#banner-video-drag-overlay");
+    if (!overlay || !overlay.classList.contains("active")) return;
     e.preventDefault();
     if (e.ctrlKey) {
-      const delta = -e.deltaY * 0.008;
+      const delta = -e.deltaY * 0.01;
       bannerVideoState.zoom = Math.max(1, Math.min(3, Math.round((bannerVideoState.zoom + delta) * 100) / 100));
     } else {
       const rect = overlay.getBoundingClientRect();
-      const dx = (-e.deltaX / rect.width) * 45;
-      const dy = (-e.deltaY / rect.height) * 45;
+      const dx = (-e.deltaX / rect.width) * 55;
+      const dy = (-e.deltaY / rect.height) * 55;
       bannerVideoState.x = Math.max(-50, Math.min(150, Math.round((bannerVideoState.x + dx) * 10) / 10));
       bannerVideoState.y = Math.max(-50, Math.min(150, Math.round((bannerVideoState.y + dy) * 10) / 10));
     }
     applyBannerVideoTransform();
   }, { passive: false });
 
-  // Hỗ trợ kéo chuột trái hoặc 1 ngón cảm ứng dự phòng
-  let dragging = false;
-  let startX = 0, startY = 0, origX = 50, origY = 50;
-
-  overlay.addEventListener("pointerdown", (e) => {
+  // Bắt kéo chuột trái hoặc 1 ngón cảm ứng
+  document.addEventListener("pointerdown", (e) => {
+    const overlay = e.target.closest("#banner-video-drag-overlay");
+    if (!overlay || !overlay.classList.contains("active")) return;
     dragging = true;
     startX = e.clientX;
     startY = e.clientY;
     origX = bannerVideoState.x;
     origY = bannerVideoState.y;
-    overlay.setPointerCapture(e.pointerId);
+    overlay.setPointerCapture?.(e.pointerId);
   });
 
-  overlay.addEventListener("pointermove", (e) => {
+  document.addEventListener("pointermove", (e) => {
     if (!dragging) return;
+    const overlay = document.getElementById("banner-video-drag-overlay");
+    if (!overlay) return;
     const rect = overlay.getBoundingClientRect();
     const dx = ((e.clientX - startX) / rect.width) * 100;
     const dy = ((e.clientY - startY) / rect.height) * 100;
@@ -4253,8 +4256,8 @@ function renderBannerVideo(id, opts) {
   });
 
   const endDrag = () => { dragging = false; };
-  overlay.addEventListener("pointerup", endDrag);
-  overlay.addEventListener("pointercancel", endDrag);
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
 })();
 
 window.toggleBannerVideoAdminBox = function () {
