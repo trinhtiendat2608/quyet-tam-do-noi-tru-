@@ -3526,23 +3526,35 @@ function parseQuestionsWithCasesLocal(rawText) {
       await Promise.all([loadFolders(), loadQuizzes(), loadSharedPlan(), refreshStats()]);
     })();
   </script>
-  <!-- ===== KHUNG PHÁT NHẠC YOUTUBE (CHỈ ADMIN ĐỔI LINK) ===== -->
+<!-- ===== NHẠC NỀN THƯ GIÃN (ADMIN ĐỔI, NGƯỜI DÙNG CHỈ BẬT/TẮT) ===== -->
 <style>
-  #yt-music-widget {
+  #music-fab-wrap {
     position: fixed;
     right: 16px;
     bottom: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-family: inherit;
+  }
+
+  /* Cửa sổ YouTube (chỉ Admin mới mở được) */
+  #yt-admin-panel {
+    display: none;
     width: 300px;
     background: #22252B;
     border: 1px solid #3A3F4A;
     border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    z-index: 9999;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     overflow: hidden;
-    font-family: inherit;
     color: #ECEEF2;
   }
-  #yt-music-header {
+  #yt-admin-panel.open {
+    display: block;
+  }
+  #yt-admin-panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3551,10 +3563,8 @@ function parseQuestionsWithCasesLocal(rawText) {
     border-bottom: 1px solid #3A3F4A;
     font-size: 13px;
     font-weight: 600;
-    cursor: pointer;
-    user-select: none;
   }
-  #yt-music-toggle {
+  #yt-admin-close {
     background: #2C3038 !important;
     color: #ECEEF2 !important;
     border: 1px solid #4A5160 !important;
@@ -3563,36 +3573,41 @@ function parseQuestionsWithCasesLocal(rawText) {
     font-size: 12px !important;
     cursor: pointer;
   }
-  /* Khi thu nhỏ dùng height: 0 để nhạc VẪN PHÁT ngầm */
-  #yt-music-body {
-    transition: all 0.2s ease;
+
+  /* Khung iframe: khi đóng panel vẫn ẩn gọn nhưng nhạc VẪN PHÁT ngầm */
+  #yt-frame-holder {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    left: -9999px;
+    bottom: -9999px;
+    opacity: 0;
+    pointer-events: none;
   }
-  #yt-music-widget.minimized #yt-music-body {
-    height: 0 !important;
-    overflow: hidden;
-    border: none;
-  }
-  #yt-music-frame-wrap {
+  #yt-admin-panel.open #yt-frame-holder {
     position: relative;
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 9;
+    left: auto;
+    bottom: auto;
+    opacity: 1;
+    pointer-events: auto;
     background: #141619;
   }
-  #yt-music-frame-wrap iframe {
+  #yt-frame-holder iframe {
     width: 100%;
     height: 100%;
     border: 0;
     display: block;
   }
+
   #yt-admin-controls {
-    display: none;
+    display: flex;
     padding: 8px;
     gap: 6px;
     background: #22252B;
     border-top: 1px solid #3A3F4A;
-  }
-  #yt-admin-controls.show {
-    display: flex;
   }
   #yt-url-input {
     flex: 1;
@@ -3602,7 +3617,7 @@ function parseQuestionsWithCasesLocal(rawText) {
     background: #2C3038 !important;
     color: #ECEEF2 !important;
     border: 1px solid #4A5160 !important;
-    border-radius: 6px;
+    border-radius: 6px !important;
   }
   #yt-save-btn {
     padding: 6px 10px !important;
@@ -3614,34 +3629,84 @@ function parseQuestionsWithCasesLocal(rawText) {
     cursor: pointer;
     white-space: nowrap;
   }
+
+  /* Thanh nút nổi ở góc dưới phải */
+  #music-btn-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #music-toggle-btn {
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    background: rgba(34, 37, 43, 0.92) !important;
+    color: #ECEEF2 !important;
+    border: 1px solid #4A5160 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+    cursor: pointer;
+  }
+  #music-toggle-btn.playing {
+    background: rgba(220, 38, 38, 0.35) !important;
+    border-color: rgba(252, 165, 165, 0.7) !important;
+    color: #FFFFFF !important;
+  }
+  #music-admin-open-btn {
+    display: none;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    background: #0EA5E9 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #7DD3FC !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+    cursor: pointer;
+  }
+  #music-admin-open-btn.show {
+    display: inline-flex;
+  }
 </style>
 
-<div id="yt-music-widget">
-  <div id="yt-music-header" onclick="toggleYtWidget()">
-    <span>Nhạc học bài</span>
-    <button type="button" id="yt-music-toggle">Thu nhỏ</button>
-  </div>
-  <div id="yt-music-body">
-    <div id="yt-music-frame-wrap">
-      <iframe
-        id="yt-music-iframe"
-        src=""
-        title="YouTube Music Player"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        allowfullscreen>
-      </iframe>
+<div id="music-fab-wrap">
+  <div id="yt-admin-panel">
+    <div id="yt-admin-panel-header">
+      <span>Quản lý nhạc nền (Admin)</span>
+      <button type="button" id="yt-admin-close" onclick="toggleAdminMusicPanel()">Đóng</button>
     </div>
+    <div id="yt-frame-slot"></div>
     <div id="yt-admin-controls">
       <input id="yt-url-input" type="text" placeholder="Dán link YouTube vào đây...">
       <button type="button" id="yt-save-btn" onclick="saveAdminYtLink()">Đổi</button>
     </div>
   </div>
+
+  <div id="music-btn-bar">
+    <button type="button" id="music-toggle-btn" onclick="toggleRelaxMusic()">
+      Nghe nhạc thư giãn
+    </button>
+    <button type="button" id="music-admin-open-btn" onclick="toggleAdminMusicPanel()">
+      Đổi nhạc
+    </button>
+  </div>
+</div>
+
+<!-- Khung chứa iframe mặc định (ẩn với người dùng thường) -->
+<div id="yt-frame-holder">
+  <iframe
+    id="yt-music-iframe"
+    src=""
+    title="Nhạc nền thư giãn"
+    allow="autoplay; encrypted-media"
+    allowfullscreen>
+  </iframe>
 </div>
 
 <script>
   (function () {
-    // Link dự phòng khi server chưa lưu bài nào (hãy dùng link video thường, không phải LIVE)
-    const DEFAULT_YT_URL = "";
+    let currentVideoId = "";
+    let isPlaying = false;
 
     function extractYtId(url) {
       if (!url) return "";
@@ -3649,45 +3714,96 @@ function parseQuestionsWithCasesLocal(rawText) {
       return m ? m[1] : (url.trim().length === 11 ? url.trim() : "");
     }
 
-    function loadYtVideo(url) {
-      const id = extractYtId(url);
-      if (!id) return false;
+    function sendYtCommand(func) {
       const iframe = document.getElementById("yt-music-iframe");
-      const newSrc = `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1`;
-      if (iframe && iframe.src !== newSrc) {
-        iframe.src = newSrc;
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: func, args: [] }),
+          "*"
+        );
       }
-      return true;
     }
 
-    window.toggleYtWidget = function () {
-      const w = document.getElementById("yt-music-widget");
-      const btn = document.getElementById("yt-music-toggle");
-      w.classList.toggle("minimized");
-      btn.textContent = w.classList.contains("minimized") ? "Mở" : "Thu nhỏ";
+    function updateToggleBtn() {
+      const btn = document.getElementById("music-toggle-btn");
+      if (!btn) return;
+      if (isPlaying) {
+        btn.classList.add("playing");
+        btn.textContent = "Tắt nhạc";
+      } else {
+        btn.classList.remove("playing");
+        btn.textContent = "Nghe nhạc thư giãn";
+      }
+    }
+
+    function setIframeVideo(id, autoPlay) {
+      const iframe = document.getElementById("yt-music-iframe");
+      if (!iframe || !id) return;
+      const ap = autoPlay ? 1 : 0;
+      iframe.src = `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1&loop=1&playlist=${id}&autoplay=${ap}&enablejsapi=1`;
+    }
+
+    // Người dùng thường & Admin: bấm để bật/tắt nhạc nền
+    window.toggleRelaxMusic = function () {
+      if (!currentVideoId) {
+        alert("Quản trị viên chưa cài đặt nhạc nền.");
+        return;
+      }
+      const iframe = document.getElementById("yt-music-iframe");
+      if (!isPlaying) {
+        isPlaying = true;
+        if (!iframe.src || !iframe.src.includes(currentVideoId)) {
+          setIframeVideo(currentVideoId, true);
+        } else {
+          sendYtCommand("unMute");
+          sendYtCommand("playVideo");
+        }
+      } else {
+        isPlaying = false;
+        sendYtCommand("pauseVideo");
+      }
+      updateToggleBtn();
     };
 
-    // 1. Tải link nhạc chung từ server cho TẤT CẢ mọi người
+    // Chỉ Admin: mở/đóng cửa sổ video YouTube + ô dán link
+    window.toggleAdminMusicPanel = function () {
+      if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
+      const panel = document.getElementById("yt-admin-panel");
+      const holder = document.getElementById("yt-frame-holder");
+      const slot = document.getElementById("yt-frame-slot");
+      const willOpen = !panel.classList.contains("open");
+
+      if (willOpen) {
+        slot.appendChild(holder);
+        panel.classList.add("open");
+        const iframe = document.getElementById("yt-music-iframe");
+        if (currentVideoId && (!iframe.src || !iframe.src.includes(currentVideoId))) {
+          setIframeVideo(currentVideoId, false);
+        }
+      } else {
+        panel.classList.remove("open");
+        document.body.appendChild(holder);
+      }
+    };
+
+    // Tải link nhạc chung từ server
     async function loadSharedMusic() {
       try {
         const res = await api("/api/app-data/site_music");
         const url = (res && res.data && res.data.url) ? String(res.data.url).trim() : "";
-        if (url && loadYtVideo(url)) return;
+        const id = extractYtId(url);
+        if (id) currentVideoId = id;
       } catch (e) {}
-      if (DEFAULT_YT_URL) loadYtVideo(DEFAULT_YT_URL);
     }
 
-    // 2. Chỉ Admin mới lưu được link nhạc mới lên server
+    // Chỉ Admin: lưu link nhạc mới lên server
     window.saveAdminYtLink = async function () {
-      if (typeof isSiteAdmin === "function" && !isSiteAdmin()) {
-        if (typeof toast === "function") toast("Chỉ quản trị viên mới đổi được nhạc.", "err");
-        else alert("Chỉ quản trị viên mới đổi được nhạc.");
-        return;
-      }
+      if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
       const input = document.getElementById("yt-url-input");
       const url = input.value.trim();
-      if (!extractYtId(url)) {
-        alert("Link YouTube chưa hợp lệ. Hãy dán link dạng youtube.com/watch?v=... hoặc youtu.be/...");
+      const id = extractYtId(url);
+      if (!id) {
+        alert("Link YouTube chưa hợp lệ. Hãy dán link video thường (không phải livestream).");
         return;
       }
       try {
@@ -3695,28 +3811,29 @@ function parseQuestionsWithCasesLocal(rawText) {
           method: "PUT",
           body: { data: { url } }
         });
-        loadYtVideo(url);
+        currentVideoId = id;
+        isPlaying = true;
+        setIframeVideo(id, true);
+        updateToggleBtn();
         input.value = "";
-        if (typeof toast === "function") toast("Đã đổi nhạc cho toàn bộ thành viên!", "ok");
-        else alert("Đã đổi nhạc cho toàn bộ thành viên!");
+        if (typeof toast === "function") toast("Đã cập nhật nhạc nền cho tất cả thành viên!", "ok");
+        else alert("Đã cập nhật nhạc nền cho tất cả thành viên!");
       } catch (err) {
         alert("Không lưu được lên server. Kiểm tra lại quyền admin hoặc kết nối.");
       }
     };
 
-    // 3. Hiện ô dán link chuẩn xác bằng hàm isSiteAdmin() có sẵn của web
     function checkAdmin() {
-      const ctrl = document.getElementById("yt-admin-controls");
-      if (!ctrl) return false;
+      const adminBtn = document.getElementById("music-admin-open-btn");
+      if (!adminBtn) return false;
       if (typeof isSiteAdmin === "function" && isSiteAdmin()) {
-        ctrl.classList.add("show");
+        adminBtn.classList.add("show");
         return true;
       }
       return false;
     }
 
     loadSharedMusic();
-
     let tries = 0;
     const adminTimer = setInterval(() => {
       tries++;
@@ -3724,6 +3841,7 @@ function parseQuestionsWithCasesLocal(rawText) {
     }, 500);
   })();
 </script>
+
 
 
 </body>
