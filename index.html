@@ -953,6 +953,53 @@ button.active,
   border-color: #565D6D !important;
   border-bottom-color: #16181D !important;
 }
+/* ===== ĐƯA THANH MENU XUỐNG HÀNG NGANG KÍN DƯỚI BANNER ===== */
+header.topbar {
+  height: auto !important;
+  min-height: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.topbar-inner {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  row-gap: 12px !important;
+  padding-bottom: 0 !important;
+}
+
+/* Đẩy thanh menu xuống hàng thứ 2, trải kín chiều ngang */
+header nav,
+.topbar nav,
+.topbar-inner nav {
+  order: 3 !important;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  background-color: #22252B !important;
+  border: 1px solid #3A3F4A !important;
+  border-radius: 10px 10px 0 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Chia đều 5 nút menu lấp kín toàn bộ hàng ngang */
+header nav > button,
+header nav > a,
+.topbar nav > button,
+.topbar nav > a,
+.topbar-inner nav > button,
+.topbar-inner nav > a {
+  flex: 1 1 0 !important;
+  text-align: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+}
 
 
   </style>
