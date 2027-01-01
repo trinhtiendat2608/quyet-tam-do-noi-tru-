@@ -4192,7 +4192,7 @@ function renderBannerVideo(id, opts) {
   if (zoomInput) zoomInput.value = String(bannerVideoState.zoom);
 
   if (cleanId) {
-    iframe.src = `https://www.youtube.com/embed/${cleanId}?autoplay=1&mute=1&loop=1&playlist=${cleanId}&controls=0&rel=0&modestbranding=1&iv_load_policy=3`;
+      iframe.src = `https://www.youtube.com/embed/${cleanId}?autoplay=1&mute=1&loop=1&playlist=${cleanId}&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&rel=0&playsinline=1&enablejsapi=1`;
     iframe.style.display = "block";
     empty.style.display = "none";
     iframe.style.opacity = "0";
@@ -4259,6 +4259,15 @@ function renderBannerVideo(id, opts) {
   document.addEventListener("pointerup", endDrag);
   document.addEventListener("pointercancel", endDrag);
 })();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  const iframe = document.getElementById("banner-video-iframe");
+  if (!iframe || !iframe.contentWindow) return;
+  iframe.contentWindow.postMessage(
+    JSON.stringify({ event: "command", func: "playVideo", args: "" }),
+    "*"
+  );
+});
 
 window.toggleBannerVideoAdminBox = function () {
   if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
