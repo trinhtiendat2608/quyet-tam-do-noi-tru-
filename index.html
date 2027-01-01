@@ -4006,21 +4006,33 @@ function parseQuestionsWithCasesLocal(rawText) {
       return m ? m[1] : (url.trim().length === 11 ? url.trim() : "");
     }
 
-    function findCountdownCard() {
+       function findCountdownCard() {
       const candidates = document.querySelectorAll("section, div");
       for (const el of candidates) {
         if (el.id === "countdown-video-split" || el.id === "banner-video-card") continue;
-        const txt = el.textContent || "";
-        if (txt.includes("ĐẾM NGƯỢC ĐẾN NGÀY THI") && el.children.length > 0 && el.offsetHeight > 60 && el.offsetHeight < 360) {
-          // Chọn khối ngoài cùng gọn nhất chứa toàn bộ banner đếm ngược
-          if (el.parentElement && !(el.parentElement.textContent || "").includes("Phòng thi")) {
-            continue;
+        const txt = (el.textContent || "").toUpperCase();
+        if (
+          txt.includes("ĐẾM NGƯỢC ĐẾN NGÀY THI") &&
+          txt.includes("NGÀY") &&
+          txt.includes("GIỜ") &&
+          el.offsetHeight >= 60 &&
+          el.offsetHeight <= 360
+        ) {
+          // Chọn đúng thẻ bọc ngoài cùng của banner đếm ngược (không lấy toàn trang)
+          let card = el;
+          while (
+            card.parentElement &&
+            !(card.parentElement.textContent || "").includes("Phòng thi") &&
+            card.parentElement.tagName !== "BODY"
+          ) {
+            card = card.parentElement;
           }
-          return el;
+          return card;
         }
       }
       return null;
     }
+
 
     function mountSplitBanner() {
       if (document.getElementById("countdown-video-split")) return;
@@ -4125,7 +4137,16 @@ function parseQuestionsWithCasesLocal(rawText) {
       }
     }
 
-    mountSplitBanner();
+ mountSplitBanner();
+ let splitTries = 0;
+ const splitTimer = setInterval(() => {
+   splitTries++;
+   if (document.getElementById("countdown-video-split") || splitTries > 20) {
+     clearInterval(splitTimer);
+   } else {
+     mountSplitBanner();
+   }
+ }, 300);
     loadSharedBannerVideo();
     syncVideoAdminBtn();
     setInterval(syncVideoAdminBtn, 500);
