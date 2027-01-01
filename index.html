@@ -3942,17 +3942,38 @@ function parseQuestionsWithCasesLocal(rawText) {
 
 }
 #banner-video-admin-box {
-  flex-wrap: wrap !important;
-  gap: 8px !important;
-  width: calc(100% - 24px) !important;
-  max-width: 460px !important;
+  position: absolute !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: 10px !important;
+  top: auto !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: none !important;
+  display: none;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+  background: rgba(20, 22, 25, 0.88) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 8px !important;
+  z-index: 6 !important;
   box-sizing: border-box !important;
 }
 
+#banner-video-admin-box.open {
+  display: flex !important;
+}
+
 #banner-video-url-input {
-  flex: 1 1 100% !important;
-  min-width: 200px !important;
-  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 6px 8px !important;
+  font-size: 12px !important;
   box-sizing: border-box !important;
 }
 
@@ -3963,8 +3984,8 @@ function parseQuestionsWithCasesLocal(rawText) {
   display: none;
   cursor: grab;
   touch-action: none;
-  background: rgba(14, 165, 233, 0.08);
-  border: 1.5px dashed rgba(56, 189, 248, 0.8);
+  background: transparent;
+  border: 2px dashed rgba(56, 189, 248, 0.85);
   border-radius: inherit;
 }
 
@@ -3975,6 +3996,7 @@ function parseQuestionsWithCasesLocal(rawText) {
 #banner-video-drag-overlay:active {
   cursor: grabbing;
 }
+
 
 
   #banner-video-empty {
@@ -4115,13 +4137,10 @@ function parseQuestionsWithCasesLocal(rawText) {
         <div id="banner-video-drag-overlay" title="Kéo thả để căn góc video"></div>
 <div id="banner-video-admin-box">
   <input id="banner-video-url-input" type="text" placeholder="Dán link YouTube muốn tự phát..." />
-  <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:170px;color:#ECEEF2;font-size:12px;">
-    <span>Zoom</span>
-    <input id="banner-video-zoom" type="range" min="1" max="2" step="0.05" value="1" oninput="updateBannerVideoTransform()" style="flex:1;" />
-  </div>
-  <button type="button" onclick="resetBannerVideoPos()" style="padding:6px 10px;font-size:12px;background:rgba(255,255,255,0.12);color:#ECEEF2;border:1px solid rgba(255,255,255,0.2);border-radius:6px;cursor:pointer;">Giữa</button>
+  <button type="button" onclick="resetBannerVideoPos()" style="padding:6px 10px;font-size:12px;background:rgba(255,255,255,0.12);color:#ECEEF2;border:1px solid rgba(255,255,255,0.2);border-radius:6px;cursor:pointer;white-space:nowrap;">Giữa</button>
   <button type="button" id="banner-video-save-btn" onclick="saveBannerVideoUrl()">Lưu</button>
 </div>
+
 
       `;
       splitWrap.appendChild(videoCard);
@@ -4189,6 +4208,24 @@ function renderBannerVideo(id, opts) {
 (function bindBannerVideoDrag() {
   const overlay = document.getElementById("banner-video-drag-overlay");
   if (!overlay) return;
+
+  // Hỗ trợ 2 ngón trên touchpad (kéo để dịch vị trí, chụm/mở để zoom)
+  overlay.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    if (e.ctrlKey) {
+      const delta = -e.deltaY * 0.008;
+      bannerVideoState.zoom = Math.max(1, Math.min(3, Math.round((bannerVideoState.zoom + delta) * 100) / 100));
+    } else {
+      const rect = overlay.getBoundingClientRect();
+      const dx = (-e.deltaX / rect.width) * 45;
+      const dy = (-e.deltaY / rect.height) * 45;
+      bannerVideoState.x = Math.max(-50, Math.min(150, Math.round((bannerVideoState.x + dx) * 10) / 10));
+      bannerVideoState.y = Math.max(-50, Math.min(150, Math.round((bannerVideoState.y + dy) * 10) / 10));
+    }
+    applyBannerVideoTransform();
+  }, { passive: false });
+
+  // Hỗ trợ kéo chuột trái hoặc 1 ngón cảm ứng dự phòng
   let dragging = false;
   let startX = 0, startY = 0, origX = 50, origY = 50;
 
@@ -4220,12 +4257,17 @@ window.toggleBannerVideoAdminBox = function () {
   if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
   const box = document.getElementById("banner-video-admin-box");
   const overlay = document.getElementById("banner-video-drag-overlay");
+  const iframe = document.getElementById("banner-video-iframe");
   if (!box) return;
   const open = box.classList.toggle("open");
   if (overlay) overlay.classList.toggle("active", open);
+  if (open && iframe && iframe.style.display !== "none") {
+    iframe.style.opacity = "1";
+  }
   const input = document.getElementById("banner-video-url-input");
   if (open && input && !input.value) input.value = bannerVideoState.url || "";
 };
+
 
 window.saveBannerVideoUrl = async function () {
   if (typeof isSiteAdmin !== "function" || !isSiteAdmin()) return;
