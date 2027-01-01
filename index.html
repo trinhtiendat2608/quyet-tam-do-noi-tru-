@@ -864,6 +864,46 @@ p, small, [class*="meta"], [class*="desc"], [class*="sub"] {
   color: var(--muted) !important;
 }
 
+/* ===== HIỆN RÕ ĐÁP ÁN ĐANG CHỌN, ĐÚNG (.correct) & SAI (.wrong) ===== */
+.opt-item.selected {
+  background-color: rgba(37, 99, 235, 0.28) !important;
+  border: 2px solid #3B82F6 !important;
+  border-bottom: 3px solid #1D4ED8 !important;
+  color: #FFFFFF !important;
+}
+
+.opt-item.correct {
+  background-color: rgba(22, 163, 74, 0.26) !important;
+  border: 2px solid #22C55E !important;
+  border-bottom: 3px solid #15803D !important;
+  color: #FFFFFF !important;
+}
+
+.opt-item.wrong {
+  background-color: rgba(220, 38, 38, 0.26) !important;
+  border: 2px solid #EF4444 !important;
+  border-bottom: 3px solid #B91C1C !important;
+  color: #FFFFFF !important;
+}
+
+/* Chữ và ký hiệu A/B/C/D bên trong luôn sáng rõ */
+.opt-item.selected *,
+.opt-item.correct *,
+.opt-item.wrong * {
+  color: #FFFFFF !important;
+}
+
+/* Tối hóa hộp đồng hồ đếm ngược 29:49 nếu vẫn còn nền trắng */
+.timer,
+.exam-timer,
+[class*="timer"],
+[class*="clock"],
+[id*="timer"] {
+  background-color: #2C3038 !important;
+  color: #F3F4F6 !important;
+  border: 1px solid #565D6D !important;
+  border-radius: 8px !important;
+}
 
 
 
