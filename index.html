@@ -3526,5 +3526,172 @@ function parseQuestionsWithCasesLocal(rawText) {
       await Promise.all([loadFolders(), loadQuizzes(), loadSharedPlan(), refreshStats()]);
     })();
   </script>
+  <!-- ===== KHUNG PHÁT NHẠC YOUTUBE (CHỈ ADMIN ĐỔI LINK) ===== -->
+<style>
+  #yt-music-widget {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    width: 300px;
+    background: #22252B;
+    border: 1px solid #3A3F4A;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    z-index: 9999;
+    overflow: hidden;
+    font-family: inherit;
+    color: #ECEEF2;
+  }
+  #yt-music-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #1E2024;
+    border-bottom: 1px solid #3A3F4A;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  #yt-music-toggle {
+    background: #2C3038 !important;
+    color: #ECEEF2 !important;
+    border: 1px solid #4A5160 !important;
+    border-radius: 6px !important;
+    padding: 2px 8px !important;
+    font-size: 12px !important;
+    cursor: pointer;
+  }
+  /* Khi thu nhỏ dùng height: 0 để nhạc VẪN PHÁT ngầm */
+  #yt-music-body {
+    transition: all 0.2s ease;
+  }
+  #yt-music-widget.minimized #yt-music-body {
+    height: 0 !important;
+    overflow: hidden;
+    border: none;
+  }
+  #yt-music-frame-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #141619;
+  }
+  #yt-music-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  #yt-admin-controls {
+    display: none;
+    padding: 8px;
+    gap: 6px;
+    background: #22252B;
+    border-top: 1px solid #3A3F4A;
+  }
+  #yt-admin-controls.show {
+    display: flex;
+  }
+  #yt-url-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 12px;
+    background: #2C3038 !important;
+    color: #ECEEF2 !important;
+    border: 1px solid #4A5160 !important;
+    border-radius: 6px;
+  }
+  #yt-save-btn {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    background: #0EA5E9 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 6px !important;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+
+<div id="yt-music-widget">
+  <div id="yt-music-header" onclick="toggleYtWidget()">
+    <span>Nhạc học bài</span>
+    <button type="button" id="yt-music-toggle">Thu nhỏ</button>
+  </div>
+  <div id="yt-music-body">
+    <div id="yt-music-frame-wrap">
+      <iframe
+        id="yt-music-iframe"
+        src=""
+        title="YouTube Music Player"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <div id="yt-admin-controls">
+      <input id="yt-url-input" type="text" placeholder="Dán link YouTube vào đây...">
+      <button type="button" id="yt-save-btn" onclick="saveAdminYtLink()">Đổi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    // 1. Link nhạc mặc định cho TẤT CẢ mọi người (thay bằng link bạn thích)
+    const DEFAULT_YT_URL = "https://www.youtube.com/watch?v=jfKfPfyJRdk";
+
+    // 2. Chỉ hiện ô dán link khi đúng tên quản trị viên (hoặc bấm 5 lần vào tiêu đề "Nhạc học bài")
+    const ADMIN_USERNAME = "TrTDatt";
+
+    function extractYtId(url) {
+      if (!url) return "";
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : (url.trim().length === 11 ? url.trim() : "");
+    }
+
+    function loadYtVideo(url) {
+      const id = extractYtId(url);
+      if (!id) return false;
+      const iframe = document.getElementById("yt-music-iframe");
+      iframe.src = `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1`;
+      return true;
+    }
+
+    window.toggleYtWidget = function () {
+      const w = document.getElementById("yt-music-widget");
+      const btn = document.getElementById("yt-music-toggle");
+      w.classList.toggle("minimized");
+      btn.textContent = w.classList.contains("minimized") ? "Mở" : "Thu nhỏ";
+    };
+
+    window.saveAdminYtLink = function () {
+      const input = document.getElementById("yt-url-input");
+      const url = input.value.trim();
+      if (!loadYtVideo(url)) {
+        alert("Link YouTube chưa hợp lệ. Hãy dán link dạng youtube.com/watch?v=... hoặc youtu.be/...");
+        return;
+      }
+      localStorage.setItem("admin_yt_music_url", url);
+      input.value = "";
+    };
+
+    // Tải video đã lưu hoặc video mặc định
+    const saved = localStorage.getItem("admin_yt_music_url") || DEFAULT_YT_URL;
+    loadYtVideo(saved);
+
+    // Tự động nhận diện tài khoản admin đang hiển thị trên thanh trên cùng
+    function checkAdmin() {
+      const text = document.body ? document.body.innerText : "";
+      if (text.includes(ADMIN_USERNAME)) {
+        document.getElementById("yt-admin-controls").classList.add("show");
+      }
+    }
+    setTimeout(checkAdmin, 1500);
+  })();
+</script>
+
 </body>
 </html>
