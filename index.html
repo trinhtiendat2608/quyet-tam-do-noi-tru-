@@ -1039,7 +1039,59 @@ header nav > a,
   margin: 0 !important;
   padding: 10px 12px !important;
 }
+/* ===== FIX NỀN & MÀU CHỮ TRANG BẢNG XẾP HẠNG ===== */
+/* 1. Khung tiêu đề "Bảng Xếp Hạng Toàn Nhóm": chuyển sang nền xám tối đồng bộ */
+.leaderboard-hero,
+.ranking-hero,
+.rank-hero,
+[class*="leader"] [class*="hero"],
+[class*="rank"] [class*="hero"],
+[class*="podium"] {
+  background-color: #22252B !important;
+  background-image: none !important;
+  color: #ECEEF2 !important;
+  border: 1px solid #3A3F4A !important;
+  border-radius: 10px !important;
+}
 
+/* 2. Ô người vô địch (#1) ở giữa: chuyển sang nền vàng đồng trầm sang trọng, rõ tên */
+[class*="podium"] > div:nth-child(2),
+[class*="podium-card"]:nth-child(2),
+[class*="rank-1"],
+[class*="first"],
+[class*="gold"],
+.top-1 {
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.28) 0%, #26292E 100%) !important;
+  border: 2px solid rgba(251, 191, 36, 0.65) !important;
+  border-bottom: 3px solid #B45309 !important;
+  color: #FFFFFF !important;
+}
+
+/* 3. Ép sáng rõ tên và điểm số trên cả 3 bục #1, #2, #3 */
+[class*="podium"] *,
+[class*="rank-card"] *,
+[class*="top-card"] * {
+  color: #F3F4F6 !important;
+}
+
+/* Điểm số nổi màu vàng ấm trên nền tối */
+[class*="podium"] [class*="score"],
+[class*="podium"] [class*="avg"],
+[class*="podium"] [class*="point"],
+[class*="rank-card"] [class*="score"] {
+  color: #FCD34D !important;
+  font-weight: 700 !important;
+}
+
+/* Riêng nút trên nền sáng/tối ở trang bảng xếp hạng giữ màu đỏ đậm dễ nhìn */
+[class*="hero"] button,
+header nav button,
+header nav a {
+  background: rgba(185, 28, 28, 0.45) !important;
+  color: #FFFFFF !important;
+}
+
+    
 
   </style>
 </head>
