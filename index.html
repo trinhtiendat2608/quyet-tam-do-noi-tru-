@@ -2778,7 +2778,7 @@ function parseQuestionsWithCasesLocal(rawText) {
       const subj = document.getElementById("quizSubjectFilter").value;
       const list = allQuizzes.filter(function (q) {
         const fid = quizFoldersState.map[q._id] || "";
-        const okFolder = activeQuizFolder === "all" || (activeQuizFolder === "none" ? !fid : fid === activeQuizFolder);
+      const okFolder = (activeQuizFolder === "all" || activeQuizFolder === "none") ? !fid : fid === activeQuizFolder;
         const okSubj = !subj || (q.subject || "Chung") === subj;
         const okKw = !kw || (q.title + " " + q.subject + " " + q.creatorName).toLowerCase().includes(kw);
         return okFolder && okSubj && okKw;
