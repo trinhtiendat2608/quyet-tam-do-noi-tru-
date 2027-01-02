@@ -1412,6 +1412,40 @@ header nav a.active,
   border: 1px solid #30343f !important;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6) !important;
 }
+/* Tăng khoảng trống bên phải để bánh răng không đè vào số */
+.folder-chip.has-gear {
+  padding-right: 44px !important;
+}
+
+/* Thu nhỏ bánh răng tối đa, bỏ sạch nền/viền/kích thước thừa */
+.folder-chip-wrap .folder-gear-btn {
+  position: absolute !important;
+  right: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #6b7280 !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.folder-chip-wrap .folder-gear-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #f3f4f6 !important;
+}
 
 
   </style>
