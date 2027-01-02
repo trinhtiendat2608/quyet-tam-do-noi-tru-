@@ -1446,6 +1446,29 @@ header nav a.active,
   background: rgba(255, 255, 255, 0.12) !important;
   color: #f3f4f6 !important;
 }
+/* Fix dark mode cho khung tiêu đề Kho tài liệu */
+#docsTab .hero,
+#docsTab .hero-card,
+#docsTab .page-header,
+#docsTab .section-banner,
+#docsView .hero,
+#docsView .hero-card,
+#docsView .section-banner,
+.docs-hero {
+  background: #181a20 !important;
+  border: 1px solid #30343f !important;
+  color: #f3f4f6 !important;
+}
+
+#docsTab h1, #docsTab h2, #docsTab h3,
+#docsView h1, #docsView h2, #docsView h3,
+.docs-hero h1, .docs-hero h2, .docs-hero h3 {
+  color: #f9fafb !important;
+}
+
+#docsTab p, #docsView p, .docs-hero p {
+  color: #9ca3af !important;
+}
 
 
   </style>
@@ -2008,6 +2031,19 @@ header nav a.active,
       el.textContent = msg;
       area.appendChild(el);
       setTimeout(function () { el.remove(); }, 4200);
+    }
+    function fixMojibake(str) {
+      if (!str || typeof str !== "string") return str || "";
+      try {
+        // Chỉ chuyển đổi nếu có dấu hiệu lỗi Latin-1 (Ã, Ä, Å, Æ, á»...)
+        if (!/[ÃÄÅÆÂ]|á»|áº/.test(str)) return str;
+        const bytes = new Uint8Array(str.length);
+        for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i) & 0xff;
+        const decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        return decoded || str;
+      } catch (e) {
+        return str;
+      }
     }
 
     function escapeHtml(str) {
@@ -3894,7 +3930,7 @@ function parseQuestionsWithCasesLocal(rawText) {
       const subj = document.getElementById("docSubjectFilter").value;
       const list = allDocs.filter(function (d) {
         const fid = docFoldersState.map[d._id] || "";
-        const okFolder = activeDocFolder === "all" || (activeDocFolder === "none" ? !fid : fid === activeDocFolder);
+      const okFolder = (activeDocFolder === "all" || activeDocFolder === "none") ? !fid : fid === activeDocFolder;
         const okSubj = !subj || (d.subject || "Chung") === subj;
         const okKw = !kw || (d.title + " " + d.description + " " + d.filename + " " + d.uploaderName).toLowerCase().includes(kw);
         return okFolder && okSubj && okKw;
