@@ -1166,6 +1166,125 @@ header nav a.active,
   background: rgba(220, 38, 38, 0.25) !important;
   color: #fecaca !important;
 }
+/* Giao diện thư mục to hơn + nút bánh răng tùy chọn */
+#quizFoldersList,
+#docFoldersList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+  overflow: visible !important;
+}
+
+.folder-chip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.folder-chip {
+  min-height: 48px !important;
+  padding: 10px 16px !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #30343f !important;
+  background: #1b1e26 !important;
+  color: #e5e7eb !important;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.folder-chip:hover {
+  background: #232732 !important;
+  border-color: #4b5563 !important;
+}
+
+.folder-chip.active {
+  background: #242c3d !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+
+.folder-chip.has-gear {
+  padding-right: 40px !important;
+}
+
+.folder-gear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.folder-gear-btn:hover {
+  background: #2d3240;
+  border-color: #404656;
+  color: #ffffff;
+}
+
+.folder-gear-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 175px;
+  background: #181a20;
+  border: 1px solid #30343f;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  z-index: 1200;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.folder-gear-menu.open {
+  display: flex;
+}
+
+.folder-gear-item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 7px;
+  border: 1px solid #2b2f3b;
+  background: #222630;
+  color: #f3f4f6;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.folder-gear-item:hover {
+  background: #2d3240;
+  color: #ffffff;
+}
+
+.folder-gear-item.danger {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #f87171;
+}
+
+.folder-gear-item.danger:hover {
+  background: rgba(220, 38, 38, 0.25);
+  color: #fecaca;
+}
 
 
   </style>
@@ -1952,26 +2071,50 @@ header nav a.active,
           const crumbs = getFolderBreadcrumb(state.folders, activeObj.id).map(function (f) { return escapeHtml(f.name); }).join(" / ");
           html += '<button type="button" class="folder-chip" onclick="selectFolder(\'' + type + '\', \'' + backTarget + '\')">&#8592; ' + crumbs + '</button>';
         }
-
         const currentParent = activeObj ? activeObj.id : null;
         getFolderChildren(state.folders, currentParent).forEach(function (f) {
           const descIds = getDescendantIds(state.folders, f.id);
           const cnt = items.filter(function (it) { return descIds.indexOf(state.map[it._id]) !== -1; }).length;
-          html += '<button type="button" class="folder-chip ' + (active === f.id ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'' + f.id + '\')">&#128193; ' + escapeHtml(f.name) + ' <span class="folder-count">' + cnt + '</span></button>';
+          const menuId = "fgear_" + type + "_" + f.id;
+          html += '<div class="folder-chip-wrap">' +
+            '<button type="button" class="folder-chip has-gear ' + (active === f.id ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'' + f.id + '\')">' +
+              '&#128193; ' + escapeHtml(f.name) + ' <span class="folder-count">' + cnt + '</span>' +
+            '</button>' +
+            '<button type="button" class="folder-gear-btn" title="Tùy chọn thư mục" onclick="toggleFolderGearMenu(event, \'' + menuId + '\')">&#9881;</button>' +
+            '<div class="folder-gear-menu" id="' + menuId + '" onclick="event.stopPropagation()">' +
+              '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); createFolderPrompt(\'' + type + '\', \'' + f.id + '\')">+ Thêm thư mục con</button>' +
+              '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); renameFolderById(\'' + type + '\', \'' + f.id + '\')">Đổi tên</button>' +
+              '<button type="button" class="folder-gear-item danger" onclick="closeAllFolderGearMenus(); deleteFolderById(\'' + type + '\', \'' + f.id + '\')">Xóa thư mục</button>' +
+            '</div>' +
+          '</div>';
         });
 
-        if (activeObj) {
-          html += '<button type="button" class="btn secondary sm" onclick="createFolderPrompt(\'' + type + '\', \'' + activeObj.id + '\')">+ Thư mục con</button>';
-          html += '<button type="button" class="btn secondary sm" onclick="renameActiveFolder(\'' + type + '\')">Đổi tên</button>';
-          html += '<button type="button" class="btn danger sm" onclick="deleteActiveFolder(\'' + type + '\')">Xóa thư mục</button>';
-        }
         listEl.innerHTML = html;
       }
       build("quizzes");
       build("docs");
     }
 
+    function closeAllFolderGearMenus() {
+      document.querySelectorAll(".folder-gear-menu.open").forEach(function (el) {
+        el.classList.remove("open");
+      });
+    }
+
+    function toggleFolderGearMenu(ev, menuId) {
+      ev.stopPropagation();
+      const target = document.getElementById(menuId);
+      const isOpen = target && target.classList.contains("open");
+      closeAllFolderGearMenus();
+      if (target && !isOpen) target.classList.add("open");
+    }
+
+    document.addEventListener("click", function () {
+      closeAllFolderGearMenus();
+    });
+
     function selectFolder(type, folderId) {
+      closeAllFolderGearMenus();
       if (type === "quizzes") { activeQuizFolder = folderId; renderQuizzes(); }
       else { activeDocFolder = folderId; renderDocs(); }
       renderFolderBars();
@@ -1987,16 +2130,15 @@ header nav a.active,
       state.folders.push({ id: id, name: name.trim(), parentId: parentId || null });
       try {
         await saveFolders(type);
-        selectFolder(type, id);
+        selectFolder(type, parentId || id);
         toast("Đã tạo thư mục \"" + name.trim() + "\"!", "ok");
       } catch (err) { toast(err.message, "err"); }
     }
 
-    async function renameActiveFolder(type) {
+    async function renameFolderById(type, folderId) {
       if (!currentUser) { openAuthModal("login"); return; }
       const state = type === "quizzes" ? quizFoldersState : docFoldersState;
-      const active = type === "quizzes" ? activeQuizFolder : activeDocFolder;
-      const folder = state.folders.find(function (f) { return f.id === active; });
+      const folder = state.folders.find(function (f) { return f.id === folderId; });
       if (!folder) return;
       const name = prompt("Nhập tên mới cho thư mục:", folder.name);
       if (!name || !name.trim()) return;
@@ -2009,12 +2151,17 @@ header nav a.active,
       } catch (err) { toast(err.message, "err"); }
     }
 
-    async function deleteActiveFolder(type) {
+    async function renameActiveFolder(type) {
+      const active = type === "quizzes" ? activeQuizFolder : activeDocFolder;
+      await renameFolderById(type, active);
+    }
+
+    async function deleteFolderById(type, folderId) {
       if (!currentUser) { openAuthModal("login"); return; }
       if (!confirm("Xóa thư mục này (và các thư mục con nếu có)? Đề/tài liệu bên trong sẽ không bị mất, chỉ chuyển về 'Chưa phân loại'.")) return;
       const state = type === "quizzes" ? quizFoldersState : docFoldersState;
       const active = type === "quizzes" ? activeQuizFolder : activeDocFolder;
-      const cur = state.folders.find(function (f) { return f.id === active; });
+      const cur = state.folders.find(function (f) { return f.id === folderId; });
       const backTo = (cur && cur.parentId) ? cur.parentId : "all";
       const toDelete = [];
       const visited = {};
@@ -2024,15 +2171,25 @@ header nav a.active,
         toDelete.push(id);
         state.folders.forEach(function (f) { if (f.parentId === id) collect(f.id); });
       }
-      collect(active);
+      collect(folderId);
       state.folders = state.folders.filter(function (f) { return toDelete.indexOf(f.id) === -1; });
       Object.keys(state.map).forEach(function (k) { if (toDelete.indexOf(state.map[k]) !== -1) delete state.map[k]; });
       try {
         await saveFolders(type);
-        selectFolder(type, backTo);
+        if (toDelete.indexOf(active) !== -1) selectFolder(type, backTo);
+        else {
+          renderFolderBars();
+          if (type === "quizzes") renderQuizzes(); else renderDocs();
+        }
         toast("Đã xóa thư mục.", "ok");
       } catch (err) { toast(err.message, "err"); }
     }
+
+    async function deleteActiveFolder(type) {
+      const active = type === "quizzes" ? activeQuizFolder : activeDocFolder;
+      await deleteFolderById(type, active);
+    }
+
 
 
       function openMoveFolderModal(type, itemId, itemTitle) {
