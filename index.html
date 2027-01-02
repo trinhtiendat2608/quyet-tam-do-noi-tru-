@@ -1469,6 +1469,61 @@ header nav a.active,
 #docsTab p, #docsView p, .docs-hero p {
   color: #9ca3af !important;
 }
+/* Fix đồng bộ nền tối cho các khung tiêu đề trắng ở Kho tài liệu, Lịch sử, Kế hoạch */
+main section > div:first-child,
+.tab-pane > div:first-child,
+.view > div:first-child,
+.page-head,
+.page-header,
+.section-head,
+.section-header,
+.panel-head,
+.panel-header,
+.card-head,
+.card-header,
+.hero,
+.hero-card,
+.hero-box,
+.banner,
+.top-banner,
+.sub-banner {
+  background: #181a20 !important;
+  background-image: none !important;
+  border: 1px solid #30343f !important;
+  color: #f3f4f6 !important;
+}
+
+main section > div:first-child h1,
+main section > div:first-child h2,
+main section > div:first-child h3,
+.tab-pane > div:first-child h1,
+.tab-pane > div:first-child h2,
+.tab-pane > div:first-child h3,
+.page-head h1, .page-head h2, .page-head h3,
+.page-header h1, .page-header h2, .page-header h3,
+.section-head h1, .section-head h2, .section-head h3,
+.hero h1, .hero h2, .hero h3,
+.hero-card h1, .hero-card h2, .hero-card h3 {
+  color: #f9fafb !important;
+}
+
+main section > div:first-child p,
+.tab-pane > div:first-child p,
+.page-head p,
+.page-header p,
+.section-head p,
+.hero p,
+.hero-card p {
+  color: #9ca3af !important;
+}
+
+/* Fix ô trống ("Chưa có mục kế hoạch chung nào.", "Chưa có đề thi...", v.v.) */
+.empty,
+.empty-state {
+  background: #181a20 !important;
+  border: 1px dashed #323644 !important;
+  color: #9ca3af !important;
+}
 
 
   </style>
