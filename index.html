@@ -1524,6 +1524,61 @@ main section > div:first-child p,
   border: 1px dashed #323644 !important;
   color: #9ca3af !important;
 }
+/* Ẩn ô Tất cả chuyên khoa & nút Làm mới ở cả Ngân hàng đề và Kho tài liệu */
+#quizSubjectFilter,
+#docSubjectFilter,
+button[onclick="loadQuizzes()"],
+button[onclick="loadDocs()"] {
+  display: none !important;
+}
+
+/* Xếp hàng mẹ trên, hàng con dưới cho thanh thư mục */
+#quizFoldersList,
+#docFoldersList {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  overflow: visible !important;
+}
+
+.folder-row-main,
+.folder-row-sub {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+/* Hàng thư mục con: thụt vào nhẹ + nhỏ hơn thư mục mẹ */
+.folder-row-sub {
+  padding-left: 14px !important;
+  border-left: 2px solid #2e323e !important;
+}
+
+.folder-row-sub .folder-chip {
+  min-height: 32px !important;
+  padding: 5px 11px !important;
+  font-size: 12.5px !important;
+  border-radius: 5px !important;
+}
+
+.folder-row-sub .folder-chip.has-gear {
+  padding-right: 34px !important;
+}
+
+.folder-row-sub .folder-count {
+  font-size: 10.5px !important;
+  padding: 1px 5px !important;
+}
+
+.folder-row-sub .folder-gear-btn {
+  width: 18px !important;
+  height: 18px !important;
+  right: 6px !important;
+  font-size: 12px !important;
+}
 
 
   </style>
@@ -2310,9 +2365,8 @@ main section > div:first-child p,
           return path;
         }
 
-        let html = '<button type="button" class="folder-chip ' + (active === "all" ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'all\')">Tất cả <span class="folder-count">' + items.length + '</span></button>';
-        const noneCount = items.filter(function (it) { return !state.map[it._id]; }).length;
-        html += '<button type="button" class="folder-chip ' + (active === "none" ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'none\')">Chưa phân loại <span class="folder-count">' + noneCount + '</span></button>';
+               let html = '<div class="folder-row-main">';
+        html += '<button type="button" class="folder-chip ' + (active === "all" ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'all\')">Tất cả <span class="folder-count">' + items.length + '</span></button>';
 
         const activeObj = (active !== "all" && active !== "none")
           ? state.folders.find(function (f) { return f.id === active; })
@@ -2321,27 +2375,52 @@ main section > div:first-child p,
         if (activeObj) {
           const backTarget = activeObj.parentId || "all";
           const crumbs = getFolderBreadcrumb(state.folders, activeObj.id).map(function (f) { return escapeHtml(f.name); }).join(" / ");
-          html += '<button type="button" class="folder-chip" onclick="selectFolder(\'' + type + '\', \'' + backTarget + '\')">&#8592; ' + crumbs + '</button>';
+          html += '<button type="button" class="folder-chip active" onclick="selectFolder(\'' + type + '\', \'' + backTarget + '\')">&#8592; ' + crumbs + '</button>';
+          html += '</div>';
+
+          const childFolders = getFolderChildren(state.folders, activeObj.id);
+          if (childFolders.length) {
+            html += '<div class="folder-row-sub">';
+            childFolders.forEach(function (f) {
+              const descIds = getDescendantIds(state.folders, f.id);
+              const cnt = items.filter(function (it) { return descIds.indexOf(state.map[it._id]) !== -1; }).length;
+              const menuId = "fgear_" + type + "_" + f.id;
+              html += '<div class="folder-chip-wrap">' +
+                '<button type="button" class="folder-chip has-gear" onclick="selectFolder(\'' + type + '\', \'' + f.id + '\')">' +
+                  '&#128193; ' + escapeHtml(f.name) + ' <span class="folder-count">' + cnt + '</span>' +
+                '</button>' +
+                '<button type="button" class="folder-gear-btn" title="Tùy chọn thư mục" onclick="toggleFolderGearMenu(event, \'' + menuId + '\')">&#9881;</button>' +
+                '<div class="folder-gear-menu" id="' + menuId + '" onclick="event.stopPropagation()">' +
+                  '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); openAddSubfolderModal(\'' + type + '\', \'' + f.id + '\')">+ Thêm thư mục</button>' +
+                  '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); renameFolderById(\'' + type + '\', \'' + f.id + '\')">Đổi tên</button>' +
+                  '<button type="button" class="folder-gear-item danger" onclick="closeAllFolderGearMenus(); deleteFolderById(\'' + type + '\', \'' + f.id + '\')">Xóa thư mục</button>' +
+                '</div>' +
+              '</div>';
+            });
+            html += '</div>';
+          }
+        } else {
+          getFolderChildren(state.folders, null).forEach(function (f) {
+            const descIds = getDescendantIds(state.folders, f.id);
+            const cnt = items.filter(function (it) { return descIds.indexOf(state.map[it._id]) !== -1; }).length;
+            const menuId = "fgear_" + type + "_" + f.id;
+            html += '<div class="folder-chip-wrap">' +
+              '<button type="button" class="folder-chip has-gear ' + (active === f.id ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'' + f.id + '\')">' +
+                '&#128193; ' + escapeHtml(f.name) + ' <span class="folder-count">' + cnt + '</span>' +
+              '</button>' +
+              '<button type="button" class="folder-gear-btn" title="Tùy chọn thư mục" onclick="toggleFolderGearMenu(event, \'' + menuId + '\')">&#9881;</button>' +
+              '<div class="folder-gear-menu" id="' + menuId + '" onclick="event.stopPropagation()">' +
+                '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); openAddSubfolderModal(\'' + type + '\', \'' + f.id + '\')">+ Thêm thư mục</button>' +
+                '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); renameFolderById(\'' + type + '\', \'' + f.id + '\')">Đổi tên</button>' +
+                '<button type="button" class="folder-gear-item danger" onclick="closeAllFolderGearMenus(); deleteFolderById(\'' + type + '\', \'' + f.id + '\')">Xóa thư mục</button>' +
+              '</div>' +
+            '</div>';
+          });
+          html += '</div>';
         }
-        const currentParent = activeObj ? activeObj.id : null;
-        getFolderChildren(state.folders, currentParent).forEach(function (f) {
-          const descIds = getDescendantIds(state.folders, f.id);
-          const cnt = items.filter(function (it) { return descIds.indexOf(state.map[it._id]) !== -1; }).length;
-          const menuId = "fgear_" + type + "_" + f.id;
-          html += '<div class="folder-chip-wrap">' +
-            '<button type="button" class="folder-chip has-gear ' + (active === f.id ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'' + f.id + '\')">' +
-              '&#128193; ' + escapeHtml(f.name) + ' <span class="folder-count">' + cnt + '</span>' +
-            '</button>' +
-            '<button type="button" class="folder-gear-btn" title="Tùy chọn thư mục" onclick="toggleFolderGearMenu(event, \'' + menuId + '\')">&#9881;</button>' +
-            '<div class="folder-gear-menu" id="' + menuId + '" onclick="event.stopPropagation()">' +
-              '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); openAddSubfolderModal(\'' + type + '\', \'' + f.id + '\')">+ Thêm thư mục</button>' +
-              '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); renameFolderById(\'' + type + '\', \'' + f.id + '\')">Đổi tên</button>' +
-              '<button type="button" class="folder-gear-item danger" onclick="closeAllFolderGearMenus(); deleteFolderById(\'' + type + '\', \'' + f.id + '\')">Xóa thư mục</button>' +
-            '</div>' +
-          '</div>';
-        });
 
         listEl.innerHTML = html;
+
       }
       build("quizzes");
       build("docs");
