@@ -1912,15 +1912,56 @@ header nav a.active,
         const listEl = document.getElementById(isQ ? "quizFoldersList" : "docFoldersList");
         if (!listEl) return;
 
+              function getFolderChildren(folders, parentId) {
+          return folders.filter(function (f) { return (f.parentId || null) === (parentId || null); });
+        }
+        function getDescendantIds(folders, rootId) {
+          const ids = [];
+          const visited = {};
+          function walk(id) {
+            if (!id || visited[id]) return;
+            visited[id] = true;
+            ids.push(id);
+            getFolderChildren(folders, id).forEach(function (ch) { walk(ch.id); });
+          }
+          walk(rootId);
+          return ids;
+        }
+        function getFolderBreadcrumb(folders, folderId) {
+          const path = [];
+          let cur = folders.find(function (f) { return f.id === folderId; });
+          const guard = {};
+          while (cur && !guard[cur.id]) {
+            guard[cur.id] = true;
+            path.unshift(cur);
+            cur = cur.parentId ? folders.find(function (f) { return f.id === cur.parentId; }) : null;
+          }
+          return path;
+        }
+
         let html = '<button type="button" class="folder-chip ' + (active === "all" ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'all\')">Tất cả <span class="folder-count">' + items.length + '</span></button>';
         const noneCount = items.filter(function (it) { return !state.map[it._id]; }).length;
         html += '<button type="button" class="folder-chip ' + (active === "none" ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'none\')">Chưa phân loại <span class="folder-count">' + noneCount + '</span></button>';
 
-        state.folders.forEach(function (f) {
-          const cnt = items.filter(function (it) { return state.map[it._id] === f.id; }).length;
+        const activeObj = (active !== "all" && active !== "none")
+          ? state.folders.find(function (f) { return f.id === active; })
+          : null;
+
+        if (activeObj) {
+          const backTarget = activeObj.parentId || "all";
+          const crumbs = getFolderBreadcrumb(state.folders, activeObj.id).map(function (f) { return escapeHtml(f.name); }).join(" / ");
+          html += '<button type="button" class="folder-chip" onclick="selectFolder(\'' + type + '\', \'' + backTarget + '\')">&#8592; ' + crumbs + '</button>';
+        }
+
+        const currentParent = activeObj ? activeObj.id : null;
+        getFolderChildren(state.folders, currentParent).forEach(function (f) {
+          const descIds = getDescendantIds(state.folders, f.id);
+          const cnt = items.filter(function (it) { return descIds.indexOf(state.map[it._id]) !== -1; }).length;
           html += '<button type="button" class="folder-chip ' + (active === f.id ? "active" : "") + '" onclick="selectFolder(\'' + type + '\', \'' + f.id + '\')">&#128193; ' + escapeHtml(f.name) + ' <span class="folder-count">' + cnt + '</span></button>';
         });
-        if (active !== "all" && active !== "none") {
+
+        if (activeObj) {
+          html += '<button type="button" class="btn secondary sm" onclick="createFolderPrompt(\'' + type + '\', \'' + activeObj.id + '\')">+ Thư mục con</button>';
           html += '<button type="button" class="btn secondary sm" onclick="renameActiveFolder(\'' + type + '\')">Đổi tên</button>';
           html += '<button type="button" class="btn danger sm" onclick="deleteActiveFolder(\'' + type + '\')">Xóa thư mục</button>';
         }
@@ -1936,13 +1977,14 @@ header nav a.active,
       renderFolderBars();
     }
 
-    async function createFolderPrompt(type) {
+    async function createFolderPrompt(type, parentId) {
       if (!currentUser) { openAuthModal("login"); return; }
-      const name = prompt("Nhập tên thư mục mới (vd: Nội khoa, Sản khoa, Đề thi thử...):");
+      const label = parentId ? "Nhập tên thư mục con mới:" : "Nhập tên thư mục mới (vd: Nội khoa, Sản khoa, Đề thi thử...):";
+      const name = prompt(label);
       if (!name || !name.trim()) return;
       const state = type === "quizzes" ? quizFoldersState : docFoldersState;
       const id = "f_" + Date.now();
-      state.folders.push({ id: id, name: name.trim() });
+      state.folders.push({ id: id, name: name.trim(), parentId: parentId || null });
       try {
         await saveFolders(type);
         selectFolder(type, id);
@@ -1969,17 +2011,29 @@ header nav a.active,
 
     async function deleteActiveFolder(type) {
       if (!currentUser) { openAuthModal("login"); return; }
-      if (!confirm("Xóa thư mục này? (Các đề/tài liệu bên trong sẽ không bị mất, chỉ chuyển về 'Chưa phân loại'.)")) return;
+      if (!confirm("Xóa thư mục này (và các thư mục con nếu có)? Đề/tài liệu bên trong sẽ không bị mất, chỉ chuyển về 'Chưa phân loại'.")) return;
       const state = type === "quizzes" ? quizFoldersState : docFoldersState;
       const active = type === "quizzes" ? activeQuizFolder : activeDocFolder;
-      state.folders = state.folders.filter(function (f) { return f.id !== active; });
-      Object.keys(state.map).forEach(function (k) { if (state.map[k] === active) delete state.map[k]; });
+      const cur = state.folders.find(function (f) { return f.id === active; });
+      const backTo = (cur && cur.parentId) ? cur.parentId : "all";
+      const toDelete = [];
+      const visited = {};
+      function collect(id) {
+        if (!id || visited[id]) return;
+        visited[id] = true;
+        toDelete.push(id);
+        state.folders.forEach(function (f) { if (f.parentId === id) collect(f.id); });
+      }
+      collect(active);
+      state.folders = state.folders.filter(function (f) { return toDelete.indexOf(f.id) === -1; });
+      Object.keys(state.map).forEach(function (k) { if (toDelete.indexOf(state.map[k]) !== -1) delete state.map[k]; });
       try {
         await saveFolders(type);
-        selectFolder(type, "all");
+        selectFolder(type, backTo);
         toast("Đã xóa thư mục.", "ok");
       } catch (err) { toast(err.message, "err"); }
     }
+
 
       function openMoveFolderModal(type, itemId, itemTitle) {
       if (!currentUser) { openAuthModal("login"); return; }
