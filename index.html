@@ -1285,6 +1285,27 @@ header nav a.active,
   background: rgba(220, 38, 38, 0.25);
   color: #fecaca;
 }
+/* Fix menu bánh răng bị thư mục hàng dưới đè lên */
+.folder-chip-wrap {
+  z-index: 1 !important;
+}
+.folder-chip-wrap:has(.folder-gear-menu.open) {
+  z-index: 9999 !important;
+}
+.folder-gear-menu {
+  z-index: 10000 !important;
+}
+
+/* Fix nút bánh răng bị ăn màu nền đỏ/viền dày mặc định */
+.folder-gear-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.folder-gear-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
 
 
   </style>
