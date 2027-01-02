@@ -2805,7 +2805,7 @@ function parseQuestionsWithCasesLocal(rawText) {
         ) : "";
 
         return '<div class="item-card">' + menuHtml +
-          '<div><div class="row" style="gap:6px;"><span class="badge">' + escapeHtml(q.subject || "Chung") + '</span>' + folderBadge + '</div>' +
+'<div><div class="row" style="gap:6px;">' + (folderBadge && (!q.subject || q.subject === "Chung") ? '' : '<span class="badge">' + escapeHtml(q.subject || "Chung") + '</span>') + folderBadge + '</div>' +
           '<div class="item-title">' + escapeHtml(q.title) + '</div>' +
           '<div class="item-meta"><b>' + (q.questions || []).length + '</b> câu hỏi • <b>' + (q.durationMinutes || 30) + '</b> phút</div>' +
           '<div class="item-meta" style="margin-top:4px;">Người đăng: ' + escapeHtml(q.creatorName || "Thành viên") + '</div></div>' +
