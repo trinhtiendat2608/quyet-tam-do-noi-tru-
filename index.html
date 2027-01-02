@@ -4085,12 +4085,18 @@ function parseQuestionsWithCasesLocal(rawText) {
           '<div class="item-meta" style="margin-top:6px;">' + sizeStr + ' • Đăng bởi <b>' + escapeHtml(d.uploaderName || "Thành viên") + '</b></div></div>' +
          '<button class="btn sm guest-only guest-lock-btn" type="button" style="width:100%; justify-content:center;" onclick="openAuthModal(\'login\')">Đăng nhập để sử dụng tài liệu</button>' +
          getAccessBtnHtml() +
-          '<div class="row auth-only"><button class="btn teal sm" type="button" style="flex:1;" onclick="openDocViewer(\'' + d._id + '\')">Xem ngay</button>' +
-          (canDel ? '<button class="btn secondary sm" type="button" onclick="openMoveFolderModal(\'docs\', \'' + d._id + '\', \'' + safeTitle + '\')">&#128193;</button>' : '') +
-          '<a class="btn secondary sm" href="' + API_URL + '/api/documents/' + d._id + '/download" target="_blank">Tải</a>' +
-          (canConvert ? '<button class="btn blue sm" type="button" onclick="createQuizFromDocShortcut(\'' + d._id + '\')">Tạo đề</button>' : '') +
-          (canDel ? '<button class="btn danger sm" type="button" onclick="deleteDoc(\'' + d._id + '\')">Xóa</button>' : '') +
-          '</div></div>';
+              '<div class="doc-gear-wrap auth-only">' +
+        '<button type="button" class="doc-gear-btn" title="Tùy chọn tài liệu" onclick="toggleFolderGearMenu(event, \'dgear_' + d._id + '\')">&#9881;</button>' +
+        '<div class="folder-gear-menu" id="dgear_' + d._id + '" onclick="event.stopPropagation()">' +
+          (canDel ? '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); openMoveFolderModal(\'docs\', \'' + d._id + '\', \'' + safeTitle + '\')">&#128193; Chuyển thư mục</button>' : '') +
+          '<a class="folder-gear-item" style="display:block; text-decoration:none;" href="' + API_URL + '/api/documents/' + d._id + '/download" target="_blank" onclick="closeAllFolderGearMenus()">Tải xuống</a>' +
+          (canConvert ? '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); createQuizFromDocShortcut(\'' + d._id + '\')">Tạo đề</button>' : '') +
+          (canDel ? '<button type="button" class="folder-gear-item danger" onclick="closeAllFolderGearMenus(); deleteDoc(\'' + d._id + '\')">Xóa tài liệu</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="row auth-only"><button class="btn teal sm" type="button" style="flex:1;" onclick="openDocViewer(\'' + d._id + '\')">Xem ngay</button></div>' +
+      '</div>';
+
       }).join("");
     }
     function releaseViewerBlobUrl() { if (viewerBlobUrl) { URL.revokeObjectURL(viewerBlobUrl); viewerBlobUrl = ""; } }
@@ -4484,6 +4490,39 @@ function parseQuestionsWithCasesLocal(rawText) {
   background: #991B1B !important;
   color: #FFFFFF !important;
   border: 1px solid #B91C1C !important;
+}
+/* Nút bánh răng góc trên phải thẻ tài liệu */
+#docGrid .item-card {
+  position: relative !important;
+}
+#docGrid .doc-gear-wrap {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 20;
+}
+#docGrid .doc-gear-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #30343f;
+  background: #232630;
+  color: #cbd5e1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+#docGrid .doc-gear-btn:hover {
+  background: #2e3240;
+  color: #ffffff;
+}
+#docGrid .doc-gear-wrap .folder-gear-menu {
+  right: 0;
+  left: auto;
+  top: calc(100% + 4px);
+  min-width: 150px;
 }
 
 
