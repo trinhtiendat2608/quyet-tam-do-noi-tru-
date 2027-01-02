@@ -2243,7 +2243,7 @@ header nav a.active,
             '</button>' +
             '<button type="button" class="folder-gear-btn" title="Tùy chọn thư mục" onclick="toggleFolderGearMenu(event, \'' + menuId + '\')">&#9881;</button>' +
             '<div class="folder-gear-menu" id="' + menuId + '" onclick="event.stopPropagation()">' +
-              '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); createFolderPrompt(\'' + type + '\', \'' + f.id + '\')">+ Thêm thư mục con</button>' +
+              '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); openAddSubfolderModal(\'' + type + '\', \'' + f.id + '\')">+ Thêm thư mục</button>' +
               '<button type="button" class="folder-gear-item" onclick="closeAllFolderGearMenus(); renameFolderById(\'' + type + '\', \'' + f.id + '\')">Đổi tên</button>' +
               '<button type="button" class="folder-gear-item danger" onclick="closeAllFolderGearMenus(); deleteFolderById(\'' + type + '\', \'' + f.id + '\')">Xóa thư mục</button>' +
             '</div>' +
@@ -2255,6 +2255,91 @@ header nav a.active,
       build("quizzes");
       build("docs");
     }
+ function closeAddSubfolderModal() {
+   const old = document.getElementById("addSubfolderOverlay");
+   if (old) old.remove();
+ }
+
+ function openAddSubfolderModal(type, targetId) {
+   if (!currentUser) { openAuthModal("login"); return; }
+   closeAddSubfolderModal();
+   const state = type === "quizzes" ? quizFoldersState : docFoldersState;
+   const target = state.folders.find(function (f) { return f.id === targetId; });
+   if (!target) return;
+
+   // Tìm tất cả thư mục cha của target để tránh lồng vòng lặp
+   const ancestorIds = {};
+   let cur = target;
+   while (cur && !ancestorIds[cur.id]) {
+     ancestorIds[cur.id] = true;
+     cur = cur.parentId ? state.folders.find(function (f) { return f.id === cur.parentId; }) : null;
+   }
+
+   // Lọc các thư mục có thể chuyển vào (khác chính nó, chưa nằm trực tiếp trong nó, không phải cha của nó)
+   const candidates = state.folders.filter(function (f) {
+     return f.id !== targetId && (f.parentId || null) !== targetId && !ancestorIds[f.id];
+   });
+
+   const overlay = document.createElement("div");
+   overlay.id = "addSubfolderOverlay";
+   overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px;";
+   overlay.onclick = function (e) { if (e.target === overlay) closeAddSubfolderModal(); };
+
+   let html = '<div style="width:100%;max-width:380px;background:#181a20;border:1px solid #30343f;border-radius:10px;padding:18px;color:#f3f4f6;box-shadow:0 16px 40px rgba(0,0,0,0.6);">' +
+     '<div style="font-size:15px;font-weight:600;margin-bottom:4px;">Thêm thư mục vào "' + escapeHtml(target.name) + '"</div>' +
+     '<div style="font-size:12.5px;color:#9ca3af;margin-bottom:14px;">Chọn tạo mới hoặc di chuyển một thư mục đã có vào đây:</div>' +
+     '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">' +
+       '<button type="button" id="btnNewSubfolder" style="width:100%;text-align:left;padding:10px 12px;border-radius:7px;border:1px solid #38bdf8;background:#1f2937;color:#f9fafb;font-size:13.5px;cursor:pointer;">+ Thêm thư mục mới</button>' +
+       '<button type="button" id="btnPickExistingSub" style="width:100%;text-align:left;padding:10px 12px;border-radius:7px;border:1px solid #323644;background:#232630;color:#f3f4f6;font-size:13.5px;cursor:pointer;">&#128193; Thêm thư mục đã có (' + candidates.length + ')</button>' +
+     '</div>' +
+     '<div id="existingSubfolderList" style="display:none;max-height:220px;overflow-y:auto;border-top:1px solid #2e323e;padding-top:10px;margin-bottom:10px;flex-direction:column;gap:6px;">';
+
+   if (candidates.length) {
+     candidates.forEach(function (f) {
+       html += '<button type="button" class="existing-sub-item" data-fid="' + f.id + '" style="width:100%;text-align:left;padding:8px 10px;border-radius:6px;border:1px solid #2e323e;background:#1d2028;color:#e5e7eb;font-size:13px;cursor:pointer;">&#128193; ' + escapeHtml(f.name) + '</button>';
+     });
+   } else {
+     html += '<div style="font-size:12.5px;color:#9ca3af;padding:6px 0;">Không còn thư mục khác để chuyển vào.</div>';
+   }
+
+   html += '</div>' +
+     '<div style="display:flex;justify-content:flex-end;">' +
+       '<button type="button" id="btnCloseSubModal" style="padding:7px 14px;border-radius:6px;border:1px solid #323644;background:#232630;color:#d1d5db;font-size:13px;cursor:pointer;">Đóng</button>' +
+     '</div>' +
+   '</div>';
+
+   overlay.innerHTML = html;
+   document.body.appendChild(overlay);
+
+   document.getElementById("btnCloseSubModal").onclick = closeAddSubfolderModal;
+   document.getElementById("btnNewSubfolder").onclick = function () {
+     closeAddSubfolderModal();
+     createFolderPrompt(type, targetId);
+   };
+   document.getElementById("btnPickExistingSub").onclick = function () {
+     const list = document.getElementById("existingSubfolderList");
+     list.style.display = list.style.display === "flex" ? "none" : "flex";
+   };
+   overlay.querySelectorAll(".existing-sub-item").forEach(function (btn) {
+     btn.onclick = function () {
+       moveExistingFolderInto(type, btn.getAttribute("data-fid"), targetId);
+     };
+   });
+ }
+
+ async function moveExistingFolderInto(type, folderId, newParentId) {
+   const state = type === "quizzes" ? quizFoldersState : docFoldersState;
+   const folder = state.folders.find(function (f) { return f.id === folderId; });
+   if (!folder) return;
+   folder.parentId = newParentId;
+   try {
+     await saveFolders(type);
+     closeAddSubfolderModal();
+     renderFolderBars();
+     if (type === "quizzes") renderQuizzes(); else renderDocs();
+     toast("Đã chuyển thư mục \"" + folder.name + "\" vào trong!", "ok");
+   } catch (err) { toast(err.message, "err"); }
+ }
 
     function closeAllFolderGearMenus() {
       document.querySelectorAll(".folder-gear-menu.open").forEach(function (el) {
